@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.7] - 2026-07-02
+
+### Fixed
+
+- [`tools/resolve-bin.js`](tools/resolve-bin.js), [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): `npm`/`npx` через `npm-cli.js`/`npx-cli.js` и `process.execPath` — без `shell: true` на Windows (libuv `UV_HANDLE_CLOSING` в Node 23+/24 при `spawnSync('npm', …, { shell: true })` после `fetch`).
+
 ## [1.4.6] - 2026-07-02
 
 ### Fixed

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
+import { resolveBinSpawn } from '../../tools/resolve-bin.js';
 import { getRegistryPackageNames, isRegistryDependency } from '../../tools/upgrade.js';
 import {
-	getNpmInstallSpawnOptions,
 	parseSiteCoreGitPin,
 	replaceSiteCoreWorkflowPins,
 	withSiteCoreTag,
@@ -43,12 +43,12 @@ describe('Инструменты/upgrade', () => {
 		});
 	});
 
-	test('getNpmInstallSpawnOptions включает shell на Windows', () => {
-		const options = getNpmInstallSpawnOptions('/tmp');
+	test('resolveBinSpawn вызывает npm через npm-cli.js без shell', () => {
+		const { command, args } = resolveBinSpawn('npm', ['install', 'foo@1'], '/tmp');
 
-		assert.equal(options.cwd, '/tmp');
-		assert.equal(options.shell, process.platform === 'win32');
-		assert.equal(options.stdio, 'inherit');
+		assert.equal(command, process.execPath);
+		assert.match(args[0], /npm-cli\.js$/u);
+		assert.deepEqual(args.slice(1), ['install', 'foo@1']);
 	});
 
 	test('withSiteCoreTag подменяет git-тег в pin', () => {

@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { resolveBinSpawn } from './resolve-bin.js';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
 import { fetchLatestReleaseTag } from './upgrade-github-actions.js';
 
@@ -8,15 +9,6 @@ const SITE_CORE_GIT_PIN = /^git\+(?:https|ssh):\/\/(?:git@)?github\.com\/([^/#]+
 const SITE_CORE_GITHUB_SHORTHAND = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
 
 const SITE_CORE_WORKFLOW_USES = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
-
-/** @type {(cwd: string) => import('node:child_process').SpawnSyncOptions} */
-function getNpmInstallSpawnOptions(cwd) {
-	return {
-		cwd,
-		shell: process.platform === 'win32',
-		stdio: 'inherit',
-	};
-}
 
 /** @type {(specifier: string) => { owner: string, repo: string, tag: string } | null} */
 function parseSiteCoreGitPin(specifier) {
@@ -39,7 +31,8 @@ function parseSiteCoreGitPin(specifier) {
 /** @type {(cwd: string, specifier: string) => void} */
 function reinstallSiteCore(cwd, specifier) {
 	const packageArg = `site-core@${specifier}`;
-	const result = spawnSync('npm', ['install', packageArg], getNpmInstallSpawnOptions(cwd));
+	const { command, args } = resolveBinSpawn('npm', ['install', packageArg], cwd);
+	const result = spawnSync(command, args, { cwd, stdio: 'inherit' });
 
 	if (result.error) {
 		console.error(`site-core-upgrade: npm install ${packageArg} — ${result.error.message}`);
@@ -125,11 +118,4 @@ function withSiteCoreTag(specifier, tag) {
 	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
 }
 
-export {
-	getNpmInstallSpawnOptions,
-	parseSiteCoreGitPin,
-	reinstallSiteCore,
-	replaceSiteCoreWorkflowPins,
-	upgradeSiteCorePin,
-	withSiteCoreTag,
-};
+export { parseSiteCoreGitPin, reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };

@@ -114,6 +114,13 @@ function resolveBinSpawn(cliName, cliArgs = [], hostCwd = process.cwd()) {
 		return { args: cliArgs, command: process.execPath };
 	}
 
+	if (cliName === 'npm' || cliName === 'npx') {
+		const scriptName = cliName === 'npx' ? 'npx-cli.js' : 'npm-cli.js';
+		const script = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', scriptName);
+
+		return { args: [script, ...cliArgs], command: process.execPath };
+	}
+
 	if (SYSTEM_BINS.has(cliName)) {
 		return { args: cliArgs, command: cliName };
 	}
