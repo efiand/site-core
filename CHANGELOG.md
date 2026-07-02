@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.3] - 2026-07-02
+
+### Changed
+
+- Обновление зависимостей: `@biomejs/biome` 2.5.2, `@dotenvx/dotenvx` 2.0.0, `rolldown` 1.1.4, `sharp` 0.35.3, `tinymce` 8.7.0 и др.
+- [`config/biome.core.json`](config/biome.core.json): `$schema` Biome 2.5.2; тонкий [`biome.json`](biome.json) — без дублирующего `$schema` (достаточно `extends`).
+
 ## [1.4.2] - 2026-06-25
 
 ### Added
