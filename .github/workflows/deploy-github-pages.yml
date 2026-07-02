@@ -56,6 +56,9 @@ jobs:
 
   deploy:
     needs: build
+    concurrency:
+      cancel-in-progress: true
+      group: pages-deploy
     runs-on: ubuntu-latest
     permissions:
       id-token: write
