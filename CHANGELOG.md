@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.5] - 2026-07-02
+
+### Fixed
+
+- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): `reinstallSiteCore` — `spawnSync('npm', …)` с `shell: true` на Windows (без shell — `ENOENT` / `EINVAL`, переустановка site-core не выполнялась).
+
 ## [1.4.4] - 2026-07-02
 
 ### Fixed

@@ -34,7 +34,7 @@ alwaysApply: true
 - **`/// <reference path="…" />`** — в начале файла (до импортов), если модуль использует именованные типы из [`types/`](../types/) или colocated `.d.ts`; для shared-типов — обычно `../types/index.d.ts` в `tools/`, `/// <reference path="../../types/index.d.ts" />` в `common/` / `server/` / `test/`.
 - **Импорты** — после reference (Biome `organizeImports`); именованные specifiers в `import { … }` — по алфавиту (`identifierOrder: lexicographic`).
 - **Константы** — после импортов; все top-level `const` / `export const` — **по алфавиту идентификаторов** (пары `CORE_*` / `HOST_*` и другие однотипные — не группировать по роли, сортировать в общем списке: `CORE_BIOME_…` перед `CORE_WORKFLOW_…` перед `HOST_…`).
-- **Функции** — по алфавиту; без `export` у объявления; **между соседними top-level `function` / `async function` — одна пустая строка** (между `}` предыдущей и `/**` следующей; JSDoc и её `function` / `async function` — **без пустой строки между ними**). Только между **объявлениями** функций — не в исполняемом коде и не в шаблонных литералах разметки. Biome не покрывает — [`tools/check-function-order.js`](tools/check-function-order.js).
+- **Функции** — по алфавиту; без `export` у объявления; **между соседними top-level `function` / `async function` — одна пустая строка** (между `}` предыдущей и `/**` следующей; JSDoc и её `function` / `async function` — **без пустой строки между ними**). Только между **объявлениями** функций — не в исполняемом коде и не в шаблонных литералах разметки. Новую top-level `function` / `async function` **сразу** вставляй в алфавитную позицию среди соседних объявлений — не дописывай в конец блока с расчётом «поправлю потом». Biome не покрывает — [`tools/check-function-order.js`](tools/check-function-order.js).
 - **Экспорт** — один блок `export { … }` **в конце файла** (Biome `useExportsLast`); имена в блоке — **по алфавиту** (Biome `organizeImports`, `identifierOrder: lexicographic`). Inline `export function` / `export const` / `export default` **запрещены** (`noDefaultExport`); default export не используем.
 - **Top-level исполняемый код** — после функций, до `export { … }`; в `tools/` — в конце файла перед экспортом.
 - **Свойства в деструктуризации** параметров — по алфавиту (включая порядок полей в `@type`-сигнатуре функции).
@@ -138,8 +138,8 @@ alwaysApply: true
 
 ## Workflow
 
-- **После правок файлов** — `npm run lint-format` в затронутом репозитории (site-core или хост).
-- **Перед завершением задачи** — `npm run lint` без ошибок.
+- **После правок** — `npm run lint-format` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order) + `biome check --write`. Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
+- **Не завершай задачу с правками кода**, пока не прогнал `lint-format` / `lint` — порядок функций, JSDoc, алфавит ключей в JSON и `organizeImports` легко пропустить при написании; pre-commit и CI поймают то же самое.
 - **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Подробнее — [`workflow-core.mdc`](workflow-core.mdc) («Релиз site-core» → `package-lock.json`).
 - CI и pre-commit — `npm run lint` / `npm run lint-format` + `npm test` (см. [`workflow-core.mdc`](workflow-core.mdc)).
 

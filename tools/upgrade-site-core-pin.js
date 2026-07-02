@@ -9,6 +9,15 @@ const SITE_CORE_GITHUB_SHORTHAND = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
 
 const SITE_CORE_WORKFLOW_USES = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
 
+/** @type {(cwd: string) => import('node:child_process').SpawnSyncOptions} */
+function getNpmInstallSpawnOptions(cwd) {
+	return {
+		cwd,
+		shell: process.platform === 'win32',
+		stdio: 'inherit',
+	};
+}
+
 /** @type {(specifier: string) => { owner: string, repo: string, tag: string } | null} */
 function parseSiteCoreGitPin(specifier) {
 	if (typeof specifier !== 'string') {
@@ -29,7 +38,13 @@ function parseSiteCoreGitPin(specifier) {
 
 /** @type {(cwd: string, specifier: string) => void} */
 function reinstallSiteCore(cwd, specifier) {
-	const result = spawnSync('npm', ['install', `site-core@${specifier}`], { cwd, stdio: 'inherit' });
+	const packageArg = `site-core@${specifier}`;
+	const result = spawnSync('npm', ['install', packageArg], getNpmInstallSpawnOptions(cwd));
+
+	if (result.error) {
+		console.error(`site-core-upgrade: npm install ${packageArg} — ${result.error.message}`);
+		process.exit(1);
+	}
 
 	if (result.status !== 0) {
 		process.exit(result.status ?? 1);
@@ -109,4 +124,11 @@ function withSiteCoreTag(specifier, tag) {
 	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
 }
 
-export { parseSiteCoreGitPin, reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };
+export {
+	getNpmInstallSpawnOptions,
+	parseSiteCoreGitPin,
+	reinstallSiteCore,
+	replaceSiteCoreWorkflowPins,
+	upgradeSiteCorePin,
+	withSiteCoreTag,
+};

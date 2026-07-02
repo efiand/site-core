@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { getRegistryPackageNames, isRegistryDependency } from '../../tools/upgrade.js';
 import {
+	getNpmInstallSpawnOptions,
 	parseSiteCoreGitPin,
 	replaceSiteCoreWorkflowPins,
 	withSiteCoreTag,
@@ -40,6 +41,14 @@ describe('Инструменты/upgrade', () => {
 			repo: 'site-core',
 			tag: '1.1.3',
 		});
+	});
+
+	test('getNpmInstallSpawnOptions включает shell на Windows', () => {
+		const options = getNpmInstallSpawnOptions('/tmp');
+
+		assert.equal(options.cwd, '/tmp');
+		assert.equal(options.shell, process.platform === 'win32');
+		assert.equal(options.stdio, 'inherit');
 	});
 
 	test('withSiteCoreTag подменяет git-тег в pin', () => {
