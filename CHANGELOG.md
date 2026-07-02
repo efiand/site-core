@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.6] - 2026-07-02
+
+### Fixed
+
+- [`.github/workflows/host-ci.yml`](.github/workflows/host-ci.yml): перед `npm ci` — [`tools/pre-npm-ci-restore-lockfile.js`](tools/pre-npm-ci-restore-lockfile.js) дописывает top-level `@emnapi/*` в lockfile хоста (на Linux `npm ci` идёт до postinstall; без записей CI падал с `Missing: @emnapi/core` / `@emnapi/runtime`).
+- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): напоминание закоммитить `package-lock.json` после `npm run upgrade`.
+
 ## [1.4.5] - 2026-07-02
 
 ### Fixed

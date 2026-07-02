@@ -42,7 +42,7 @@ alwaysApply: true
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Раннер GitHub**                    | checkout, `npm ci`, lint, test, upload-artifact; deploy-job — download artifact, **scp** на хостинг, **ssh** с shell-скриптом; **GitHub Pages** — `upload-pages-artifact` → `deploy-pages` |
 | **Сервер хостинга (VPS)**            | приём файлов по scp; по ssh — `mv …/new → releases/<ts>`, **`ln -sfn … current`**, cleanup старых релизов. Без Actions                |
-| **Локальная машина (`postinstall`)** | junction/symlink dev-конфига (Cursor, VS Code, EditorConfig) + генерация шрифтов + **git pre-commit hook** — **не связано** с деплоем |
+| **Локальная машина (`postinstall`)** | junction/symlink dev-конфига (Cursor, VS Code, EditorConfig) + генерация шрифтов + **git pre-commit hook** + [`restoreRolldownWasmLockfile`](../tools/restore-rolldown-wasm-lockfile.js) в lockfile хоста — **не связано** с деплоем |
 
 Symlink `current` на хостинге — обычный `ln -sfn` в shell по ssh, не junction из `site-core-postinstall`.
 
@@ -70,7 +70,7 @@ Symlink `current` на хостинге — обычный `ln -sfn` в shell п
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [`deploy-github-pages.yml`](../.github/workflows/deploy-github-pages.yml)         | artifact → `configure-pages` → [опц. Jekyll] → `upload-pages-artifact` → `deploy-pages` |
 | [`deploy-static-releases.yml`](../.github/workflows/deploy-static-releases.yml) | на **раннере**: artifact → scp → ssh; на **хостинге**: каталог релиза + `current` |
-| [`host-ci.yml`](../.github/workflows/host-ci.yml)                               | checkout → node → `npm ci` → lint → test → upload-artifact                        |
+| [`host-ci.yml`](../.github/workflows/host-ci.yml)                               | checkout → node → restore `@emnapi/*` в lockfile → `npm ci` → lint → test → upload-artifact |
 
 Хост после публикации site-core вызывает через `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. Шаблон caller — [`config/ci.host.example.yml`](../config/ci.host.example.yml).
 
@@ -85,7 +85,7 @@ Symlink `current` на хостинге — обычный `ln -sfn` в shell п
 
 1. **Checkout** — `actions/checkout`
 2. **Set up Node.js** — `actions/setup-node`
-3. **Install dependencies** — `npm ci`
+3. **Install dependencies** — `pre-npm-ci-restore-lockfile` (git pin site-core) → `npm ci`
 4. **Lint** — `npm run lint`
 5. **Build & Test** — input `test_command` (по умолчанию `npm test`)
 6. **Upload artifact** — `actions/upload-artifact` (paths — input `artifact_paths`)
@@ -168,6 +168,8 @@ jobs:
 | **Как обновлять**              | `npm run postinstall` после смены шрифтов или `file:../site-core`                                           | workflow в git хоста (шаг 3 — thin caller) + `npm run upgrade` для `uses: actions/*`; reusable — в site-core, pin `@X.Y.Z` |
 
 До шага 3 миграции хост **коммитит** self-contained `.github/workflows/ci.yml`. После — caller с `uses: <org>/site-core/.github/workflows/host-ci.yml@X.Y.Z`; junction на `node_modules` CI не заменит.
+
+**`restoreRolldownWasmLockfile` и `npm ci`:** postinstall/`npm run upgrade` дописывают top-level `@emnapi/*` в lockfile хоста (npm на Windows их вырезает). `npm ci` на Linux выполняется **до** postinstall — без этих записей в закоммиченном `package-lock.json` CI падает. После `npm run upgrade` или `postinstall` **закоммитьте** `package-lock.json`. В [`host-ci.yml`](../.github/workflows/host-ci.yml) перед `npm ci` — [`pre-npm-ci-restore-lockfile.js`](../tools/pre-npm-ci-restore-lockfile.js) (страховка, pin site-core на GitHub).
 
 # site-core и consumer-проекты
 

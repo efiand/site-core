@@ -117,6 +117,7 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 	}
 
 	reinstallSiteCore(cwd, nextSpecifier);
+	console.info('site-core-upgrade: закоммитьте package-lock.json — npm ci на Linux требует @emnapi/* до postinstall');
 }
 
 /** @type {(specifier: string, tag: string) => string} */
