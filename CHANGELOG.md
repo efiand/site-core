@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.4] - 2026-07-02
+
+### Fixed
+
+- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): при `npm run upgrade` в consumer явная переустановка `site-core@<pin>` — транзитивные зависимости (Biome и др.) обновляются в lockfile даже если git-тег уже актуален; вместо общего `npm install`.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml): `concurrency` на job deploy (`pages-deploy`, `cancel-in-progress: true`) — без гонки `deploy-pages` при нескольких push подряд.
+
 ## [1.4.3] - 2026-07-02
 
 ### Changed

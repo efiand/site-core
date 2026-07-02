@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { getRegistryPackageNames, isRegistryDependency } from '../../tools/upgrade.js';
-import { parseSiteCoreGitPin, replaceSiteCoreWorkflowPins } from '../../tools/upgrade-site-core-pin.js';
+import {
+	parseSiteCoreGitPin,
+	replaceSiteCoreWorkflowPins,
+	withSiteCoreTag,
+} from '../../tools/upgrade-site-core-pin.js';
 
 describe('Инструменты/upgrade', () => {
 	test('isRegistryDependency пропускает git, github и file', () => {
@@ -36,6 +40,14 @@ describe('Инструменты/upgrade', () => {
 			repo: 'site-core',
 			tag: '1.1.3',
 		});
+	});
+
+	test('withSiteCoreTag подменяет git-тег в pin', () => {
+		assert.equal(withSiteCoreTag('github:efiand/site-core#1.4.2', '1.4.3'), 'github:efiand/site-core#1.4.3');
+		assert.equal(
+			withSiteCoreTag('git+https://github.com/efiand/site-core.git#1.0.2', '1.1.0'),
+			'git+https://github.com/efiand/site-core.git#1.1.0',
+		);
 	});
 
 	test('replaceSiteCoreWorkflowPins обновляет reusable site-core workflows', () => {

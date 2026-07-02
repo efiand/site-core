@@ -1,4 +1,4 @@
-import { execSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
@@ -25,6 +25,17 @@ function parseSiteCoreGitPin(specifier) {
 	const [, owner, repo, tag] = match;
 
 	return { owner, repo, tag };
+}
+
+/** @type {(cwd: string, specifier: string) => void} */
+function reinstallSiteCore(cwd, specifier) {
+	const result = spawnSync('npm', ['install', `site-core@${specifier}`], { cwd, stdio: 'inherit' });
+
+	if (result.status !== 0) {
+		process.exit(result.status ?? 1);
+	}
+
+	restoreRolldownWasmLockfile(cwd);
 }
 
 /** @type {(content: string, tag: string) => { changed: boolean, content: string }} */
@@ -61,35 +72,41 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 	}
 
 	const latestTag = await fetchLatestReleaseTag(gitPin.owner, gitPin.repo);
+	let nextSpecifier = specifier;
 
 	if (latestTag === gitPin.tag) {
-		console.info(`site-core-upgrade: site-core уже на ${latestTag}`);
-		return;
-	}
+		console.info(`site-core-upgrade: site-core уже на ${latestTag}, переустановка зависимостей`);
+	} else {
+		nextSpecifier = withSiteCoreTag(specifier, latestTag);
+		packageJson.dependencies['site-core'] = nextSpecifier;
+		writeFileSync(packageJsonPath, `${JSON.stringify(packageJson, null, '\t')}\n`);
 
-	packageJson.dependencies['site-core'] = specifier.replace(/#[^/\s#]+$/u, `#${latestTag}`);
-	writeFileSync(packageJsonPath, `${JSON.stringify(packageJson, null, '\t')}\n`);
+		const workflowsDir = path.join(cwd, '.github', 'workflows');
 
-	const workflowsDir = path.join(cwd, '.github', 'workflows');
+		try {
+			for (const fileName of readdirSync(workflowsDir).filter((entry) => entry.endsWith('.yml'))) {
+				const filePath = path.join(workflowsDir, fileName);
+				const source = readFileSync(filePath, 'utf8');
+				const { changed, content } = replaceSiteCoreWorkflowPins(source, latestTag);
 
-	try {
-		for (const fileName of readdirSync(workflowsDir).filter((entry) => entry.endsWith('.yml'))) {
-			const filePath = path.join(workflowsDir, fileName);
-			const source = readFileSync(filePath, 'utf8');
-			const { changed, content } = replaceSiteCoreWorkflowPins(source, latestTag);
-
-			if (changed) {
-				writeFileSync(filePath, content);
-				console.info(`${fileName}: site-core reusable workflows → @${latestTag}`);
+				if (changed) {
+					writeFileSync(filePath, content);
+					console.info(`${fileName}: site-core reusable workflows → @${latestTag}`);
+				}
 			}
+		} catch {
+			// consumer без .github/workflows
 		}
-	} catch {
-		// consumer без .github/workflows
+
+		console.info(`site-core-upgrade: site-core ${gitPin.tag} → ${latestTag}`);
 	}
 
-	console.info(`site-core-upgrade: site-core ${gitPin.tag} → ${latestTag}`);
-	execSync('npm install', { cwd, stdio: 'inherit' });
-	restoreRolldownWasmLockfile(cwd);
+	reinstallSiteCore(cwd, nextSpecifier);
 }
 
-export { parseSiteCoreGitPin, replaceSiteCoreWorkflowPins, upgradeSiteCorePin };
+/** @type {(specifier: string, tag: string) => string} */
+function withSiteCoreTag(specifier, tag) {
+	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
+}
+
+export { parseSiteCoreGitPin, reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };
