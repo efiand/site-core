@@ -5,6 +5,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { runHostPostinstall } from './postinstall.js';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
 import { upgradeGitHubActions } from './upgrade-github-actions.js';
 import { upgradeSiteCorePin } from './upgrade-site-core-pin.js';
@@ -33,6 +34,7 @@ async function runUpgrade(cwd = process.cwd()) {
 		stdio: 'inherit',
 	});
 	restoreRolldownWasmLockfile(cwd);
+	runHostPostinstall(cwd);
 	await upgradeGitHubActions();
 }
 

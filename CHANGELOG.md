@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.9] - 2026-07-03
+
+### Fixed
+
+- [`tools/upgrade.js`](tools/upgrade.js) (`site-core-upgrade`): после вложенных `npm install` явно вызывает [`runHostPostinstall`](tools/postinstall.js) — symlinks dev-конфига, `common/generated/fonts.js` и pre-commit hooks восстанавливаются без ручного `npm run postinstall`.
+
 ## [1.4.8] - 2026-07-03
 
 ### Added
