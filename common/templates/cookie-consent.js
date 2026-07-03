@@ -12,6 +12,7 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 
 	const { cookieConsent = {} } = getSiteConfig();
 	const cookieName = cookieConsent.cookieName ?? COOKIE_CONSENT_COOKIE_NAME;
+	const privacyHref = cookieConsent.privacyHref ?? '/privacy';
 	const { accept, banner, privacyLink, reject } = getCookieConsentTexts();
 	const bannerAttributes = renderCookieConsentBannerAttributes(pathname);
 
@@ -20,7 +21,7 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 		<div class="${COOKIE_CONSENT_BANNER_CLASS}" hidden role="dialog" aria-live="polite" aria-label="Согласие на использование cookies"${bannerAttributes ? ` ${bannerAttributes}` : ''}>
 			<p class="cookie-consent__text">
 				${banner}
-				<a class="cookie-consent__link" href="/privacy">${privacyLink}</a>.
+				<a class="cookie-consent__link" href="${privacyHref}">${privacyLink}</a>.
 			</p>
 			<div class="cookie-consent__actions">
 				<button class="cookie-consent__button" type="button" data-cookie-consent-accept>${accept}</button>

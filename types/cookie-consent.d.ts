@@ -14,6 +14,7 @@ type CookieConsentConfig = {
 	domain?: string;
 	excludePathnamePrefixes?: string[];
 	maxAgeSeconds?: number;
+	privacyHref?: string;
 	showDelayMs?: number;
 	showDelayMsByPathname?: Partial<Record<string, number>>;
 	showDelayMsReducedMotionByPathname?: Partial<Record<string, number>>;

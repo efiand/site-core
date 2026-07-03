@@ -42,6 +42,18 @@ describe('Общее/cookie-consent', () => {
 		assert.equal(renderCookieConsent({ pathname: '/mad/1', requestPathname: '/manuscript/mad/1' }), '');
 	});
 
+	test('renderCookieConsent с cookieConsent.privacyHref подставляет кастомный href', () => {
+		setSiteConfig({
+			cookieConsent: { privacyHref: '/#privacy' },
+			yandexMetrikaId: 102299682,
+		});
+
+		const markup = renderCookieConsent({ pathname: '/' });
+
+		assert.match(markup, /href="\/#privacy"/);
+		assert.doesNotMatch(markup, /href="\/privacy"/);
+	});
+
 	test('renderCookieConsent с showDelayMsByPathname добавляет data-атрибуты', () => {
 		setSiteConfig({
 			cookieConsent: {

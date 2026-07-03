@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.8] - 2026-07-03
+
+### Added
+
+- [`cookieConsent.privacyHref`](types/cookie-consent.d.ts) — кастомный href ссылки на политику в cookie-баннере (по умолчанию `/privacy`); [`renderCookieConsent`](common/templates/cookie-consent.js).
+
 ## [1.4.7] - 2026-07-02
 
 ### Fixed
