@@ -57,6 +57,52 @@ function buildLockEntryFromSource(version, sourceEntry) {
 	return Object.fromEntries(fields);
 }
 
+/** @type {(name: string, version: string, sourceEntry?: PackageLockEntry) => PackageLockEntry} */
+function buildNestedLockEntry(name, version, sourceEntry) {
+	if (sourceEntry?.resolved && sourceEntry?.integrity) {
+		return buildNestedLockEntryFromSource(version, sourceEntry);
+	}
+
+	const meta = fetchPackageMeta(name, version);
+	const { dependencies } = meta;
+
+	/** @type {[string, unknown][]} */
+	const fields = [
+		['version', version],
+		['resolved', meta.dist.tarball],
+		['integrity', meta.dist.integrity],
+		['license', meta.license || 'MIT'],
+		['optional', true],
+	];
+
+	if (dependencies) {
+		fields.push(['dependencies', sortDependencyRecord(dependencies)]);
+	}
+
+	return Object.fromEntries(fields);
+}
+
+/** @type {(version: string, sourceEntry: PackageLockEntry) => PackageLockEntry} */
+function buildNestedLockEntryFromSource(version, sourceEntry) {
+	/** @type {[string, unknown][]} */
+	const fields = [
+		['version', version],
+		['resolved', sourceEntry.resolved],
+		['integrity', sourceEntry.integrity],
+		['license', sourceEntry.license || 'MIT'],
+		['optional', true],
+	];
+
+	if (sourceEntry.dependencies && typeof sourceEntry.dependencies === 'object') {
+		fields.push([
+			'dependencies',
+			sortDependencyRecord(/** @type {Record<string, string>} */ (sourceEntry.dependencies)),
+		]);
+	}
+
+	return Object.fromEntries(fields);
+}
+
 /** @type {(packageName: string) => string} */
 function fetchLatestPackageVersion(packageName) {
 	return JSON.parse(execSync(`npm view ${packageName} version --json`, { encoding: 'utf8' }));
@@ -65,6 +111,21 @@ function fetchLatestPackageVersion(packageName) {
 /** @type {(name: string, version: string) => NpmPackageMeta} */
 function fetchPackageMeta(name, version) {
 	return JSON.parse(execSync(`npm view ${name}@${version} --json`, { encoding: 'utf8' }));
+}
+
+/** @type {(lock: { packages: PackageLockPackages }, packageName: string, version: string, excludeKey?: string) => PackageLockEntry | undefined} */
+function findEmnapiSourceEntry(lock, packageName, version, excludeKey) {
+	for (const [key, entry] of Object.entries(lock.packages)) {
+		if (key === excludeKey || entry?.version !== version || !entry?.resolved || !entry?.integrity) {
+			continue;
+		}
+
+		if (key === `node_modules/${packageName}` || key.endsWith(`/node_modules/${packageName}`)) {
+			return entry;
+		}
+	}
+
+	return undefined;
 }
 
 /** @type {(packages: PackageLockPackages, key: string, entry: PackageLockEntry) => PackageLockPackages} */
@@ -93,6 +154,27 @@ function insertPackageInKeyOrder(packages, key, entry) {
 /** @type {(entry: PackageLockEntry, version: string) => boolean} */
 function isCanonicalLockEntry(entry, version) {
 	if (!entry || entry.version !== version || Object.keys(entry)[0] !== 'version') {
+		return false;
+	}
+
+	const { dependencies } = entry;
+
+	if (!dependencies || typeof dependencies !== 'object') {
+		return !dependencies;
+	}
+
+	const dependencyKeys = Object.keys(dependencies);
+
+	return dependencyKeys.every((key, index) => key === [...dependencyKeys].sort()[index]);
+}
+
+/** @type {(entry: PackageLockEntry, version: string) => boolean} */
+function isCanonicalNestedLockEntry(entry, version) {
+	if (!entry || entry.version !== version || Object.keys(entry)[0] !== 'version') {
+		return false;
+	}
+
+	if (entry.dev || entry.peer) {
 		return false;
 	}
 
@@ -162,13 +244,13 @@ function resolveHostCwd() {
 	return process.cwd();
 }
 
-/** @type {(packageName: string, pinnedVersion: string, lock: { packages: PackageLockPackages }) => string} */
-function resolveTopLevelEmnapiVersion(packageName, pinnedVersion, lock) {
+/** @type {(packageName: string, pinnedVersion: string, lock: { packages: PackageLockPackages }, fetchLatest?: (packageName: string) => string) => string} */
+function resolveTopLevelEmnapiVersion(packageName, pinnedVersion, lock, fetchLatest = fetchLatestPackageVersion) {
 	if (!lockfileHasSemverRangeForPackage(lock, packageName)) {
 		return pinnedVersion;
 	}
 
-	const latestVersion = fetchLatestPackageVersion(packageName);
+	const latestVersion = fetchLatest(packageName);
 
 	return isNewerVersion(latestVersion, pinnedVersion) ? latestVersion : pinnedVersion;
 }
@@ -199,17 +281,36 @@ function restoreRolldownWasmLockfile(hostCwd = resolveHostCwd()) {
 		['@emnapi/core', coreVersion],
 		['@emnapi/runtime', runtimeVersion],
 	]) {
-		const version = resolveTopLevelEmnapiVersion(packageName, pinnedVersion, lock);
-		const key = `node_modules/${packageName}`;
-		const existing = lock.packages[key];
+		const nestedKey = `${WASM_BINDING_KEY}/node_modules/${packageName}`;
+		const nestedExisting = lock.packages[nestedKey];
 
-		if (isCanonicalLockEntry(existing, version)) {
+		if (!isCanonicalNestedLockEntry(nestedExisting, pinnedVersion)) {
+			const nestedSource = findEmnapiSourceEntry(lock, packageName, pinnedVersion, nestedKey);
+			lock.packages = insertPackageInKeyOrder(
+				lock.packages,
+				nestedKey,
+				buildNestedLockEntry(packageName, pinnedVersion, nestedSource),
+			);
+		}
+
+		const topLevelVersion = resolveTopLevelEmnapiVersion(packageName, pinnedVersion, lock);
+		const topLevelKey = `node_modules/${packageName}`;
+		const topLevelExisting = lock.packages[topLevelKey];
+
+		if (isCanonicalLockEntry(topLevelExisting, topLevelVersion)) {
 			continue;
 		}
 
-		const nested = lock.packages[`${WASM_BINDING_KEY}/node_modules/${packageName}`];
-		const sourceEntry = nested?.version === version ? nested : undefined;
-		lock.packages = insertPackageInKeyOrder(lock.packages, key, buildLockEntry(packageName, version, sourceEntry));
+		const nested = lock.packages[nestedKey];
+		const topLevelSource =
+			nested?.version === topLevelVersion
+				? nested
+				: findEmnapiSourceEntry(lock, packageName, topLevelVersion, topLevelKey);
+		lock.packages = insertPackageInKeyOrder(
+			lock.packages,
+			topLevelKey,
+			buildLockEntry(packageName, topLevelVersion, topLevelSource),
+		);
 	}
 
 	writeFileSync(packageLockPath, `${JSON.stringify(lock, null, '\t')}\n`);
@@ -228,4 +329,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
 	restoreRolldownWasmLockfile();
 }
 
-export { resolveHostCwd, restoreRolldownWasmLockfile };
+export {
+	isNewerVersion,
+	lockfileHasSemverRangeForPackage,
+	resolveHostCwd,
+	resolveTopLevelEmnapiVersion,
+	restoreRolldownWasmLockfile,
+};

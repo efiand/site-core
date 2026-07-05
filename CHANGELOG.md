@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.12] - 2026-07-05
+
+### Fixed
+
+- [`tools/restore-rolldown-wasm-lockfile.js`](tools/restore-rolldown-wasm-lockfile.js): дописывает nested `@emnapi/*` под `@rolldown/binding-wasm32-wasi` по exact pin из lockfile — после `npm run upgrade` на Windows top-level `@emnapi/*` больше не остаётся единственной записью, и `npm ci` не падает с `Missing: @emnapi/core@1.11.1`.
+
 ## [1.4.11] - 2026-07-05
 
 ### Changed
