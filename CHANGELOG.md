@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.5.4] - 2026-07-05
+
+### Changed
+
+- Cookie-баннер: убрано дублирование consent в `localStorage` — только first-party cookie ([`cookie-consent-storage.js`](client/lib/cookie-consent-storage.js), inline `hasSiteCoreConsentCookie`).
+
 ## [1.5.3] - 2026-07-05
 
 ### Changed
