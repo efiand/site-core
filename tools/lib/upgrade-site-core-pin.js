@@ -1,32 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js';
 import { resolveBinSpawn } from './resolve-bin.js';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
 import { fetchLatestReleaseTag } from './upgrade-github-actions.js';
 
-const SITE_CORE_GIT_PIN = /^git\+(?:https|ssh):\/\/(?:git@)?github\.com\/([^/#]+)\/([^/#]+?)(?:\.git)?#([^/\s#]+)$/u;
-const SITE_CORE_GITHUB_SHORTHAND = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
-
 const SITE_CORE_WORKFLOW_USES = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
-
-/** @type {(specifier: string) => { owner: string, repo: string, tag: string } | null} */
-function parseSiteCoreGitPin(specifier) {
-	if (typeof specifier !== 'string') {
-		return null;
-	}
-
-	const trimmed = specifier.trim();
-	const match = trimmed.match(SITE_CORE_GIT_PIN) ?? trimmed.match(SITE_CORE_GITHUB_SHORTHAND);
-
-	if (!match) {
-		return null;
-	}
-
-	const [, owner, repo, tag] = match;
-
-	return { owner, repo, tag };
-}
 
 /** @type {(cwd: string, specifier: string) => void} */
 function reinstallSiteCore(cwd, specifier) {
@@ -118,4 +98,4 @@ function withSiteCoreTag(specifier, tag) {
 	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
 }
 
-export { parseSiteCoreGitPin, reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };
+export { reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };

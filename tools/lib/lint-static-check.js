@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { runFunctionOrderCheck } from './check-function-order.js';
 import { runTypeCheck } from './type-check.js';
 
-const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 /** @type {(cwd: string, options?: { ensureGeneratedFonts?: boolean }) => void} */
 function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {

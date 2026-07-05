@@ -4,12 +4,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import {
-	isNewerVersion,
 	lockfileHasSemverRangeForPackage,
 	resolveHostCwd,
 	resolveTopLevelEmnapiVersion,
 	restoreRolldownWasmLockfile,
-} from '../../tools/restore-rolldown-wasm-lockfile.js';
+} from '../../tools/lib/restore-rolldown-wasm-lockfile.js';
 
 const WASM_BINDING_KEY = 'node_modules/@rolldown/binding-wasm32-wasi';
 
@@ -85,12 +84,6 @@ function writeLockfile(hostRoot, packages) {
 }
 
 describe('Инструменты/restore-rolldown-wasm-lockfile', () => {
-	test('isNewerVersion сравнивает semver', () => {
-		assert.equal(isNewerVersion('1.11.2', '1.11.1'), true);
-		assert.equal(isNewerVersion('1.11.1', '1.11.2'), false);
-		assert.equal(isNewerVersion('1.11.1', '1.11.1'), false);
-	});
-
 	test('lockfileHasSemverRangeForPackage находит ^ и ~ в dependencies', () => {
 		assert.equal(
 			lockfileHasSemverRangeForPackage(

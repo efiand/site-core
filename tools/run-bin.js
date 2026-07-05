@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { resolveBinSpawn } from './resolve-bin.js';
+import { resolveBinSpawn } from './lib/resolve-bin.js';
 
 const [name, ...args] = process.argv.slice(2);
 

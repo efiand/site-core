@@ -2,10 +2,10 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resolveBinSpawn } from './resolve-bin.js';
+import { resolveBinSpawn } from './lib/resolve-bin.js';
 
 const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const devServer = path.join(siteCoreRoot, 'tools', 'dev-server.js');
+const devServer = path.join(siteCoreRoot, 'tools', 'lib', 'dev-server.js');
 const nodemonConfig = path.join(siteCoreRoot, 'config', 'nodemon.host.json');
 const isPreview = process.argv.includes('--preview');
 const hostCwd = process.cwd();

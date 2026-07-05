@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
-import { runPostBuild } from '../../tools/post-build.js';
+import { runPostBuild } from '../../tools/lib/post-build.js';
 
 describe('tools/post-build', () => {
 	/** @type {string} */

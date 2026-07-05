@@ -1,3 +1,9 @@
+type SiteCoreGitPin = {
+	owner: string;
+	repo: string;
+	tag: string;
+};
+
 type NpmPackageMeta = {
 	dependencies?: Record<string, string>;
 	dist: {

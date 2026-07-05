@@ -1,13 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { resolveBinSpawn } from '../../tools/resolve-bin.js';
-import { getRegistryPackageNames, isRegistryDependency } from '../../tools/upgrade.js';
-import { buildBiomeSchemaUrl, replaceBiomeCoreSchema } from '../../tools/upgrade-biome-schema.js';
-import {
-	parseSiteCoreGitPin,
-	replaceSiteCoreWorkflowPins,
-	withSiteCoreTag,
-} from '../../tools/upgrade-site-core-pin.js';
+import { resolveBinSpawn } from '../../tools/lib/resolve-bin.js';
+import { getRegistryPackageNames, isRegistryDependency } from '../../tools/lib/upgrade.js';
+import { buildBiomeSchemaUrl, replaceBiomeCoreSchema } from '../../tools/lib/upgrade-biome-schema.js';
+import { replaceSiteCoreWorkflowPins, withSiteCoreTag } from '../../tools/lib/upgrade-site-core-pin.js';
 
 describe('Инструменты/upgrade', () => {
 	test('isRegistryDependency пропускает git, github и file', () => {
@@ -26,22 +22,6 @@ describe('Инструменты/upgrade', () => {
 			}),
 			['@biomejs/biome'],
 		);
-	});
-
-	test('parseSiteCoreGitPin разбирает git+https pin', () => {
-		assert.deepEqual(parseSiteCoreGitPin('git+https://github.com/efiand/site-core.git#1.0.2'), {
-			owner: 'efiand',
-			repo: 'site-core',
-			tag: '1.0.2',
-		});
-	});
-
-	test('parseSiteCoreGitPin разбирает github: shorthand pin', () => {
-		assert.deepEqual(parseSiteCoreGitPin('github:efiand/site-core#1.1.3'), {
-			owner: 'efiand',
-			repo: 'site-core',
-			tag: '1.1.3',
-		});
 	});
 
 	test('resolveBinSpawn вызывает npm через npm-cli.js без shell', () => {

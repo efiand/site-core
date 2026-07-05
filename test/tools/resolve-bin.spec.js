@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { resolveBinSpawn, resolvePackageDir } from '../../tools/resolve-bin.js';
+import { resolveBinSpawn, resolvePackageDir } from '../../tools/lib/resolve-bin.js';
 
 const coreRoot = fileURLToPath(new URL('../..', import.meta.url));
 

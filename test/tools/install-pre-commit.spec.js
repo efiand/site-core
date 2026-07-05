@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { findGitDir, hasPreCommitConfig, resolvePreCommitCli } from '../../tools/install-pre-commit.js';
+import { findGitDir, hasPreCommitConfig, resolvePreCommitCli } from '../../tools/lib/install-pre-commit.js';
 
 const coreRoot = fileURLToPath(new URL('../..', import.meta.url));
 

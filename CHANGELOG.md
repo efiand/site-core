@@ -2,6 +2,18 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.5.0] - 2026-07-05
+
+### Added
+
+- [`tools/lib/build.js`](tools/lib/build.js) (`site-core-build`): единая сборка хоста — `ensureHostRuntimeDeps`, при наличии `rolldown.config.js` rolldown + postcss (`src/client/css/*.css` → `public/bundles`), затем static pages. Кастомные параметры CLI не нужны: efiand.ru и raskatov.efiand.ru — external bundles; well.efiand.ru — inline CSS/JS при static pages (rolldown через [`inline-bundle.js`](server/lib/inline-bundle.js), без `rolldown.config.js`).
+
+### Changed
+
+- `tools/`: bin и npm-скрипты — тонкие entry points в корне; переиспользуемая логика — [`tools/lib/`](tools/lib/). Пути bin (`site-core-postinstall`, `pre-npm-ci-restore-lockfile` в CI) без изменений.
+- Runtime CSS хоста: `*.generated.css` — [`fonts.generated.css`](common/constants/host-runtime-css.js) (генерация из `public/fonts`); `*.core.css` — symlink [`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css) на core (константы путей — [`host-runtime-css.js`](common/constants/host-runtime-css.js)). **Хост:** обновить `@import` в `main.css` (`blocks/cookie-consent.core.css`, `common/fonts.generated.css`), `.gitignore` (`**/*.core.css`, `**/*.generated.css`), удалить legacy `cookie-consent.css` / `fonts.css` / `common/generated/fonts.css` вручную; `npm run postinstall`.
+- Парсинг шрифтов, semver и git pin site-core вынесены в [`common/lib/parse-font-filename.js`](common/lib/parse-font-filename.js), [`common/lib/compare-semver.js`](common/lib/compare-semver.js), [`common/lib/parse-site-core-git-pin.js`](common/lib/parse-site-core-git-pin.js).
+
 ## [1.4.12] - 2026-07-05
 
 ### Fixed

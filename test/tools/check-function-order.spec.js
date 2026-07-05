@@ -12,7 +12,7 @@ import {
 	formatViolations,
 	getTopLevelFunctionNames,
 	getTopLevelFunctions,
-} from '../../tools/check-function-order.js';
+} from '../../tools/lib/check-function-order.js';
 
 describe('Инструменты/check-function-order', () => {
 	/** @type {string} */

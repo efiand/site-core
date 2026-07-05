@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, describe, test } from 'node:test';
-import { ensureHostRuntimeDeps, runHostPostinstall } from '../../tools/postinstall.js';
+import { ensureHostRuntimeDeps, runHostPostinstall } from '../../tools/lib/postinstall.js';
 
 describe('Инструменты/postinstall', () => {
 	describe('ensureHostRuntimeDeps', () => {

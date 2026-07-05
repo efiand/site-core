@@ -105,10 +105,10 @@ Subpath-импорты (`site-core/tools/…`, `#core/common/templates/…`) —
 `site-core-postinstall` ([`tools/postinstall.js`](tools/postinstall.js)):
 
 1. Symlink `.cursor/rules/site-core`, `.editorconfig`, `.vscode/extensions.json` → `node_modules/site-core/`; `.vscode/settings.json` — копия core с путями `biome.lsp.bin` для хоста.
-2. [`ensureHostRuntimeDeps`](tools/postinstall.js) — symlink `src/client/css/blocks/cookie-consent.css` и генерация шрифтов (см. ниже).
+2. [`ensureHostRuntimeDeps`](tools/postinstall.js) — symlink `src/client/css/blocks/cookie-consent.core.css` и генерация шрифтов (см. ниже).
 3. Git pre-commit hook для **хоста** — [`tools/install-pre-commit.js`](tools/install-pre-commit.js); при `file:../site-core` штатный `install.js` `@fastify/pre-commit` ставит hook не в тот `.git`.
 
-**Runtime-артефакты хоста** (шрифты, cookie-consent.css) — [`ensureHostRuntimeDeps`](tools/postinstall.js): вызывается из postinstall и автоматически перед `import` app в [`load-create-app.js`](tools/load-create-app.js) (`site-core-dev`, `site-core-build-static-pages`). Сканирует `public/fonts/*.woff2`, переименовывает в `{family-slug}-{weight}[-italic].woff2`, пишет gitignored `src/client/css/common/fonts.css` (хост) и `common/generated/fonts.js` (site-core; preload через import в [`page.js`](common/templates/page.js)). Префикс `site-core-postinstall` в `build` хоста **не нужен**.
+**Runtime-артефакты хоста** (шрифты, cookie-consent) — [`ensureHostRuntimeDeps`](tools/postinstall.js): вызывается из postinstall и автоматически перед `import` app в [`load-create-app.js`](tools/load-create-app.js) (`site-core-dev`, `site-core-build`). Сканирует `public/fonts/*.woff2`, переименовывает в `{family-slug}-{weight}[-italic].woff2`, пишет gitignored `src/client/css/common/fonts.generated.css` (хост) и `common/generated/fonts.js` (site-core; preload через import в [`page.js`](common/templates/page.js)). Сборка хоста — bin **`site-core-build`** (rolldown + postcss при `rolldown.config.js`, затем static pages).
 
 Перегенерация шрифтов вручную: `npm run postinstall` или `node node_modules/site-core/tools/ensure-generated-fonts.js`.
 
@@ -162,7 +162,7 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 | SSR    | [`renderClientEntryScript`](common/templates/client-entry-script.js)                        | prod `<script type="module" src="…/main.js">`; dev — `/client/entries/main.js`; без `/__*`            |
 | Client | [`initSiteClient`](client/lib/init-site-client.js) → [`initCookieConsent`](client/lib/init-cookie-consent.js) | баннер, first-party cookie согласия, gated [`initYandexMetrika`](client/lib/init-yandex-metrika.js) (`delayMs: 0` после согласия); bind `[data-cookie-consent-settings]` |
 | Client | [`loadScript`](client/lib/load-script.js)                                                   | однократная загрузка внешнего `<script>` по URL                                                                                                  |
-| CSS    | [`cookie-consent.css`](client/css/blocks/cookie-consent.css)                                | symlink в хост `src/client/css/blocks/` через postinstall; `@import` в `main.css`                                                                 |
+| CSS    | [`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css)                      | symlink в хост `src/client/css/blocks/cookie-consent.core.css` через postinstall; `@import` в `main.css`                                                                 |
 | Config | [`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js) | `yandexMetrikaId` обнуляется в dev; `initSiteClient()` в `configure-site.js` после `setSiteConfig`                                               |
 
 На `/__*` — без баннера и без client entry. SSR noscript Metrika **не используем**.

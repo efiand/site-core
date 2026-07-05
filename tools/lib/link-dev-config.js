@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { CORE_COOKIE_CONSENT_CSS_REL, HOST_COOKIE_CONSENT_CSS_REL } from '../../common/constants/host-runtime-css.js';
 
 const CORE_BIOME_BIN_PREFIX = './node_modules/@biomejs/';
 const CORE_WORKFLOW_SCHEMA = './config/github-workflow.schema.json';
@@ -17,9 +18,7 @@ const DEFAULT_LINKS = [
 	{ link: '.vscode/extensions.json', target: '.vscode/extensions.json' },
 ];
 
-const HOST_CORE_CSS_LINKS = [
-	{ link: 'src/client/css/blocks/cookie-consent.css', target: 'client/css/blocks/cookie-consent.css' },
-];
+const HOST_CORE_CSS_LINKS = [{ link: HOST_COOKIE_CONSENT_CSS_REL, target: CORE_COOKIE_CONSENT_CSS_REL }];
 
 const HOST_BIOME_BIN_PREFIX = './node_modules/site-core/node_modules/@biomejs/';
 const HOST_WORKFLOW_SCHEMA = './node_modules/site-core/config/github-workflow.schema.json';
