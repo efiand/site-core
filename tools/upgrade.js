@@ -7,6 +7,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { runHostPostinstall } from './postinstall.js';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
+import { syncBiomeCoreSchema } from './upgrade-biome-schema.js';
 import { upgradeGitHubActions } from './upgrade-github-actions.js';
 import { upgradeSiteCorePin } from './upgrade-site-core-pin.js';
 
@@ -28,6 +29,7 @@ function isRegistryDependency(version) {
 async function runUpgrade(cwd = process.cwd()) {
 	await upgradeSiteCorePin(cwd);
 	upgradeRegistryDependencies(cwd);
+	syncBiomeCoreSchema(cwd);
 	execSync('npx update-browserslist-db@latest --yes', {
 		cwd,
 		env: { ...process.env, BROWSERSLIST_IGNORE_OLD_DATA: 'true' },

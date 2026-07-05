@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { resolveBinSpawn } from '../../tools/resolve-bin.js';
 import { getRegistryPackageNames, isRegistryDependency } from '../../tools/upgrade.js';
+import { buildBiomeSchemaUrl, replaceBiomeCoreSchema } from '../../tools/upgrade-biome-schema.js';
 import {
 	parseSiteCoreGitPin,
 	replaceSiteCoreWorkflowPins,
@@ -68,5 +69,33 @@ describe('Инструменты/upgrade', () => {
 
 		assert.equal(changed, true);
 		assert.match(content, /@1\.1\.0/g);
+	});
+
+	test('buildBiomeSchemaUrl собирает URL schema Biome', () => {
+		assert.equal(buildBiomeSchemaUrl('2.5.2'), 'https://biomejs.dev/schemas/2.5.2/schema.json');
+	});
+
+	test('replaceBiomeCoreSchema обновляет $schema при смене версии Biome', () => {
+		const source = '{\n\t"$schema": "https://biomejs.dev/schemas/2.5.1/schema.json"\n}';
+		const { changed, content } = replaceBiomeCoreSchema(source, '2.5.2');
+
+		assert.equal(changed, true);
+		assert.match(content, /2\.5\.2\/schema\.json/u);
+	});
+
+	test('replaceBiomeCoreSchema не меняет конфиг, если schema уже совпадает', () => {
+		const source = '{\n\t"$schema": "https://biomejs.dev/schemas/2.5.2/schema.json"\n}';
+		const { changed, content } = replaceBiomeCoreSchema(source, '2.5.2');
+
+		assert.equal(changed, false);
+		assert.equal(content, source);
+	});
+
+	test('replaceBiomeCoreSchema не меняет конфиг без $schema', () => {
+		const source = '{\n\t"extends": ["./config/biome.core.json"]\n}';
+		const { changed, content } = replaceBiomeCoreSchema(source, '2.5.2');
+
+		assert.equal(changed, false);
+		assert.equal(content, source);
 	});
 });

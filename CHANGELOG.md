@@ -2,6 +2,17 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.11] - 2026-07-05
+
+### Changed
+
+- [`tools/upgrade.js`](tools/upgrade.js) (`site-core-upgrade`): после bump registry deps синхронизирует `$schema` в [`config/biome.core.json`](config/biome.core.json) с установленной версией `@biomejs/biome` (только в репозитории site-core).
+
+### Fixed
+
+- [`tools/postinstall.js`](tools/postinstall.js) (`ensureHostRuntimeDeps`): symlink `cookie-consent.css` и `common/generated/fonts.js` вынесены в отдельную функцию; вызывается из [`load-create-app.js`](tools/load-create-app.js) перед import app — `site-core-dev` и `site-core-build-static-pages` не зависят от lifecycle postinstall хоста (CI на чистом checkout).
+- [`tools/ensure-generated-fonts.js`](tools/ensure-generated-fonts.js): делегирует в `ensureHostRuntimeDeps` (полный `generateHostFonts`, не только пустой реестр).
+
 ## [1.4.10] - 2026-07-05
 
 ### Fixed

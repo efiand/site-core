@@ -105,11 +105,12 @@ Subpath-импорты (`site-core/tools/…`, `#core/common/templates/…`) —
 `site-core-postinstall` ([`tools/postinstall.js`](tools/postinstall.js)):
 
 1. Symlink `.cursor/rules/site-core`, `.editorconfig`, `.vscode/extensions.json` → `node_modules/site-core/`; `.vscode/settings.json` — копия core с путями `biome.lsp.bin` для хоста.
-2. Сканирует `public/fonts/*.woff2`, переименовывает в `{family-slug}-{weight}[-italic].woff2`, пишет gitignored `src/client/css/common/fonts.css` (хост) и `common/generated/fonts.js` (site-core; preload через import в [`page.js`](common/templates/page.js)).
-3. Symlink `src/client/css/blocks/cookie-consent.css` → `client/css/blocks/` в core (gitignore на хосте).
-4. Git pre-commit hook для **хоста** — [`tools/install-pre-commit.js`](tools/install-pre-commit.js); при `file:../site-core` штатный `install.js` `@fastify/pre-commit` ставит hook не в тот `.git`.
+2. [`ensureHostRuntimeDeps`](tools/postinstall.js) — symlink `src/client/css/blocks/cookie-consent.css` и генерация шрифтов (см. ниже).
+3. Git pre-commit hook для **хоста** — [`tools/install-pre-commit.js`](tools/install-pre-commit.js); при `file:../site-core` штатный `install.js` `@fastify/pre-commit` ставит hook не в тот `.git`.
 
-Перегенерация шрифтов: `npm run postinstall` (или `npm run build` — postinstall первым).
+**Runtime-артефакты хоста** (шрифты, cookie-consent.css) — [`ensureHostRuntimeDeps`](tools/postinstall.js): вызывается из postinstall и автоматически перед `import` app в [`load-create-app.js`](tools/load-create-app.js) (`site-core-dev`, `site-core-build-static-pages`). Сканирует `public/fonts/*.woff2`, переименовывает в `{family-slug}-{weight}[-italic].woff2`, пишет gitignored `src/client/css/common/fonts.css` (хост) и `common/generated/fonts.js` (site-core; preload через import в [`page.js`](common/templates/page.js)). Префикс `site-core-postinstall` в `build` хоста **не нужен**.
+
+Перегенерация шрифтов вручную: `npm run postinstall` или `node node_modules/site-core/tools/ensure-generated-fonts.js`.
 
 Файлы в junction — `*-core.mdc`. В корне `.cursor/rules/` хоста — `project.mdc`, `privacy.mdc`, `testing.mdc` и т.п.
 
