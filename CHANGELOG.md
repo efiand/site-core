@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.5.1] - 2026-07-05
+
+### Fixed
+
+- [`host-ci.yml`](.github/workflows/host-ci.yml) и [`tools/lib/pre-npm-ci-restore-lockfile.js`](tools/lib/pre-npm-ci-restore-lockfile.js): curl перед `npm ci` скачивает дерево скриптов (`tools/lib/…`, `common/lib/…`), а не один entry point — после выноса логики в `tools/lib/` CI не падал с `ERR_MODULE_NOT_FOUND` на `/tmp/lib/pre-npm-ci-restore-lockfile.js`.
+
 ## [1.5.0] - 2026-07-05
 
 ### Added

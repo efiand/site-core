@@ -69,8 +69,14 @@ jobs:
             echo "site-core не git pin — skip restore"
             exit 0
           fi
-          curl -fsSL "https://raw.githubusercontent.com/${REPO}/${PIN}/tools/pre-npm-ci-restore-lockfile.js" -o /tmp/pre-npm-ci-restore-lockfile.mjs
-          node /tmp/pre-npm-ci-restore-lockfile.mjs
+          SITE_CORE_TMP=$(mktemp -d)
+          BASE="https://raw.githubusercontent.com/${REPO}/${PIN}"
+          mkdir -p "$SITE_CORE_TMP/tools/lib" "$SITE_CORE_TMP/common/lib"
+          curl -fsSL "$BASE/tools/pre-npm-ci-restore-lockfile.js" -o "$SITE_CORE_TMP/tools/pre-npm-ci-restore-lockfile.js"
+          if curl -fsSL "$BASE/tools/lib/pre-npm-ci-restore-lockfile.js" -o "$SITE_CORE_TMP/tools/lib/pre-npm-ci-restore-lockfile.js"; then
+            curl -fsSL "$BASE/common/lib/parse-site-core-git-pin.js" -o "$SITE_CORE_TMP/common/lib/parse-site-core-git-pin.js"
+          fi
+          node "$SITE_CORE_TMP/tools/pre-npm-ci-restore-lockfile.js"
 
       - name: Install dependencies
         run: npm ci
