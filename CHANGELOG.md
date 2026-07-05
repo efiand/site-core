@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.4.10] - 2026-07-05
+
+### Fixed
+
+- [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml): убран workflow-level `permissions: contents: read` — checkout не используется, artifact из того же run; caller с `pages: write` + `id-token: write` больше не падает на валидации.
+
 ## [1.4.9] - 2026-07-03
 
 ### Fixed
