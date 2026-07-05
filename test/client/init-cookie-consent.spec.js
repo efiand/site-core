@@ -125,6 +125,21 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.equal(document.querySelector('[data-cookie-consent-settings]')?.hidden, false);
 	});
 
+	test('повторный визит с accepted читает cookie без пробела после точки с запятой', async () => {
+		Object.defineProperty(document, 'cookie', {
+			configurable: true,
+			value: `other=1;${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}`,
+			writable: true,
+		});
+
+		assert.equal(readConsent(), COOKIE_CONSENT_VALUE_ACCEPTED);
+
+		initCookieConsent();
+		await new Promise((resolve) => setTimeout(resolve, 0));
+
+		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
+	});
+
 	test('excludePathnamePrefixes скрывает UI, но загружает Metrika при accepted', async () => {
 		setSiteConfig({
 			cookieConsent: { excludePathnamePrefixes: ['/manuscript'] },

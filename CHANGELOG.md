@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.5.2] - 2026-07-05
+
+### Fixed
+
+- Cookie-баннер на repeat-visit (static hosts, inline bundle): [`renderCookieConsent`](common/templates/cookie-consent.js) — баннер перед reveal-`<script>`, проверка consent через [`hasConsentCookie`](common/lib/cookie-consent-parse.js) / inline `hasSiteCoreConsentCookie` (robust `split(';')`, не `split('; ')`).
+
 ## [1.5.1] - 2026-07-05
 
 ### Fixed

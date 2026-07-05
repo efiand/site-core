@@ -21,6 +21,12 @@ describe('Общее/cookie-consent', () => {
 		assert.match(markup, /href="\/privacy"/);
 		assert.match(markup, /class="cookie-consent" hidden/);
 		assert.match(markup, /removeAttribute\('hidden'\)/);
+		assert.match(markup, /hasSiteCoreConsentCookie/);
+		assert.doesNotMatch(markup, /split\('; '\)/);
+
+		const bannerIndex = markup.indexOf('<div class="cookie-consent"');
+		const scriptIndex = markup.indexOf('<script>');
+		assert.ok(bannerIndex > -1 && scriptIndex > bannerIndex, 'banner идёт перед reveal-скриптом');
 	});
 
 	test('renderCookieConsent без id счётчика — пустая строка', () => {

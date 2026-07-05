@@ -1,4 +1,5 @@
 import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/lib/cookie-consent-constants.js';
+import { renderHasConsentCookieInlineHelper } from '#core/common/lib/cookie-consent-parse.js';
 import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent-show-delay.js';
 import { getCookieConsentTexts } from '#core/common/lib/cookie-consent-texts.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
@@ -17,7 +18,6 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 	const bannerAttributes = renderCookieConsentBannerAttributes(pathname);
 
 	return /* html */ `
-		${renderCookieConsentRevealScript(cookieName)}
 		<div class="${COOKIE_CONSENT_BANNER_CLASS}" hidden role="dialog" aria-live="polite" aria-label="Согласие на использование cookies"${bannerAttributes ? ` ${bannerAttributes}` : ''}>
 			<p class="cookie-consent__text">
 				${banner}
@@ -32,6 +32,7 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 				>${reject}</button>
 			</div>
 		</div>
+		${renderCookieConsentRevealScript(cookieName)}
 	`;
 }
 
@@ -56,8 +57,9 @@ function renderCookieConsentBannerAttributes(pathname = '') {
 function renderCookieConsentRevealScript(cookieName = COOKIE_CONSENT_COOKIE_NAME) {
 	return /* html */ `
 		<script>
+			${renderHasConsentCookieInlineHelper()}
 			try {
-				if (!document.cookie.split('; ').some((item) => item.startsWith('${cookieName}='))) {
+				if (!hasSiteCoreConsentCookie(document.cookie, '${cookieName}')) {
 					const banner = document.querySelector('.${COOKIE_CONSENT_BANNER_CLASS}');
 
 					if (banner) {
