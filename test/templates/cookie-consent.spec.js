@@ -22,6 +22,7 @@ describe('Общее/cookie-consent', () => {
 		assert.match(markup, /class="cookie-consent" hidden/);
 		assert.match(markup, /removeAttribute\('hidden'\)/);
 		assert.match(markup, /hasSiteCoreConsentCookie/);
+		assert.match(markup, /hideBanner\(\)/);
 		assert.doesNotMatch(markup, /split\('; '\)/);
 
 		const bannerIndex = markup.indexOf('<div class="cookie-consent"');

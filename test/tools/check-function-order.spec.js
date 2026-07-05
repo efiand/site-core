@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import {
+	checkColocatedDtsOrder,
+	checkFileColocatedDtsOrder,
 	checkFileFunctionBlankLines,
 	checkFileFunctionOrder,
 	checkFileJsdocFormatting,
@@ -68,6 +70,65 @@ async function alpha() {}
 			file: filePath,
 			names: ['zebra', 'alpha'],
 		});
+	});
+
+	it('checkFileColocatedDtsOrder null для алфавитного declare и export', () => {
+		const jsPath = 'module.js';
+		const dtsPath = 'module.d.ts';
+		fs.writeFileSync(
+			path.join(tempRoot, jsPath),
+			`function alpha() {}\n\nfunction beta() {}\n\nexport { alpha, beta };\n`,
+		);
+		fs.writeFileSync(
+			path.join(tempRoot, dtsPath),
+			`declare function alpha(): void;\n\ndeclare function beta(): void;\n\nexport { alpha, beta };\n`,
+		);
+
+		assert.strictEqual(checkFileColocatedDtsOrder(dtsPath, tempRoot), null);
+	});
+
+	it('checkFileColocatedDtsOrder ловит порядок declare, отличный от export', () => {
+		const jsPath = 'guard.js';
+		const dtsPath = 'guard.d.ts';
+		fs.writeFileSync(
+			path.join(tempRoot, jsPath),
+			`function beta() {}\n\nfunction alpha() {}\n\nexport { alpha, beta };\n`,
+		);
+		fs.writeFileSync(
+			path.join(tempRoot, dtsPath),
+			`declare function beta(): void;\n\ndeclare function alpha(): void;\n\nexport { alpha, beta };\n`,
+		);
+
+		assert.deepEqual(checkFileColocatedDtsOrder(dtsPath, tempRoot), {
+			expected: ['alpha', 'beta'],
+			file: dtsPath,
+			names: ['beta', 'alpha'],
+		});
+	});
+
+	it('checkColocatedDtsOrder сканирует colocated .d.ts рядом с .js', () => {
+		const scanRoot = path.join(tempRoot, 'dts-scan');
+		fs.mkdirSync(scanRoot, { recursive: true });
+		fs.writeFileSync(
+			path.join(scanRoot, 'ok.js'),
+			'function alpha() {}\n\nfunction beta() {}\n\nexport { alpha, beta };\n',
+		);
+		fs.writeFileSync(
+			path.join(scanRoot, 'ok.d.ts'),
+			'declare function alpha(): void;\n\ndeclare function beta(): void;\n\nexport { alpha, beta };\n',
+		);
+		fs.writeFileSync(
+			path.join(scanRoot, 'bad.js'),
+			'function alpha() {}\n\nfunction beta() {}\n\nexport { alpha, beta };\n',
+		);
+		fs.writeFileSync(
+			path.join(scanRoot, 'bad.d.ts'),
+			'declare function beta(): void;\n\ndeclare function alpha(): void;\n\nexport { alpha, beta };\n',
+		);
+
+		assert.deepEqual(checkColocatedDtsOrder(scanRoot), [
+			{ expected: ['alpha', 'beta'], file: 'bad.d.ts', names: ['beta', 'alpha'] },
+		]);
 	});
 
 	it('checkFunctionOrder пропускает tmp и node_modules', () => {
@@ -162,6 +223,19 @@ function trackEvent() {}
 		assert.match(output, /^❌ error: check-function-order/u);
 		assert.match(output, /❌ tools\/wrong\.js/u);
 		assert.match(output, /position 1: zebra — expected alpha/u);
+		assert.match(output, /Found 1 error\./u);
+	});
+
+	it('formatViolations выводит нарушения colocated .d.ts', () => {
+		const output = formatViolations(
+			[],
+			[],
+			[],
+			[{ expected: ['alpha', 'beta'], file: 'common/lib/guard.d.ts', names: ['beta', 'alpha'] }],
+		);
+
+		assert.match(output, /declare function order in colocated \.d\.ts/u);
+		assert.match(output, /❌ common\/lib\/guard\.d\.ts/u);
 		assert.match(output, /Found 1 error\./u);
 	});
 

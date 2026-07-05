@@ -61,4 +61,36 @@ describe('Клиент/cookie-consent-reveal', () => {
 
 		assert.equal(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), false);
 	});
+
+	test('reveal-скрипт не показывает баннер при consent только в localStorage', () => {
+		const markup = renderCookieConsent({ pathname: '/' });
+		document.body.innerHTML = markup;
+
+		Object.defineProperty(document, 'cookie', {
+			configurable: true,
+			value: '',
+			writable: true,
+		});
+
+		const storage = new Map([[COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED]]);
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			value: {
+				getItem: (key) => storage.get(key) ?? null,
+				removeItem: (key) => {
+					storage.delete(key);
+				},
+				setItem: (key, value) => {
+					storage.set(key, value);
+				},
+			},
+		});
+
+		const scriptMatch = markup.match(/<script>([\s\S]*?)<\/script>/);
+		new Function(scriptMatch[1])();
+
+		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
+
+		delete globalThis.localStorage;
+	});
 });

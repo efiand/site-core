@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.5.3] - 2026-07-05
+
+### Changed
+
+- [`tools/lib/check-function-order.js`](tools/lib/check-function-order.js): colocated `.d.ts` — порядок `declare function` должен совпадать с `export { … }` в `.js` (если набор имён тот же), иначе по алфавиту.
+
+### Fixed
+
+- Cookie-баннер на repeat-visit: reveal-скрипт явно скрывает баннер при consent (`hideBanner`), проверяет `localStorage`; [`initSiteClient`](client/lib/init-site-client.js) откладывает `initCookieConsent` до `DOMContentLoaded`, если баннер ещё не в DOM; [`parseConsentCookie`](common/lib/cookie-consent-parse.js) нормализует quoted value; [`writeConsent`](client/lib/cookie-consent-storage.js) дублирует consent в `localStorage`; [`initCookieConsent`](client/lib/init-cookie-consent.js) — `pageshow` при bfcache.
+
 ## [1.5.2] - 2026-07-05
 
 ### Fixed

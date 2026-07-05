@@ -35,6 +35,34 @@ function bindCookieConsentBanner(banner) {
 }
 
 /** @type {() => void} */
+function bindCookieConsentPageshow() {
+	if (window.__siteCoreCookieConsentPageshowBound) {
+		return;
+	}
+
+	window.__siteCoreCookieConsentPageshowBound = true;
+	window.addEventListener('pageshow', (event) => {
+		if (!event.persisted) {
+			return;
+		}
+
+		const consent = readConsent();
+
+		if (consent === COOKIE_CONSENT_VALUE_ACCEPTED) {
+			hideCookieConsentBanner();
+			setCookieConsentSettingsVisible(true);
+			initYandexMetrika({ delayMs: 0 });
+			return;
+		}
+
+		if (consent === COOKIE_CONSENT_VALUE_REJECTED) {
+			hideCookieConsentBanner();
+			setCookieConsentSettingsVisible(true);
+		}
+	});
+}
+
+/** @type {() => void} */
 function bindCookieConsentSettings() {
 	for (const control of getCookieConsentSettingsControls()) {
 		if (control.dataset.cookieConsentBound) {
@@ -88,6 +116,7 @@ function initCookieConsent() {
 			initYandexMetrika({ delayMs: 0 });
 		}
 
+		bindCookieConsentPageshow();
 		return;
 	}
 
@@ -97,12 +126,14 @@ function initCookieConsent() {
 		hideCookieConsentBanner();
 		setCookieConsentSettingsVisible(true);
 		initYandexMetrika({ delayMs: 0 });
+		bindCookieConsentPageshow();
 		return;
 	}
 
 	if (consent === COOKIE_CONSENT_VALUE_REJECTED) {
 		hideCookieConsentBanner();
 		setCookieConsentSettingsVisible(true);
+		bindCookieConsentPageshow();
 		return;
 	}
 
@@ -116,6 +147,7 @@ function initCookieConsent() {
 	}
 
 	setCookieConsentSettingsVisible(false);
+	bindCookieConsentPageshow();
 }
 
 /** @type {() => void} */

@@ -8,14 +8,17 @@ interface Window {
 		url: string;
 	}[];
 
+	/** pageshow для bfcache — один раз на initCookieConsent */
+	__siteCoreCookieConsentPageshowBound?: boolean;
+
+	/** Отложенный показ cookie-баннера (inline-скрипт и client) */
+	__siteCoreCookieConsentRevealTimeout?: number;
+
 	/** Yandex.Metrika stub до загрузки tag.js */
 	ym?: ((...args: unknown[]) => void) & {
 		a?: unknown[][];
 		l?: number;
 	};
-
-	/** Отложенный показ cookie-баннера (inline-скрипт и client) */
-	__siteCoreCookieConsentRevealTimeout?: number;
 }
 
 namespace NodeJS {

@@ -4,7 +4,7 @@ import {
 	COOKIE_CONSENT_COOKIE_NAME,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 } from '#core/common/lib/cookie-consent-constants.js';
-import { hasConsentCookie, parseConsentCookie } from '#core/common/lib/cookie-consent-parse.js';
+import { hasConsentCookie, normalizeConsentValue, parseConsentCookie } from '#core/common/lib/cookie-consent-parse.js';
 
 describe('Общее/cookie-consent-parse', () => {
 	test('parseConsentCookie читает accepted и rejected', () => {
@@ -23,10 +23,15 @@ describe('Общее/cookie-consent-parse', () => {
 		assert.equal(hasConsentCookie(cookieHeader, COOKIE_CONSENT_COOKIE_NAME), true);
 	});
 
-	test('parseConsentCookie trim-ит пробелы в value', () => {
+	test('parseConsentCookie trim-ит пробелы и кавычки в value', () => {
 		assert.equal(
 			parseConsentCookie(`${COOKIE_CONSENT_COOKIE_NAME}=accepted `, COOKIE_CONSENT_COOKIE_NAME),
 			COOKIE_CONSENT_VALUE_ACCEPTED,
 		);
+		assert.equal(
+			parseConsentCookie(`${COOKIE_CONSENT_COOKIE_NAME}="accepted"`, COOKIE_CONSENT_COOKIE_NAME),
+			COOKIE_CONSENT_VALUE_ACCEPTED,
+		);
+		assert.equal(normalizeConsentValue('"accepted"'), COOKIE_CONSENT_VALUE_ACCEPTED);
 	});
 });

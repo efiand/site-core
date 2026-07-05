@@ -59,30 +59,43 @@ function renderCookieConsentRevealScript(cookieName = COOKIE_CONSENT_COOKIE_NAME
 		<script>
 			${renderHasConsentCookieInlineHelper()}
 			try {
-				if (!hasSiteCoreConsentCookie(document.cookie, '${cookieName}')) {
-					const banner = document.querySelector('.${COOKIE_CONSENT_BANNER_CLASS}');
+				const banner = document.querySelector('.${COOKIE_CONSENT_BANNER_CLASS}');
 
-					if (banner) {
-						let delayMs = Number(banner.dataset.cookieConsentShowDelay) || 0;
-						const delayReducedMs = Number(banner.dataset.cookieConsentShowDelayReduced);
+				const cancelReveal = () => {
+					if (globalThis.__siteCoreCookieConsentRevealTimeout) {
+						globalThis.clearTimeout(globalThis.__siteCoreCookieConsentRevealTimeout);
+						globalThis.__siteCoreCookieConsentRevealTimeout = 0;
+					}
+				};
 
-						try {
-							if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && delayReducedMs > 0) {
-								delayMs = delayReducedMs;
-							}
-						} catch {}
+				const hideBanner = () => {
+					cancelReveal();
+					banner?.setAttribute('hidden', '');
+					delete banner?.dataset.cookieConsentRevealScheduled;
+				};
 
-						function showBanner() {
-							banner.removeAttribute('hidden');
-							delete banner.dataset.cookieConsentRevealScheduled;
+				if (hasSiteCoreConsentCookie(document.cookie, '${cookieName}')) {
+					hideBanner();
+				} else if (banner) {
+					let delayMs = Number(banner.dataset.cookieConsentShowDelay) || 0;
+					const delayReducedMs = Number(banner.dataset.cookieConsentShowDelayReduced);
+
+					try {
+						if (window.matchMedia('(prefers-reduced-motion: reduce)').matches && delayReducedMs > 0) {
+							delayMs = delayReducedMs;
 						}
+					} catch {}
 
-						if (delayMs > 0) {
-							banner.dataset.cookieConsentRevealScheduled = '1';
-							globalThis.__siteCoreCookieConsentRevealTimeout = globalThis.setTimeout(showBanner, delayMs);
-						} else {
-							showBanner();
-						}
+					function showBanner() {
+						banner.removeAttribute('hidden');
+						delete banner.dataset.cookieConsentRevealScheduled;
+					}
+
+					if (delayMs > 0) {
+						banner.dataset.cookieConsentRevealScheduled = '1';
+						globalThis.__siteCoreCookieConsentRevealTimeout = globalThis.setTimeout(showBanner, delayMs);
+					} else {
+						showBanner();
 					}
 				}
 			} catch {}

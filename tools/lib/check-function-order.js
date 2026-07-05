@@ -5,6 +5,61 @@ import path from 'node:path';
 
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
+/** @param {string} [root=process.cwd()] @returns {FunctionOrderViolation[]} */
+function checkColocatedDtsOrder(root = process.cwd()) {
+	const resolvedRoot = path.resolve(root);
+	/** @type {FunctionOrderViolation[]} */
+	const violations = [];
+
+	for (const jsFilePath of collectJsFiles(resolvedRoot, resolvedRoot).sort()) {
+		const dtsFilePath = jsFilePath.replace(/\.js$/u, '.d.ts');
+		const dtsAbsolutePath = path.join(resolvedRoot, dtsFilePath);
+
+		if (!fs.existsSync(dtsAbsolutePath)) {
+			continue;
+		}
+
+		const violation = checkFileColocatedDtsOrder(dtsFilePath, resolvedRoot);
+
+		if (violation) {
+			violations.push(violation);
+		}
+	}
+
+	return violations;
+}
+
+/** @param {string} filePath @param {string} root */
+function checkFileColocatedDtsOrder(filePath, root) {
+	const absolutePath = path.join(root, filePath);
+	const jsPath = filePath.replace(/\.d\.ts$/u, '.js');
+	const jsAbsolutePath = path.join(root, jsPath);
+
+	if (!fs.existsSync(jsAbsolutePath)) {
+		return null;
+	}
+
+	const declareNames = getDeclareFunctionNames(fs.readFileSync(absolutePath, 'utf8'));
+
+	if (declareNames.length < 2) {
+		return null;
+	}
+
+	const exportNames = getExportBlockNames(fs.readFileSync(jsAbsolutePath, 'utf8'));
+	const exportNameSet = new Set(exportNames);
+	const isExportMirror =
+		declareNames.length === exportNames.length &&
+		declareNames.every((name) => exportNameSet.has(name)) &&
+		exportNames.every((name) => declareNames.includes(name));
+	const expected = isExportMirror ? exportNames : [...declareNames].sort((left, right) => left.localeCompare(right));
+
+	if (declareNames.join(',') === expected.join(',')) {
+		return null;
+	}
+
+	return { expected, file: filePath, names: declareNames };
+}
+
 /** @param {string} filePath @param {string} root */
 function checkFileFunctionBlankLines(filePath, root) {
 	const absolutePath = path.join(root, filePath);
@@ -328,11 +383,12 @@ function formatFilePath(filePath) {
 	return filePath.split(path.sep).join('/');
 }
 
-/** @param {FunctionOrderViolation[]} orderViolations @param {FunctionSpacingViolation[]} spacingViolations @param {JsdocFormattingViolation[]} jsdocViolations */
-function formatViolations(orderViolations, spacingViolations, jsdocViolations) {
+/** @param {FunctionOrderViolation[]} orderViolations @param {FunctionSpacingViolation[]} spacingViolations @param {JsdocFormattingViolation[]} jsdocViolations @param {FunctionOrderViolation[]} [dtsOrderViolations=[]] */
+function formatViolations(orderViolations, spacingViolations, jsdocViolations, dtsOrderViolations = []) {
 	/** @type {string[]} */
 	const lines = [];
-	const errorCount = orderViolations.length + spacingViolations.length + jsdocViolations.length;
+	const errorCount =
+		orderViolations.length + spacingViolations.length + jsdocViolations.length + dtsOrderViolations.length;
 
 	if (orderViolations.length) {
 		lines.push(
@@ -342,6 +398,30 @@ function formatViolations(orderViolations, spacingViolations, jsdocViolations) {
 		);
 
 		for (const { expected, file, names } of orderViolations) {
+			const mismatch = findFirstOrderMismatch(names, expected);
+
+			lines.push('', `  ❌ ${formatFilePath(file)}`);
+
+			if (mismatch) {
+				lines.push(`    position ${mismatch.index}: ${mismatch.actual} — expected ${mismatch.expected}`);
+			}
+
+			lines.push(`    current:  ${names.join(', ')}`, `    expected: ${expected.join(', ')}`);
+		}
+	}
+
+	if (dtsOrderViolations.length) {
+		if (lines.length) {
+			lines.push('');
+		}
+
+		lines.push(
+			formatErrorHeading(
+				`error: check-function-order — declare function order in colocated .d.ts (${dtsOrderViolations.length} file(s))`,
+			),
+		);
+
+		for (const { expected, file, names } of dtsOrderViolations) {
 			const mismatch = findFirstOrderMismatch(names, expected);
 
 			lines.push('', `  ❌ ${formatFilePath(file)}`);
@@ -389,6 +469,44 @@ function formatViolations(orderViolations, spacingViolations, jsdocViolations) {
 	}
 
 	return lines.join('\n');
+}
+
+/** @param {string} source */
+function getDeclareFunctionNames(source) {
+	/** @type {string[]} */
+	const names = [];
+
+	for (const line of source.split(/\r?\n/u)) {
+		const match = line.match(/^declare (?:async )?function\s+(\w+)/u);
+
+		if (match) {
+			names.push(match[1]);
+		}
+	}
+
+	return names;
+}
+
+/** @param {string} source @returns {string[]} */
+function getExportBlockNames(source) {
+	const match = source.match(/export\s*\{([^}]+)\}/s);
+
+	if (!match) {
+		return [];
+	}
+
+	/** @type {string[]} */
+	const names = [];
+
+	for (const part of match[1].split(',')) {
+		const name = part.trim().split(/\s+/).pop();
+
+		if (name) {
+			names.push(name);
+		}
+	}
+
+	return names;
 }
 
 /** @param {string} source */
@@ -464,14 +582,17 @@ function runFunctionOrderCheck(cwd = process.cwd()) {
 	const orderViolations = checkFunctionOrder(cwd);
 	const spacingViolations = checkFunctionBlankLines(cwd);
 	const jsdocViolations = checkJsdocFormatting(cwd);
+	const dtsOrderViolations = checkColocatedDtsOrder(cwd);
 
-	if (orderViolations.length || spacingViolations.length || jsdocViolations.length) {
-		console.error(formatViolations(orderViolations, spacingViolations, jsdocViolations));
+	if (orderViolations.length || spacingViolations.length || jsdocViolations.length || dtsOrderViolations.length) {
+		console.error(formatViolations(orderViolations, spacingViolations, jsdocViolations, dtsOrderViolations));
 		process.exit(1);
 	}
 }
 
 export {
+	checkColocatedDtsOrder,
+	checkFileColocatedDtsOrder,
 	checkFileFunctionBlankLines,
 	checkFileFunctionOrder,
 	checkFileJsdocFormatting,
@@ -486,6 +607,8 @@ export {
 	formatErrorHeading,
 	formatFilePath,
 	formatViolations,
+	getDeclareFunctionNames,
+	getExportBlockNames,
 	getTopLevelFunctionNames,
 	getTopLevelFunctions,
 	hasBlankLineBetweenFunctions,
