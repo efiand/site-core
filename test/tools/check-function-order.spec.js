@@ -208,7 +208,18 @@ function trackEvent() {}
 
 		assert.deepEqual(
 			functions.map(({ name }) => name),
-			['initYandexMetrika', 'trackPageView'],
+			[
+				'cancelMetrikaInitTimeout',
+				'downgradeMetrikaToBasic',
+				'ensureYmStub',
+				'flushMetrikaHitsQueue',
+				'initYandexMetrika',
+				'reloadMetrika',
+				'resolveMetrikaInitOptions',
+				'runMetrikaInit',
+				'trackPageView',
+				'upgradeMetrikaToFull',
+			],
 		);
 		assert.deepEqual(checkFileFunctionBlankLines('client/lib/init-yandex-metrika.js', process.cwd()), []);
 	});

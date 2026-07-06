@@ -13,6 +13,19 @@ import { setSiteConfig } from '#core/common/lib/site-config.js';
 /** @type {Map<string, string>} */
 let cookies = new Map();
 
+/** @type {unknown[][]} */
+let ymCalls = [];
+
+/** @type {(delayMs?: number) => Promise<void>} */
+async function flushMetrikaInit(delayMs = 0) {
+	await new Promise((resolve) => setTimeout(resolve, delayMs));
+}
+
+/** @type {(method: string) => unknown[][]} */
+function getYmCallsByMethod(method) {
+	return ymCalls.filter((args) => args[1] === method);
+}
+
 /** @type {() => void} */
 function installCookieMock() {
 	Object.defineProperty(globalThis.document, 'cookie', {
@@ -36,6 +49,19 @@ function installCookieMock() {
 	});
 }
 
+/** @type {() => void} */
+function installYmRecorder() {
+	ymCalls = [];
+	/** @type {NonNullable<Window['ym']>} */
+	const ymRecorder = function (...args) {
+		ymCalls.push(args);
+		const queue = ymRecorder.a || [];
+		queue.push(args);
+		ymRecorder.a = queue;
+	};
+	globalThis.window.ym = ymRecorder;
+}
+
 describe('Клиент/init-cookie-consent', () => {
 	beforeEach(() => {
 		cookies = new Map();
@@ -48,6 +74,7 @@ describe('Клиент/init-cookie-consent', () => {
 		globalThis.window = window;
 		globalThis.document = window.document;
 		installCookieMock();
+		installYmRecorder();
 		document.body.innerHTML = /* html */ `
 			<div class="cookie-consent">
 				<button type="button" data-cookie-consent-accept>Принять</button>
@@ -59,6 +86,10 @@ describe('Клиент/init-cookie-consent', () => {
 	});
 
 	afterEach(() => {
+		if (globalThis.window?.__metrikaInitTimeoutId) {
+			globalThis.window.clearTimeout(globalThis.window.__metrikaInitTimeoutId);
+		}
+
 		delete process.env.DEV;
 		delete globalThis.window;
 		delete globalThis.document;
@@ -74,15 +105,29 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 0);
 	});
 
-	test('accept загружает Metrika', async () => {
+	test('first visit без consent инициализирует basic Metrika', async () => {
 		initCookieConsent();
 
+		assert.equal(getYmCallsByMethod('init').length, 0);
+
+		await flushMetrikaInit(3001);
+
+		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 1);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('init')[0][2].webvisor, false);
+	});
+
+	test('accept расширяет Metrika до full', async () => {
+		initCookieConsent();
+		await flushMetrikaInit(3001);
+
 		globalThis.document.querySelector('[data-cookie-consent-accept]').click();
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await flushMetrikaInit(0);
 
 		assert.equal(cookies.get(COOKIE_CONSENT_COOKIE_NAME), COOKIE_CONSENT_VALUE_ACCEPTED);
-		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 1);
 		assert.equal(document.querySelector('[data-cookie-consent-settings]')?.hidden, false);
+		assert.equal(getYmCallsByMethod('destruct').length, 1);
+		assert.equal(getYmCallsByMethod('init').at(-1)[2].webvisor, true);
 	});
 
 	test('showDelayMs откладывает показ баннера', async () => {
@@ -103,13 +148,47 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.equal(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), false);
 	});
 
-	test('reject не загружает Metrika', () => {
+	test('reject при basic Metrika остаётся в basic без destruct', async () => {
 		initCookieConsent();
+		await flushMetrikaInit(3001);
 
 		globalThis.document.querySelector('[data-cookie-consent-reject]').click();
+		await flushMetrikaInit(0);
 
 		assert.equal(cookies.get(COOKIE_CONSENT_COOKIE_NAME), 'rejected');
-		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 0);
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('init')[0][2].webvisor, false);
+	});
+
+	test('reject после accept сужает Metrika обратно до basic', async () => {
+		initCookieConsent();
+		await flushMetrikaInit(3001);
+
+		globalThis.document.querySelector('[data-cookie-consent-accept]').click();
+		await flushMetrikaInit(0);
+
+		globalThis.document.querySelector('[data-cookie-consent-reject]').click();
+		await flushMetrikaInit(0);
+
+		assert.equal(getYmCallsByMethod('destruct').length, 2);
+		assert.equal(getYmCallsByMethod('init').at(-1)[2].webvisor, false);
+	});
+
+	test('reopen настроек не меняет Metrika до клика accept/reject', async () => {
+		initCookieConsent();
+		await flushMetrikaInit(3001);
+
+		globalThis.document.querySelector('[data-cookie-consent-accept]').click();
+		await flushMetrikaInit(0);
+
+		const initCountBeforeReopen = getYmCallsByMethod('init').length;
+		const destructCountBeforeReopen = getYmCallsByMethod('destruct').length;
+
+		document.querySelector('[data-cookie-consent-settings]').click();
+
+		assert.equal(getYmCallsByMethod('init').length, initCountBeforeReopen);
+		assert.equal(getYmCallsByMethod('destruct').length, destructCountBeforeReopen);
 	});
 
 	test('повторный визит с accepted не показывает баннер и открывает настройки', async () => {
@@ -119,7 +198,7 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.equal(readConsent(), COOKIE_CONSENT_VALUE_ACCEPTED);
 
 		initCookieConsent();
-		await new Promise((resolve) => setTimeout(resolve, 10));
+		await flushMetrikaInit(10);
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 		assert.equal(document.querySelector('[data-cookie-consent-settings]')?.hidden, false);
@@ -135,9 +214,20 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.equal(readConsent(), COOKIE_CONSENT_VALUE_ACCEPTED);
 
 		initCookieConsent();
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await flushMetrikaInit(0);
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
+	});
+
+	test('повторный визит с accepted инициализирует full Metrika', async () => {
+		// biome-ignore lint/suspicious/noDocumentCookie: cookie mock in test
+		document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}`;
+
+		initCookieConsent();
+		await flushMetrikaInit(3001);
+
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('init')[0][2].webvisor, true);
 	});
 
 	test('excludePathnamePrefixes скрывает UI, но загружает Metrika при accepted', async () => {
@@ -153,13 +243,13 @@ describe('Клиент/init-cookie-consent', () => {
 		});
 
 		initCookieConsent();
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await flushMetrikaInit(0);
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 		assert.equal(typeof window.ym, 'function');
 	});
 
-	test('excludePathnamePrefixes без consent не показывает баннер и не загружает Metrika', () => {
+	test('excludePathnamePrefixes без consent загружает basic Metrika', async () => {
 		setSiteConfig({
 			cookieConsent: { excludePathnamePrefixes: ['/manuscript'] },
 			yandexMetrikaId: 99938263,
@@ -170,8 +260,10 @@ describe('Клиент/init-cookie-consent', () => {
 		});
 
 		initCookieConsent();
+		await flushMetrikaInit(3001);
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
-		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('init')[0][2].webvisor, false);
 	});
 });

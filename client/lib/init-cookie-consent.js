@@ -1,7 +1,13 @@
 /// <reference path="../../types/index.d.ts" />
 
 import { clearConsent, readConsent, writeConsent } from '#core/client/lib/cookie-consent-storage.js';
-import { initYandexMetrika } from '#core/client/lib/init-yandex-metrika.js';
+import {
+	YANDEX_METRIKA_MODE_BASIC,
+	YANDEX_METRIKA_MODE_FULL,
+	downgradeMetrikaToBasic,
+	initYandexMetrika,
+	upgradeMetrikaToFull,
+} from '#core/client/lib/init-yandex-metrika.js';
 import {
 	COOKIE_CONSENT_BANNER_CLASS,
 	COOKIE_CONSENT_SETTINGS_SELECTOR,
@@ -24,13 +30,14 @@ function bindCookieConsentBanner(banner) {
 		writeConsent(COOKIE_CONSENT_VALUE_ACCEPTED);
 		hideCookieConsentBanner();
 		setCookieConsentSettingsVisible(true);
-		initYandexMetrika({ delayMs: 0 });
+		upgradeMetrikaToFull();
 	});
 
 	rejectButton.addEventListener('click', () => {
 		writeConsent(COOKIE_CONSENT_VALUE_REJECTED);
 		hideCookieConsentBanner();
 		setCookieConsentSettingsVisible(true);
+		downgradeMetrikaToBasic();
 	});
 }
 
@@ -48,17 +55,12 @@ function bindCookieConsentPageshow() {
 
 		const consent = readConsent();
 
-		if (consent === COOKIE_CONSENT_VALUE_ACCEPTED) {
+		if (consent === COOKIE_CONSENT_VALUE_ACCEPTED || consent === COOKIE_CONSENT_VALUE_REJECTED) {
 			hideCookieConsentBanner();
 			setCookieConsentSettingsVisible(true);
-			initYandexMetrika({ delayMs: 0 });
-			return;
 		}
 
-		if (consent === COOKIE_CONSENT_VALUE_REJECTED) {
-			hideCookieConsentBanner();
-			setCookieConsentSettingsVisible(true);
-		}
+		scheduleMetrikaFromConsent({ immediate: true });
 	});
 }
 
@@ -111,42 +113,27 @@ function initCookieConsent() {
 
 	if (isExcludedCookieConsentPath(window.location.pathname)) {
 		hideCookieConsentBanner();
+	} else {
+		bindCookieConsentSettings();
 
-		if (consent === COOKIE_CONSENT_VALUE_ACCEPTED) {
-			initYandexMetrika({ delayMs: 0 });
+		if (consent === COOKIE_CONSENT_VALUE_ACCEPTED || consent === COOKIE_CONSENT_VALUE_REJECTED) {
+			hideCookieConsentBanner();
+			setCookieConsentSettingsVisible(true);
+		} else {
+			const banner = getCookieConsentBanner();
+			if (banner?.hasAttribute('hidden') && !banner.dataset.cookieConsentRevealScheduled) {
+				showCookieConsentBanner();
+			}
+
+			if (banner) {
+				bindCookieConsentBanner(banner);
+			}
+
+			setCookieConsentSettingsVisible(false);
 		}
-
-		bindCookieConsentPageshow();
-		return;
 	}
 
-	bindCookieConsentSettings();
-
-	if (consent === COOKIE_CONSENT_VALUE_ACCEPTED) {
-		hideCookieConsentBanner();
-		setCookieConsentSettingsVisible(true);
-		initYandexMetrika({ delayMs: 0 });
-		bindCookieConsentPageshow();
-		return;
-	}
-
-	if (consent === COOKIE_CONSENT_VALUE_REJECTED) {
-		hideCookieConsentBanner();
-		setCookieConsentSettingsVisible(true);
-		bindCookieConsentPageshow();
-		return;
-	}
-
-	const banner = getCookieConsentBanner();
-	if (banner?.hasAttribute('hidden') && !banner.dataset.cookieConsentRevealScheduled) {
-		showCookieConsentBanner();
-	}
-
-	if (banner) {
-		bindCookieConsentBanner(banner);
-	}
-
-	setCookieConsentSettingsVisible(false);
+	scheduleMetrikaFromConsent();
 	bindCookieConsentPageshow();
 }
 
@@ -179,6 +166,17 @@ function resolveBannerShowDelayMs(banner) {
 	} catch {}
 
 	return showDelayMs;
+}
+
+/** @type {(options?: { immediate?: boolean }) => void} */
+function scheduleMetrikaFromConsent({ immediate = false } = {}) {
+	const consent = readConsent();
+	const mode = consent === COOKIE_CONSENT_VALUE_ACCEPTED ? YANDEX_METRIKA_MODE_FULL : YANDEX_METRIKA_MODE_BASIC;
+
+	initYandexMetrika({
+		delayMs: immediate ? 0 : undefined,
+		mode,
+	});
 }
 
 /** @type {(visible: boolean) => void} */

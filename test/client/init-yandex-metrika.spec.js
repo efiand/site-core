@@ -2,8 +2,43 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { Window } from 'happy-dom';
-import { initYandexMetrika, trackPageView } from '#core/client/lib/init-yandex-metrika.js';
+import {
+	YANDEX_METRIKA_MODE_BASIC,
+	YANDEX_METRIKA_MODE_FULL,
+	downgradeMetrikaToBasic,
+	initYandexMetrika,
+	trackPageView,
+	upgradeMetrikaToFull,
+} from '#core/client/lib/init-yandex-metrika.js';
 import { getSiteConfig, setSiteConfig } from '#core/common/lib/site-config.js';
+
+const COUNTER_ID = 99938263;
+
+/** @type {unknown[][]} */
+let ymCalls = [];
+
+/** @type {(delayMs?: number) => Promise<void>} */
+async function flushMetrikaInit(delayMs = 0) {
+	await new Promise((resolve) => setTimeout(resolve, delayMs));
+}
+
+/** @type {(method: string) => unknown[][]} */
+function getYmCallsByMethod(method) {
+	return ymCalls.filter((args) => args[1] === method);
+}
+
+/** @type {() => void} */
+function installYmRecorder() {
+	ymCalls = [];
+	/** @type {NonNullable<Window['ym']>} */
+	const ymRecorder = function (...args) {
+		ymCalls.push(args);
+		const queue = ymRecorder.a || [];
+		queue.push(args);
+		ymRecorder.a = queue;
+	};
+	globalThis.window.ym = ymRecorder;
+}
 
 describe('Клиент/init-yandex-metrika', () => {
 	beforeEach(() => {
@@ -15,10 +50,15 @@ describe('Клиент/init-yandex-metrika', () => {
 		});
 		globalThis.window = window;
 		globalThis.document = window.document;
-		setSiteConfig({ yandexMetrikaId: 99938263 });
+		setSiteConfig({ yandexMetrikaId: COUNTER_ID });
+		installYmRecorder();
 	});
 
 	afterEach(() => {
+		if (globalThis.window?.__metrikaInitTimeoutId) {
+			globalThis.window.clearTimeout(globalThis.window.__metrikaInitTimeoutId);
+		}
+
 		delete process.env.DEV;
 		delete globalThis.window;
 		delete globalThis.document;
@@ -27,21 +67,121 @@ describe('Клиент/init-yandex-metrika', () => {
 
 	test('initYandexMetrika без id счётчика не загружает tag.js', () => {
 		process.env.DEV = '1';
-		setSiteConfig({ yandexMetrikaId: 99938263 });
+		setSiteConfig({ yandexMetrikaId: COUNTER_ID });
 
 		initYandexMetrika({ delayMs: 0 });
 
 		assert.equal(getSiteConfig().yandexMetrikaId, 0);
 		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 0);
-		assert.equal(globalThis.window.ym, undefined);
+		assert.equal(ymCalls.length, 0);
+	});
+
+	test('initYandexMetrika basic передаёт ограниченные опции', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+		await flushMetrikaInit(0);
+
+		const initCalls = getYmCallsByMethod('init');
+		assert.equal(initCalls.length, 1);
+		assert.deepEqual(initCalls[0][2], {
+			accurateTrackBounce: true,
+			clickmap: false,
+			trackLinks: true,
+			webvisor: false,
+		});
+		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_BASIC);
+	});
+
+	test('initYandexMetrika full передаёт полные опции', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });
+		await flushMetrikaInit(0);
+
+		const initCalls = getYmCallsByMethod('init');
+		assert.equal(initCalls.length, 1);
+		assert.deepEqual(initCalls[0][2], {
+			accurateTrackBounce: true,
+			clickmap: true,
+			trackLinks: true,
+			webvisor: true,
+		});
+		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_FULL);
+	});
+
+	test('повторный init с тем же mode не дублирует init', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+		await flushMetrikaInit(0);
+
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+		await flushMetrikaInit(0);
+
+		assert.equal(getYmCallsByMethod('init').length, 1);
+	});
+
+	test('upgradeMetrikaToFull после basic вызывает destruct и init full', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+		await flushMetrikaInit(0);
+
+		upgradeMetrikaToFull();
+		await flushMetrikaInit(0);
+
+		assert.equal(getYmCallsByMethod('destruct').length, 1);
+		assert.equal(getYmCallsByMethod('init').length, 2);
+		assert.equal(getYmCallsByMethod('init')[1][2].webvisor, true);
+		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_FULL);
+	});
+
+	test('downgradeMetrikaToBasic после full вызывает destruct и init basic', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });
+		await flushMetrikaInit(0);
+
+		downgradeMetrikaToBasic();
+		await flushMetrikaInit(0);
+
+		assert.equal(getYmCallsByMethod('destruct').length, 1);
+		assert.equal(getYmCallsByMethod('init').length, 2);
+		assert.equal(getYmCallsByMethod('init')[1][2].webvisor, false);
+		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_BASIC);
+	});
+
+	test('upgradeMetrikaToFull когда уже full — no-op', async () => {
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });
+		await flushMetrikaInit(0);
+
+		upgradeMetrikaToFull();
+		await flushMetrikaInit(0);
+
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+	});
+
+	test('delayMs по умолчанию откладывает init', async () => {
+		initYandexMetrika({ mode: YANDEX_METRIKA_MODE_BASIC });
+
+		assert.equal(getYmCallsByMethod('init').length, 0);
+
+		await flushMetrikaInit(2999);
+		assert.equal(getYmCallsByMethod('init').length, 0);
+
+		await flushMetrikaInit(2);
+		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 
 	test('trackPageView без id счётчика не ставит hit в очередь', () => {
 		process.env.DEV = '1';
-		setSiteConfig({ yandexMetrikaId: 99938263 });
+		setSiteConfig({ yandexMetrikaId: COUNTER_ID });
 
 		trackPageView('https://example.com/', 'Example');
 
 		assert.equal(globalThis.window.__metrikaHitsQueue, undefined);
+	});
+
+	test('trackPageView после init отправляет hit из очереди', async () => {
+		trackPageView('https://example.com/', 'Example');
+
+		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+		await flushMetrikaInit(0);
+
+		const hitCalls = ymCalls.filter((args) => args[1] === 'hit');
+		assert.equal(hitCalls.length, 1);
+		assert.equal(hitCalls[0][2], 'https://example.com/');
 	});
 });

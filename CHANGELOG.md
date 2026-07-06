@@ -2,6 +2,24 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.6.0] - 2026-07-06
+
+### Added
+
+- [`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js): `upgradeMetrikaToFull`, `downgradeMetrikaToBasic`, константы `YANDEX_METRIKA_MODE_BASIC` / `YANDEX_METRIKA_MODE_FULL`; типы `YandexMetrikaMode`, `YandexMetrikaReloadOptions` ([`types/metrika.d.ts`](types/metrika.d.ts)).
+
+### Changed
+
+- Yandex Metrika: **гибридная** схема вместо strict opt-in — basic (pageview, trackLinks, accurateTrackBounce) через ~3 с после загрузки; full (clickmap, webvisor) после «Принять»; downgrade после «Отклонить»; reopen «Настройки cookie» не меняет режим до нового клика ([`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js), [`init-cookie-consent.js`](client/lib/init-cookie-consent.js)).
+- [`initYandexMetrika`](client/lib/init-yandex-metrika.js): init по `mode` (`basic` | `full`); переключение — `ym(id, 'destruct')` + reinit; публичные флаги `clickmap` / `webvisor` / … в options убраны (пресеты в `resolveMetrikaInitOptions`).
+- [README.md](README.md), [docs/architecture.md](docs/architecture.md), [`.cursor/rules/privacy-core.mdc`](.cursor/rules/privacy-core.mdc) §7, [`.cursor/rules/code-style-core.mdc`](.cursor/rules/code-style-core.mdc) — гибридная Metrika.
+- [`privacy-route-tests.js`](test-helpers/privacy-route-tests.js): `hasCookieConsent` — базовый/расширенный сбор вместо «только после согласия».
+- **Хост:** обновить §7 в `app/server/routes/privacy.js` (убрать «Метрика только после согласия»; базовый сбор с задержкой; расширенный — после «Принять»), `privacyRevisionDate` в `configure-site.js`, `patterns` в `test/routes/privacy.spec.js` — см. [`.cursor/rules/privacy-core.mdc`](.cursor/rules/privacy-core.mdc) §7.
+
+### Fixed
+
+- Потеря визитов при strict opt-in: Metrika не ждала «Принять» для первого hit (SEO, быстрые отказы, визиты без взаимодействия с баннером).
+
 ## [1.5.4] - 2026-07-05
 
 ### Changed

@@ -2,6 +2,15 @@ interface Window {
 	/** Dev-режим (inline-скрипт в SSR или process.env.DEV на сервере) */
 	DEV?: boolean | number | string;
 
+	/** Отложенный init Metrika */
+	__metrikaInitTimeoutId?: number;
+
+	/** Metrika инициализирована на странице */
+	__metrikaInitialized?: boolean;
+
+	/** Текущий режим Metrika (basic | full) */
+	__metrikaMode?: YandexMetrikaMode;
+
 	/** Очередь SPA hit-ов до загрузки tag.js */
 	__metrikaHitsQueue?: {
 		title?: string;

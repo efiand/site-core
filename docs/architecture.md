@@ -69,7 +69,7 @@ export const renderPage = createRenderPage({ renderLayout });
 
 Подробная таблица модулей — в [README § Yandex Metrika и cookie-баннер](../README.md#yandex-metrika-и-cookie-баннер).
 
-Кратко: SSR — [`renderCookieConsent`](../common/templates/cookie-consent.js); Metrika — только client-side после согласия; `initSiteClient()` в `configure-site.js`; `yandexMetrikaId` в dev обнуляется в `setSiteConfig`.
+Кратко: SSR — [`renderCookieConsent`](../common/templates/cookie-consent.js); Metrika — client-side: basic через 3 с, full после «Принять»; `initSiteClient()` в `configure-site.js`; `yandexMetrikaId` в dev обнуляется в `setSiteConfig`.
 
 ## HTTP и роутинг
 

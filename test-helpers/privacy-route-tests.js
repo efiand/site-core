@@ -30,7 +30,7 @@ function assertPrivacyPolicyPage(page, { email, hasCookieConsent = false, hasEma
 	if (hasCookieConsent) {
 		assert.match(markup, /cookie-баннер|cookie баннер/i);
 		assert.match(markup, /согласи[ея].*cookie|cookie.*согласи/i);
-		assert.match(markup, /только после|после согласия|после принятия/i);
+		assert.match(markup, /базов|расширен|карт(?:у|а) кликов|webvisor|вебвизор|запись сессий/i);
 	}
 
 	for (const pattern of patterns) {

@@ -3,45 +3,132 @@
 import { loadScript } from '#core/client/lib/load-script.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
+const YANDEX_METRIKA_DEFAULT_DELAY_MS = 3000;
+const YANDEX_METRIKA_MODE_BASIC = 'basic';
+const YANDEX_METRIKA_MODE_FULL = 'full';
 const YANDEX_METRIKA_TAG_URL = 'https://mc.yandex.ru/metrika/tag.js';
+
+/** @type {() => void} */
+function cancelMetrikaInitTimeout() {
+	const timeoutId = window.__metrikaInitTimeoutId;
+
+	if (timeoutId) {
+		window.clearTimeout(timeoutId);
+		window.__metrikaInitTimeoutId = 0;
+	}
+}
+
+/** @type {(counterId?: number) => void} */
+function downgradeMetrikaToBasic(counterId = getSiteConfig().yandexMetrikaId) {
+	if (!counterId) {
+		return;
+	}
+
+	if (window.__metrikaInitialized && window.__metrikaMode === YANDEX_METRIKA_MODE_BASIC) {
+		return;
+	}
+
+	reloadMetrika({ counterId, delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
+}
+
+/** @type {() => void} */
+function ensureYmStub() {
+	/** @type {NonNullable<Window['ym']>} */
+	const ymStub = function (...args) {
+		const queue = ymStub.a || [];
+		queue.push(args);
+		ymStub.a = queue;
+	};
+	window.ym = window.ym || ymStub;
+	window.ym.l = Date.now();
+}
+
+/** @type {(counterId: number) => void} */
+function flushMetrikaHitsQueue(counterId) {
+	window.__metrikaHitsQueue?.forEach(({ url, title }) => {
+		window.ym?.(counterId, 'hit', url, { title });
+	});
+	window.__metrikaHitsQueue = [];
+}
 
 /** @type {(options?: YandexMetrikaInitOptions) => void} */
 function initYandexMetrika({
-	accurateTrackBounce = true,
-	clickmap = true,
 	counterId = getSiteConfig().yandexMetrikaId,
-	delayMs = 3000,
-	trackLinks = true,
-	webvisor = true,
+	delayMs = YANDEX_METRIKA_DEFAULT_DELAY_MS,
+	mode = YANDEX_METRIKA_MODE_BASIC,
 } = {}) {
 	if (!counterId) {
 		return;
 	}
 
-	setTimeout(() => {
-		/** @type {NonNullable<Window['ym']>} */
-		const ymStub = function (...args) {
-			const queue = ymStub.a || [];
-			queue.push(args);
-			ymStub.a = queue;
-		};
-		window.ym = window.ym || ymStub;
-		window.ym.l = Date.now();
+	if (window.__metrikaInitialized) {
+		if (window.__metrikaMode === mode) {
+			return;
+		}
 
-		void loadScript(YANDEX_METRIKA_TAG_URL, { async: true, defer: false });
+		reloadMetrika({ counterId, delayMs, mode });
+		return;
+	}
 
-		window.ym(counterId, 'init', {
-			accurateTrackBounce,
-			clickmap,
-			trackLinks,
-			webvisor,
-		});
-
-		window.__metrikaHitsQueue?.forEach(({ url, title }) => {
-			window.ym?.(counterId, 'hit', url, { title });
-		});
-		window.__metrikaHitsQueue = [];
+	cancelMetrikaInitTimeout();
+	window.__metrikaInitTimeoutId = window.setTimeout(() => {
+		window.__metrikaInitTimeoutId = 0;
+		runMetrikaInit({ counterId, mode });
 	}, delayMs);
+}
+
+/** @type {(options?: YandexMetrikaReloadOptions) => void} */
+function reloadMetrika({
+	counterId = getSiteConfig().yandexMetrikaId,
+	delayMs = 0,
+	mode = YANDEX_METRIKA_MODE_BASIC,
+} = {}) {
+	if (!counterId) {
+		return;
+	}
+
+	cancelMetrikaInitTimeout();
+
+	if (window.__metrikaInitialized && typeof window.ym === 'function') {
+		window.ym(counterId, 'destruct');
+	}
+
+	window.__metrikaInitialized = false;
+	delete window.__metrikaMode;
+
+	window.__metrikaInitTimeoutId = window.setTimeout(() => {
+		window.__metrikaInitTimeoutId = 0;
+		runMetrikaInit({ counterId, mode });
+	}, delayMs);
+}
+
+/** @type {(mode: YandexMetrikaMode) => { accurateTrackBounce: boolean; clickmap: boolean; trackLinks: boolean; webvisor: boolean }} */
+function resolveMetrikaInitOptions(mode) {
+	if (mode === YANDEX_METRIKA_MODE_FULL) {
+		return {
+			accurateTrackBounce: true,
+			clickmap: true,
+			trackLinks: true,
+			webvisor: true,
+		};
+	}
+
+	return {
+		accurateTrackBounce: true,
+		clickmap: false,
+		trackLinks: true,
+		webvisor: false,
+	};
+}
+
+/** @type {(options: { counterId: number; mode: YandexMetrikaMode }) => void} */
+function runMetrikaInit({ counterId, mode }) {
+	ensureYmStub();
+	void loadScript(YANDEX_METRIKA_TAG_URL, { async: true, defer: false });
+	window.ym?.(counterId, 'init', resolveMetrikaInitOptions(mode));
+	window.__metrikaInitialized = true;
+	window.__metrikaMode = mode;
+	flushMetrikaHitsQueue(counterId);
 }
 
 /** @type {(url: string, title: string, counterId?: number) => void} */
@@ -62,4 +149,24 @@ function trackPageView(url, title, counterId = getSiteConfig().yandexMetrikaId) 
 	});
 }
 
-export { initYandexMetrika, trackPageView };
+/** @type {(counterId?: number) => void} */
+function upgradeMetrikaToFull(counterId = getSiteConfig().yandexMetrikaId) {
+	if (!counterId) {
+		return;
+	}
+
+	if (window.__metrikaInitialized && window.__metrikaMode === YANDEX_METRIKA_MODE_FULL) {
+		return;
+	}
+
+	reloadMetrika({ counterId, delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });
+}
+
+export {
+	YANDEX_METRIKA_MODE_BASIC,
+	YANDEX_METRIKA_MODE_FULL,
+	downgradeMetrikaToBasic,
+	initYandexMetrika,
+	trackPageView,
+	upgradeMetrikaToFull,
+};

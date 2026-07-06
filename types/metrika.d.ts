@@ -1,10 +1,15 @@
+type YandexMetrikaMode = 'basic' | 'full';
+
 type YandexMetrikaInitOptions = {
-	accurateTrackBounce?: boolean;
-	clickmap?: boolean;
 	counterId?: number;
 	delayMs?: number;
-	trackLinks?: boolean;
-	webvisor?: boolean;
+	mode?: YandexMetrikaMode;
+};
+
+type YandexMetrikaReloadOptions = {
+	counterId?: number;
+	delayMs?: number;
+	mode?: YandexMetrikaMode;
 };
 
 type YandexMetrikaOptions = {
