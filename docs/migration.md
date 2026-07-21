@@ -47,3 +47,81 @@
 ```
 
 См. также [README](../README.md) — импорты `#core/*`, типы, postinstall, Metrika.
+
+## Admin + MySQL host
+
+Для хостов с админкой (`/admin/*`), JWT и кешем страниц:
+
+```js
+import { createStandardRouteDispatcher } from '#core/server/lib/route-dispatcher.js';
+import { verifyAuthToken } from '#core/server/lib/auth.js';
+
+createStandardRouteDispatcher({
+  hasPagesCache: true,
+  isJwtAuth: true,
+  renderPage,
+  renderErrorPage,
+});
+```
+
+- **`isJwtAuth`** — cookie `authToken` + `AUTH_SECRET`; неавторизованных с `/admin/*` (кроме `/admin/auth`) редиректит на `/admin/auth`.
+- **`hasPagesCache`** — canonical GET и fragment-запросы (`?fragment` / POST `fragment`) кешируются через [`pages-cache.js`](../server/lib/pages-cache.js); админка и авторизованные запросы — без кеша.
+- **Admin layout** — host-only (`app/common/templates/layout-admin.js`); в `createRenderPage` — `resolveRenderLayout` и `shouldRenderCookieConsent`:
+
+```js
+createRenderPage({
+  renderLayout,
+  resolveRenderLayout: (pathname) =>
+    pathname.startsWith('/admin') ? renderLayoutAdmin : renderLayout,
+  shouldRenderCookieConsent: (pathname) => !pathname.startsWith('/admin'),
+});
+```
+- **MySQL dump** — `site-core-dump table1 table2 …` (upload на Yandex.Disk при `yandexDiskAppName` + `YADISK_TOKEN`).
+
+## Editor + vendors
+
+Три фазы сборки (как в aromachef):
+
+| Фаза | Команда | Результат |
+| --- | --- | --- |
+| Vendors | `site-core-build-vendors` (в `postinstall`) | `public/vendors/tinymce.js`, oxide skin |
+| App bundles | `site-core-build` | `public/bundles/*` |
+| Dev | `site-core-dev` | importmap, vendors из `public/vendors/` |
+
+В `configure-site.js`:
+
+```js
+setSiteConfig({
+  editorContentCssDev: '/client/css/main.css',
+  editorContentCssProd: '/bundles/main.css',
+  yandexDiskAppName: 'my-app',
+});
+```
+
+Postinstall создаёт symlinks на `editor.core.css` и `cookie-consent.core.css`. **Design tokens** (`--editor-*`) задаёт хост на `:root` (например в `admin.css`); core-стили только потребляют `var(...)`:
+
+```css
+:root {
+	--editor-border-color: var(--color-green);
+	--editor-toolbar-bg: var(--color-lavender);
+	--editor-radius: 4px;
+}
+```
+
+Блок `.content` — полностью на хосте (`src/client/css/blocks/content.css`); типографика и отступы списков/абзацев — доменные.
+
+**Petite-vue** и [`hydrate`](src/client/lib/hydrate.js) — только на хосте (например комментарии); в core нет зависимости `petite-vue`.
+
+Client-компоненты core (`filePicker`, `passwordInput`, `modal`, …) **не привязаны к BEM-классам** — состояние через `data-*` / `aria-*`:
+
+| Компонент | JS выставляет | Стилизация на хосте |
+| --- | --- | --- |
+| `filePicker` | `data-has-preview`, `--preview-image` | `background-image: var(--preview-image)`, пропорции — в domain CSS |
+| `passwordInput` | `aria-pressed` на кнопке | `[aria-pressed="true"]` вместо `--shown` |
+| `modal` | `data-modal`, `data-modal-open`, `data-modal-close`, … | layout/overlay — в domain CSS |
+
+Обработка изображений — `createImageProcessor` в core; доменные variants (`@1x`, crop) — в хосте (`resolveVariants`, `resolveOutputPath`). CLI: `site-core-images --src tmp/recipe --dir recipe`.
+
+## Metrika + cookie consent
+
+Metrika — только через client init: `initSiteClient()` → cookie consent → `initYandexMetrika`. SSR-snippet Metrika в хосте **не нужен**. Политика §7 должна соответствовать гибридной схеме core (basic через ~3 с, full после «Принять»).

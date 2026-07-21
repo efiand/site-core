@@ -1,14 +1,3 @@
-type CookieConsentSettingsControlOptions = {
-	className?: string;
-	pathname?: string;
-	requestPathname?: string;
-};
-
-type CookieConsentShowDelay = {
-	showDelayMs: number;
-	showDelayMsReducedMotion: number;
-};
-
 type CookieConsentConfig = {
 	cookieName?: string;
 	domain?: string;
@@ -19,6 +8,17 @@ type CookieConsentConfig = {
 	showDelayMsByPathname?: Partial<Record<string, number>>;
 	showDelayMsReducedMotionByPathname?: Partial<Record<string, number>>;
 	texts?: CookieConsentTexts;
+};
+
+type CookieConsentSettingsControlOptions = {
+	className?: string;
+	pathname?: string;
+	requestPathname?: string;
+};
+
+type CookieConsentShowDelay = {
+	showDelayMs: number;
+	showDelayMsReducedMotion: number;
 };
 
 type CookieConsentTexts = {

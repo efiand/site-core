@@ -1,9 +1,3 @@
-type SiteCoreGitPin = {
-	owner: string;
-	repo: string;
-	tag: string;
-};
-
 type NpmPackageMeta = {
 	dependencies?: Record<string, string>;
 	dist: {
@@ -16,3 +10,9 @@ type NpmPackageMeta = {
 type PackageLockEntry = Record<string, unknown>;
 
 type PackageLockPackages = Record<string, PackageLockEntry>;
+
+type SiteCoreGitPin = {
+	owner: string;
+	repo: string;
+	tag: string;
+};

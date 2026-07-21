@@ -2,6 +2,16 @@ interface Window {
 	/** Dev-режим (inline-скрипт в SSR или process.env.DEV на сервере) */
 	DEV?: boolean | number | string;
 
+	PetiteVue?: {
+		createApp: (data: object) => { mount: (element: Element) => void };
+	};
+
+	/** Очередь SPA hit-ов до загрузки tag.js */
+	__metrikaHitsQueue?: {
+		title?: string;
+		url: string;
+	}[];
+
 	/** Отложенный init Metrika */
 	__metrikaInitTimeoutId?: number;
 
@@ -11,17 +21,15 @@ interface Window {
 	/** Текущий режим Metrika (basic | full) */
 	__metrikaMode?: YandexMetrikaMode;
 
-	/** Очередь SPA hit-ов до загрузки tag.js */
-	__metrikaHitsQueue?: {
-		title?: string;
-		url: string;
-	}[];
-
 	/** pageshow для bfcache — один раз на initCookieConsent */
 	__siteCoreCookieConsentPageshowBound?: boolean;
 
 	/** Отложенный показ cookie-баннера (inline-скрипт и client) */
 	__siteCoreCookieConsentRevealTimeout?: number;
+
+	tinymce?: {
+		init: (options: import('tinymce').RawEditorOptions) => void;
+	};
 
 	/** Yandex.Metrika stub до загрузки tag.js */
 	ym?: ((...args: unknown[]) => void) & {

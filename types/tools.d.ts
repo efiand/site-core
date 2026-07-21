@@ -10,6 +10,12 @@ type BuildStaticPagesOptions = {
 
 type BuildStaticPagesResult = Promise<number>;
 
+type CssHexViolation = {
+	color: string;
+	file: string;
+	line: number;
+};
+
 type FunctionOrderViolation = {
 	expected: string[];
 	file: string;

@@ -9,6 +9,8 @@ const state = {
 	baseUrl: '',
 	buildPages: new Set(),
 	cookieConsent: {},
+	editorContentCssDev: '',
+	editorContentCssProd: '',
 	email: '',
 	hasDb: false,
 	host: '',
@@ -25,6 +27,7 @@ const state = {
 		CSS: 0,
 		JS: 0,
 	},
+	yandexDiskAppName: '',
 	yandexMetrikaId: 0,
 };
 

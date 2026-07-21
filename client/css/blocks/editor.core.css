@@ -1,0 +1,9 @@
+.tox-tinymce {
+	border-color: var(--editor-border-color);
+	border-radius: var(--editor-radius);
+}
+
+.tox .tox-toolbar,
+.tox .tox-toolbar__primary {
+	background: var(--editor-toolbar-bg);
+}

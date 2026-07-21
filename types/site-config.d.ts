@@ -1,6 +1,8 @@
-type SiteConfigVersion = {
-	CSS: number;
-	JS: number;
+type SiteConfigPatch = Partial<
+	Omit<SiteConfigState, 'baseUrl' | 'buildPages' | 'host' | 'isDev' | 'port' | 'publicPages' | 'routes' | 'staticPages'>
+> & {
+	publicPages?: Iterable<string>;
+	routes?: Record<string, Route>;
 };
 
 type SiteConfigState = {
@@ -9,6 +11,8 @@ type SiteConfigState = {
 	baseUrl: string;
 	buildPages: Set<string>;
 	cookieConsent: CookieConsentConfig;
+	editorContentCssDev?: string;
+	editorContentCssProd?: string;
 	email: string;
 	hasDb: boolean;
 	host: string;
@@ -22,12 +26,11 @@ type SiteConfigState = {
 	routes: Record<string, Route> | null;
 	staticPages: Set<string>;
 	version: SiteConfigVersion;
+	yandexDiskAppName?: string;
 	yandexMetrikaId: number;
 };
 
-type SiteConfigPatch = Partial<
-	Omit<SiteConfigState, 'baseUrl' | 'buildPages' | 'host' | 'isDev' | 'port' | 'publicPages' | 'routes' | 'staticPages'>
-> & {
-	publicPages?: Iterable<string>;
-	routes?: Record<string, Route>;
+type SiteConfigVersion = {
+	CSS: number;
+	JS: number;
 };

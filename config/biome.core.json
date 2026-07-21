@@ -9,7 +9,8 @@
 						"identifierOrder": "lexicographic"
 					}
 				},
-				"useSortedKeys": "on"
+				"useSortedKeys": "on",
+				"useSortedProperties": "on"
 			}
 		},
 		"enabled": true
@@ -125,6 +126,13 @@
 			}
 		},
 		{
+			"assist": {
+				"actions": {
+					"source": {
+						"useSortedProperties": "off"
+					}
+				}
+			},
 			"includes": ["**/vendors/**"],
 			"linter": {
 				"rules": {

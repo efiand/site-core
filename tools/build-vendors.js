@@ -1,2 +1,5 @@
 #!/usr/bin/env node
-console.error('site-core-build-vendors: not implemented yet (Tier 2)');
+
+import { buildVendors } from './lib/build-vendors.js';
+
+buildVendors();

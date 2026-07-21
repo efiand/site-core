@@ -31,6 +31,8 @@ function createRenderPage({
 	htmlPrefix = DEFAULT_HTML_PREFIX,
 	renderLayout,
 	renderPageAssetsFn,
+	resolveRenderLayout,
+	shouldRenderCookieConsent,
 }) {
 	const fonts = fontsOption ?? defaultFonts;
 
@@ -123,7 +125,7 @@ function createRenderPage({
 				${headTemplate}
 			</head>
 
-			${renderBody(layoutData, pathname, renderLayout)}
+			${renderBody(layoutData, pathname, renderLayout, resolveRenderLayout, shouldRenderCookieConsent)}
 			</html>
 		`;
 	};
@@ -162,12 +164,18 @@ function renderAuthorMeta(author, baseUrl, ogType, publishedTime) {
 	`;
 }
 
-/** @type {(layoutData: LayoutData, pathname: string, renderLayout: (data: LayoutData) => string) => string} */
-function renderBody(layoutData, pathname, renderLayout) {
+/** @type {RenderPageBodyFn} */
+function renderBody(layoutData, pathname, renderLayout, resolveRenderLayout, shouldRenderCookieConsent) {
+	const layoutFn = resolveRenderLayout ? resolveRenderLayout(pathname, layoutData) : renderLayout;
+	const isCookieConsentEnabled = shouldRenderCookieConsent ? shouldRenderCookieConsent(pathname) : true;
+	const cookieConsentTemplate = isCookieConsentEnabled
+		? renderCookieConsent({ pathname, requestPathname: layoutData.ogPathname })
+		: '';
+
 	return /* html */ `
 		<body>
-			${renderLayout(layoutData)}
-			${renderCookieConsent({ pathname, requestPathname: layoutData.ogPathname })}
+			${layoutFn(layoutData)}
+			${cookieConsentTemplate}
 		</body>
 	`;
 }

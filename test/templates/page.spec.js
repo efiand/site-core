@@ -307,4 +307,31 @@ describe('Общее/Страница', () => {
 
 		assert.match(html, /<meta name="author" content="Соавтор">/);
 	});
+
+	test('createRenderPage использует resolveRenderLayout для admin', async () => {
+		const renderPage = createRenderPage({
+			renderLayout: () => '<div class="public">public</div>',
+			resolveRenderLayout: (pathname) =>
+				pathname.startsWith('/admin')
+					? () => '<div class="admin">admin</div>'
+					: () => '<div class="public">public</div>',
+		});
+
+		const adminHtml = await renderPage({ pageTemplate: '', pathname: '/admin/recipes' });
+		const publicHtml = await renderPage({ pageTemplate: '', pathname: '/recipes' });
+
+		assert.match(adminHtml, /class="admin"/);
+		assert.match(publicHtml, /class="public"/);
+	});
+
+	test('createRenderPage пропускает cookie-баннер на admin через shouldRenderCookieConsent', async () => {
+		const renderPage = createRenderPage({
+			renderLayout: () => '',
+			shouldRenderCookieConsent: (pathname) => !pathname.startsWith('/admin'),
+		});
+
+		const html = await renderPage({ pageTemplate: '', pathname: '/admin/recipes' });
+
+		assert.doesNotMatch(html, /class="cookie-consent"/);
+	});
 });

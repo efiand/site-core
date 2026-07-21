@@ -9,8 +9,8 @@
 	left: 0;
 	z-index: var(--cookie-consent-z-index, auto);
 	display: grid;
-	justify-items: center;
 	gap: 1rem;
+	justify-items: center;
 	padding: 1rem 1.25rem;
 	background-color: var(--color-white);
 	border-top: 1px solid color-mix(in srgb, var(--color-black) 12%, transparent);
@@ -36,12 +36,12 @@
 	padding: 0.5rem 1rem;
 	font: inherit;
 	color: inherit;
+	cursor: pointer;
 	background-color: var(--color-white);
 	border: 1px solid color-mix(in srgb, var(--color-black) 24%, transparent);
 	border-radius: 0.25rem;
 	transition: var(--transition, none);
 	transition-property: border-color;
-	cursor: pointer;
 }
 
 .cookie-consent__button:hover {

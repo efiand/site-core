@@ -1,12 +1,35 @@
 import assert from 'node:assert/strict';
-import { describe, test } from 'node:test';
-import { resolvePathnamePrefix, resolveRouteKey } from '#core/server/lib/route-dispatcher.js';
+import { afterEach, beforeEach, describe, test } from 'node:test';
+import { setSiteConfig } from '#core/common/lib/site-config.js';
+import { resetPageCache } from '#core/server/lib/pages-cache.js';
+import {
+	createStandardRouteDispatcher,
+	resolvePathnamePrefix,
+	resolveRouteKey,
+} from '#core/server/lib/route-dispatcher.js';
 
 describe('Сервер/Маршрутизация', () => {
+	const previousSecret = process.env.AUTH_SECRET;
+
+	beforeEach(() => {
+		process.env.AUTH_SECRET = 'route-test-secret';
+	});
+
+	afterEach(() => {
+		process.env.AUTH_SECRET = previousSecret;
+		resetPageCache();
+		setSiteConfig({ yandexMetrikaId: 0 });
+	});
+
 	test('resolveRouteKey для статических и динамических маршрутов', () => {
 		assert.deepStrictEqual(resolveRouteKey('/order'), { id: Number.NaN, routeKey: '/order' });
 		assert.deepStrictEqual(resolveRouteKey('/recipes/42'), { id: 42, routeKey: '/recipes/:id' });
 		assert.deepStrictEqual(resolveRouteKey('/api/pages/7'), { id: 7, routeKey: '/api/pages/:id' });
+	});
+
+	test('resolveRouteKey для admin маршрутов', () => {
+		assert.deepStrictEqual(resolveRouteKey('/admin/recipes/42'), { id: 42, routeKey: '/admin/recipes/:id' });
+		assert.deepStrictEqual(resolveRouteKey('/admin/auth'), { id: Number.NaN, routeKey: '/admin/auth' });
 	});
 
 	test('resolvePathnamePrefix снимает префикс зеркала', () => {
@@ -23,4 +46,120 @@ describe('Сервер/Маршрутизация', () => {
 			pathname: '/mad/1',
 		});
 	});
+
+	test('createStandardRouteDispatcher редиректит неавторизованных с /admin/*', async () => {
+		setSiteConfig({
+			routes: {
+				'/admin/recipes': {
+					GET: async () => ({ template: 'admin' }),
+				},
+			},
+			yandexMetrikaId: 0,
+		});
+
+		const dispatch = createStandardRouteDispatcher({
+			isJwtAuth: true,
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		});
+
+		const { req, res, waitEnd } = createMockResponse('GET', '/admin/recipes');
+		await dispatch(req, res);
+		await waitEnd();
+
+		assert.equal(res.statusCode, 302);
+		assert.equal(res.getHeader('Location'), '/admin/auth');
+	});
+
+	test('createStandardRouteDispatcher отдаёт redirect из route handler', async () => {
+		setSiteConfig({
+			routes: {
+				'/login': {
+					GET: async () => ({ redirect: '/admin', statusCode: 302, template: '' }),
+				},
+			},
+			yandexMetrikaId: 0,
+		});
+
+		const dispatch = createStandardRouteDispatcher({
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		});
+
+		const { req, res, waitEnd } = createMockResponse('GET', '/login');
+		await dispatch(req, res);
+		await waitEnd();
+
+		assert.equal(res.statusCode, 302);
+		assert.equal(res.getHeader('Location'), '/admin');
+	});
+
+	test('createStandardRouteDispatcher использует pages cache', async () => {
+		/** @type {number} */
+		let callCount = 0;
+
+		setSiteConfig({
+			routes: {
+				'/structure': {
+					GET: async () => {
+						callCount += 1;
+						return { template: `hit-${callCount}` };
+					},
+				},
+			},
+			yandexMetrikaId: 0,
+		});
+
+		const dispatch = createStandardRouteDispatcher({
+			hasPagesCache: true,
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		});
+
+		const first = createMockResponse('GET', '/structure');
+		await dispatch(first.req, first.res);
+		await first.waitEnd();
+
+		const second = createMockResponse('GET', '/structure');
+		await dispatch(second.req, second.res);
+		await second.waitEnd();
+
+		assert.equal(callCount, 1);
+		assert.equal(first.getBody(), 'hit-1');
+		assert.equal(second.getBody(), 'hit-1');
+	});
 });
+
+/** @type {(method: string, pathname: string) => { getBody: () => string; req: RouteRequest; res: RouteResponse; waitEnd: () => Promise<void> }} */
+function createMockResponse(method, pathname) {
+	/** @type {string} */
+	let body = '';
+	/** @type {Record<string, string>} */
+	const headers = {};
+
+	const res = /** @type {RouteResponse} */ (
+		/** @type {unknown} */ ({
+			end(chunk = '') {
+				body += chunk;
+			},
+			getHeader(/** @type {string} */ name) {
+				return headers[name.toLowerCase()];
+			},
+			req: /** @type {RouteRequest} */ ({ headers: {}, method, url: pathname }),
+			setHeader(/** @type {string} */ name, /** @type {string | number | readonly string[]} */ value) {
+				headers[name.toLowerCase()] = String(value);
+			},
+			statusCode: 200,
+		})
+	);
+
+	return {
+		getBody: () => body,
+		req: res.req,
+		res,
+		waitEnd: async () => {},
+	};
+}

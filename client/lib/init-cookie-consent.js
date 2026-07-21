@@ -14,8 +14,8 @@ import {
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 	COOKIE_CONSENT_VALUE_REJECTED,
 } from '#core/common/lib/cookie-consent-constants.js';
+import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent-excluded-path.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
-import { isExcludedCookieConsentPath } from '#core/common/lib/yandex-metrika-guard.js';
 
 /** @type {(banner: ParentNode) => void} */
 function bindCookieConsentBanner(banner) {

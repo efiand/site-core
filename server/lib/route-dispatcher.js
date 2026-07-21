@@ -1,9 +1,20 @@
 import { log } from '#core/common/lib/log.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
+import { verifyAuthToken } from '#core/server/lib/auth.js';
+import { getPageFromCache, recordPagesCache } from '#core/server/lib/pages-cache.js';
 import { getRequestBody } from '#core/server/lib/request.js';
 
 /** @type {(options: CreateStandardRouteDispatcherOptions) => ServerMiddleware} */
-function createStandardRouteDispatcher({ isQuiet = false, renderErrorPage, renderPage, resolveRequest }) {
+function createStandardRouteDispatcher({
+	getAuthRedirect = () => '/admin/auth',
+	hasPagesCache = false,
+	isJwtAuth = false,
+	isQuiet = false,
+	renderErrorPage,
+	renderPage,
+	requireAuthForPath = defaultRequireAuthForPath,
+	resolveRequest,
+}) {
 	const getRequest = resolveRequest ?? defaultResolveRequest;
 
 	/** @type {(error: unknown, url: URL, pathname: string, context: Record<string, unknown>) => Promise<{ statusCode: number; template: string }>} */
@@ -52,8 +63,23 @@ function createStandardRouteDispatcher({ isQuiet = false, renderErrorPage, rende
 		let contentType = 'text/html; charset=utf-8';
 		let template = '';
 		let statusCode = 200;
+		let redirect = '';
+		let isAuthorized = false;
 
 		try {
+			if (isJwtAuth) {
+				isAuthorized = verifyAuthToken(req);
+
+				if (requireAuthForPath(pathname) && !isAuthorized) {
+					redirect = getAuthRedirect(pathname);
+					statusCode = 302;
+					res.statusCode = statusCode;
+					res.setHeader('Location', redirect);
+					res.end();
+					return;
+				}
+			}
+
 			if (!route) {
 				throw new Error('Страница не найдена.', { cause: 404 });
 			}
@@ -67,22 +93,54 @@ function createStandardRouteDispatcher({ isQuiet = false, renderErrorPage, rende
 			}
 
 			const body = await getRequestBody(req);
-			const routeData = await route[method]({ body, id, isAuthorized: false, req, res, ...context });
-			({ contentType = 'text/html; charset=utf-8', statusCode = 200, template = '' } = routeData);
+			const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
+			const isCanonical = Object.keys(body).length === 0;
+			const isFragment = Object.keys(body).length === 1 && body.fragment !== undefined;
+			const needCache = hasPagesCache && !isAuthorized && !isAdmin && (isCanonical || isFragment);
 
-			if (routeData.page) {
-				template = await renderPage({ ...routeData.page, ...context, pathname });
+			/** @type {PageCache | null} */
+			let cache = null;
+			if (needCache) {
+				cache = getPageFromCache(url.pathname, isFragment);
+			}
+
+			if (cache) {
+				({ contentType, template } = cache);
+			} else {
+				const routeData = await route[method]({ body, id, isAuthorized, req, res, ...context });
+				({ contentType = 'text/html; charset=utf-8', redirect = '', statusCode = 200, template = '' } = routeData);
+
+				if (routeData.page) {
+					template = await renderPage({ ...routeData.page, ...context, isAuthorized, pathname });
+				}
+
+				if (needCache) {
+					recordPagesCache(url.pathname, { contentType, template }, isFragment);
+				}
 			}
 		} catch (error) {
-			({ statusCode, template } = await handleError(error, url, pathname, context));
+			({ statusCode, template } = await handleError(error, url, pathname, { ...context, isAuthorized }));
 		}
 
-		res.setHeader('Content-Type', contentType);
+		if (redirect) {
+			if (statusCode === 200) {
+				statusCode = 302;
+			}
+			res.setHeader('Location', redirect);
+		} else {
+			res.setHeader('Content-Type', contentType);
+		}
+
 		res.statusCode = statusCode;
 		res.end(method === 'HEAD' ? '' : template);
 	}
 
 	return dispatch;
+}
+
+/** @type {(pathname: string) => boolean} */
+function defaultRequireAuthForPath(pathname) {
+	return (pathname === '/admin' || pathname.startsWith('/admin/')) && pathname !== '/admin/auth';
 }
 
 /** @type {ResolveRequest} */
@@ -105,13 +163,16 @@ function resolvePathnamePrefix(prefix, urlPathname) {
 
 /** @type {(pathname: string) => { id: number; routeKey: string }} */
 function resolveRouteKey(pathname) {
+	const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 	const isApi = pathname.startsWith('/api/');
 	const [, rawRouteName = '', rawId, rawIdInApi] = pathname.split('/');
-	const id = Number(isApi ? rawIdInApi : rawId);
+	const id = Number(isApi || isAdmin ? rawIdInApi : rawId);
 	let routeName = rawRouteName;
 
 	if (isApi) {
 		routeName = `api/${rawId}`;
+	} else if (isAdmin) {
+		routeName = `admin/${rawId}`;
 	}
 
 	const routeKey = Number.isNaN(id) ? pathname : `/${routeName}/:id`;

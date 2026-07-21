@@ -1,0 +1,12 @@
+@import url("tinymce/skins/ui/oxide/skin.css");
+
+.tox {
+	margin-inline: -1px;
+	overflow: visible;
+	border: none;
+}
+
+.tox .tox-edit-area__iframe {
+	outline: 1px solid var(--editor-border-color);
+	outline-offset: -1px;
+}

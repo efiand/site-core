@@ -5,6 +5,7 @@
 		"site-core-build-vendors": "./tools/build-vendors.js",
 		"site-core-dev": "./tools/dev.js",
 		"site-core-dump": "./tools/dump.js",
+		"site-core-images": "./tools/images-cli.js",
 		"site-core-lint": "./tools/lint.js",
 		"site-core-postinstall": "./tools/postinstall.js",
 		"site-core-run": "./tools/run-bin.js",
@@ -80,5 +81,5 @@
 		"upgrade": "node ./tools/upgrade.js"
 	},
 	"type": "module",
-	"version": "1.6.1"
+	"version": "1.7.0"
 }

@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runCssHexCheck } from './check-css-hex.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
 import { runTypeCheck } from './type-check.js';
 
@@ -14,6 +15,10 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 
 	runTypeCheck(cwd);
 	runFunctionOrderCheck(cwd);
+
+	if (runCssHexCheck(cwd) !== 0) {
+		process.exit(1);
+	}
 }
 
 /** @type {(scriptRel: string, cwd: string) => void} */

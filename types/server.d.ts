@@ -1,14 +1,5 @@
 type AppDispatch = (req?: import('node:http').IncomingMessage, res?: RouteResponse) => void | Promise<void>;
 
-type CreateHttpServerOptions = {
-	dispatch?: ServerMiddleware;
-	isQuiet?: boolean;
-	middleware?: ServerMiddleware;
-	port?: number;
-	renderErrorPage: (statusCode: number, message: string) => string;
-	renderPage: (page: LayoutData) => Promise<string>;
-};
-
 type CookieBody = {
 	domain?: string;
 	expires?: Date;
@@ -21,9 +12,37 @@ type CookieBody = {
 	value: string;
 };
 
+type CreateAppOptions = {
+	isQuiet?: boolean;
+	middleware?: ServerMiddleware;
+	port?: number;
+};
+
 type CreateDevMiddlewareOptions = {
 	onStaticRequest?: (context: DevStaticRequestContext) => Promise<boolean>;
 };
+
+type CreateHttpServerOptions = {
+	dispatch?: ServerMiddleware;
+	isQuiet?: boolean;
+	middleware?: ServerMiddleware;
+	port?: number;
+	renderErrorPage: (statusCode: number, message: string) => string;
+	renderPage: (page: LayoutData) => Promise<string>;
+};
+
+type CreateStandardRouteDispatcherOptions = {
+	getAuthRedirect?: (pathname: string) => string;
+	hasPagesCache?: boolean;
+	isJwtAuth?: boolean;
+	isQuiet?: boolean;
+	renderErrorPage: (statusCode: number, message: string) => string;
+	renderPage: (page: LayoutData) => Promise<string>;
+	requireAuthForPath?: (pathname: string) => boolean;
+	resolveRequest?: ResolveRequest;
+};
+
+type DbPlaceholder = DbPlaceholder[] | null | number | string;
 
 type DevStaticRequestContext = {
 	ext: string;
@@ -32,21 +51,6 @@ type DevStaticRequestContext = {
 	req: import('node:http').IncomingMessage;
 	res: RouteResponse;
 };
-
-type CreateAppOptions = {
-	isQuiet?: boolean;
-	middleware?: ServerMiddleware;
-	port?: number;
-};
-
-type CreateStandardRouteDispatcherOptions = {
-	isQuiet?: boolean;
-	renderErrorPage: (statusCode: number, message: string) => string;
-	renderPage: (page: LayoutData) => Promise<string>;
-	resolveRequest?: ResolveRequest;
-};
-
-type DbPlaceholder = DbPlaceholder[] | null | number | string;
 
 type ReqBody = Record<string, unknown>;
 
@@ -62,6 +66,7 @@ type Route = Record<string, RouteMethod>;
 type RouteData = {
 	contentType?: string;
 	page?: LayoutData;
+	redirect?: string;
 	statusCode?: number;
 	template?: string;
 };

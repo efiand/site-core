@@ -2,6 +2,28 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.0] - 2026-07-21
+
+### Added
+
+- HTTP: [`pages-cache.js`](server/lib/pages-cache.js), [`auth.js`](server/lib/auth.js); расширения [`route-dispatcher.js`](server/lib/route-dispatcher.js) — admin routeKey, JWT (`isJwtAuth`), pages cache (`hasPagesCache`), redirect.
+- SSR: [`page.js`](common/templates/page.js) — `resolveRenderLayout`, `shouldRenderCookieConsent`.
+- Common: [`capitalize.js`](common/lib/capitalize.js), [`highlight.js`](common/lib/highlight.js), [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js); form templates [`select.js`](common/templates/select.js), [`textarea.js`](common/templates/textarea.js), [`form-errors.js`](common/templates/form-errors.js).
+- Client: debounce, render-from-template, css, modal, password-input, select-menu, submitter, file-picker, [`async-fragment-nav.js`](client/components/async-fragment-nav.js), [`editor.js`](client/components/editor.js) (`createEditorInit`).
+- CSS: [`editor.core.css`](client/css/blocks/editor.core.css); oxide skin для TinyMCE.
+- Tier 2: [`yandex-disk.js`](server/lib/yandex-disk.js), [`db-dump.js`](server/lib/db-dump.js), [`process-image.js`](server/lib/process-image.js) + helpers; CLI `site-core-dump`, `site-core-images`, `site-core-build-vendors`; [`rolldown-minify-html-plugin.js`](config/rolldown-minify-html-plugin.js).
+- Types: `yandexDiskAppName`, `editorContentCssDev/Prod`, `ImageVariant`, admin/cookie-skip options.
+- Tests для всех новых модулей (см. `test/`).
+
+### Changed
+
+- [`site-config.js`](common/lib/site-config.js): поля `yandexDiskAppName`, `editorContentCssDev`, `editorContentCssProd`.
+- [`yandex-metrika-guard.js`](common/lib/yandex-metrika-guard.js): только Metrika guard; path helpers — [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js).
+- Admin layout — host-only; `resolveRenderLayout` + хостовый `renderLayoutAdmin` (см. [migration.md](docs/migration.md)).
+- [`host-runtime-css.js`](common/constants/host-runtime-css.js): symlinks editor/cookie-consent CSS в postinstall.
+- [`config/biome.core.json`](config/biome.core.json): assist `useSortedProperties` (recess-order; `**/vendors/**` исключены).
+- [docs/migration.md](docs/migration.md): секции Admin + MySQL host, Editor + vendors, Metrika + cookie consent.
+
 ## [1.6.1] - 2026-07-21
 
 ### Changed
@@ -146,7 +168,7 @@
 
 - [`cookieConsent.excludePathnamePrefixes`](types/cookie-consent.d.ts) — исключение cookie-баннера и «Настройки cookie» для префиксов URL (например `/manuscript` при dispatch с обрезанным `pathname`).
 - [`requestPathname`](types/metrika.d.ts) в guard и шаблонах — учёт канонического URL (`ogPathname`) вместе с `pathname` маршрута.
-- [`isExcludedCookieConsentPath`](common/lib/yandex-metrika-guard.js) — общая проверка для SSR и клиента; на excluded-путях Metrika всё ещё загружается при уже данном согласии.
+- [`isExcludedCookieConsentPath`](common/lib/cookie-consent-excluded-path.js) — общая проверка для SSR и клиента; на excluded-путях Metrika всё ещё загружается при уже данном согласии.
 
 ### Changed
 
