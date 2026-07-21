@@ -22,11 +22,13 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[skip') }}
     uses: <org>/site-core/.github/workflows/host-ci.yml@X.Y.Z
     with:
-      test_command: npm test
+      test_command: npm run test:ci
       artifact_paths: |
-        app/__/
+        app/
         public/
         tools/prod/
+        package.json
+        package-lock.json
     secrets: inherit
 
   deploy:
@@ -34,7 +36,7 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[no-deploy]') && !contains(github.event.head_commit.message, '[WIP]') }}
     uses: <org>/site-core/.github/workflows/deploy-static-releases.yml@X.Y.Z
     with:
-      scp_source: app/__/*,public/*,tools/prod/*
+      scp_source: app/*,public/*,tools/prod/*,package*.json
     secrets: inherit
 
 # --- GitHub Pages: deploy-github-pages.yml (deploy-static-releases.yml не подходит) ---

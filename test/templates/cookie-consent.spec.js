@@ -19,7 +19,7 @@ describe('Общее/cookie-consent', () => {
 		assert.match(markup, /data-cookie-consent-accept/);
 		assert.match(markup, /data-cookie-consent-reject/);
 		assert.match(markup, /href="\/privacy"/);
-		assert.match(markup, /class="cookie-consent" hidden/);
+		assert.match(markup, /class="cookie-consent" role="dialog".*hidden>/);
 		assert.match(markup, /removeAttribute\('hidden'\)/);
 		assert.match(markup, /hasSiteCoreConsentCookie/);
 		assert.match(markup, /hideBanner\(\)/);

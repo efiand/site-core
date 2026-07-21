@@ -2,6 +2,21 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.2] - 2026-07-22
+
+### Added
+
+- [`create-host-app.js`](server/lib/create-host-app.js) — фабрика `createApp` / `closeApp` для MySQL-хостов: JWT, pages cache, picture-proxy, `closeDbPool` при `hasDb`.
+- [`picture-proxy.js`](server/lib/picture-proxy.js) — dev fallback картинок с production (`/pictures/*`).
+- [`config/app.host.example.js`](config/app.host.example.js) — эталон тонкого `app/server/lib/app.js`.
+- `adminPathnamePrefix` в [`page-assets.js`](common/templates/page-assets.js), [`client-entry-script.js`](common/templates/client-entry-script.js), [`page.js`](common/templates/page.js).
+
+### Changed
+
+- [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml): `npm ci --omit=dev`, optional `systemctl restart` через secret `APP_NAME`, rollback, `.deploying`.
+- [`page-assets.js`](common/templates/page-assets.js): dev подключает client entry через `renderClientEntryScript`.
+- [`config/ci.host.example.yml`](config/ci.host.example.yml): artifact с `package.json` / полным `app/`.
+
 ## [1.7.1] - 2026-07-21
 
 ### Added

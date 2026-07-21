@@ -1,17 +1,53 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { verifyAuthToken } from '#core/server/lib/auth.js';
+import { hash } from 'bcrypt-ts';
+import { authenticateAdmin, verifyAuthToken } from '#core/server/lib/auth.js';
 import { jwt } from '#core/server/lib/jwt.js';
 
 describe('Сервер/Auth', () => {
-	const previousSecret = process.env.AUTH_SECRET;
+	const previousEnv = {
+		AUTH_HASH: process.env.AUTH_HASH,
+		AUTH_LOGIN: process.env.AUTH_LOGIN,
+		AUTH_SECRET: process.env.AUTH_SECRET,
+	};
 
 	beforeEach(() => {
+		process.env.AUTH_LOGIN = 'admin';
 		process.env.AUTH_SECRET = 'test-secret';
 	});
 
 	afterEach(() => {
-		process.env.AUTH_SECRET = previousSecret;
+		process.env.AUTH_HASH = previousEnv.AUTH_HASH;
+		process.env.AUTH_LOGIN = previousEnv.AUTH_LOGIN;
+		process.env.AUTH_SECRET = previousEnv.AUTH_SECRET;
+	});
+
+	test('authenticateAdmin возвращает authToken для верных credentials', async () => {
+		process.env.AUTH_HASH = await hash('secret-pass', 4);
+
+		const result = await authenticateAdmin('admin', 'secret-pass');
+
+		assert.ok('authToken' in result);
+		assert.equal(
+			/** @type {{ authedUser: string }} */ (jwt.verify(result.authToken, process.env.AUTH_SECRET ?? '')).authedUser,
+			'admin',
+		);
+	});
+
+	test('authenticateAdmin возвращает login для неверного логина', async () => {
+		process.env.AUTH_HASH = await hash('secret-pass', 4);
+
+		const result = await authenticateAdmin('wrong', 'secret-pass');
+
+		assert.deepStrictEqual(result, { error: 'login' });
+	});
+
+	test('authenticateAdmin возвращает password для неверного пароля', async () => {
+		process.env.AUTH_HASH = await hash('secret-pass', 4);
+
+		const result = await authenticateAdmin('admin', 'wrong-pass');
+
+		assert.deepStrictEqual(result, { error: 'password' });
 	});
 
 	test('verifyAuthToken true для валидного JWT', () => {

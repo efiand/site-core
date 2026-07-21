@@ -66,6 +66,12 @@ describe('Общее/sitemap-xml', () => {
 		assert.doesNotMatch(markup, /<priority>/);
 	});
 
+	test('renderSitemapUrl рендерит changefreq для свежего lastmod', () => {
+		const markup = renderSitemapUrl({ lastmod: new Date().toISOString(), loc: 'https://example.com/' });
+
+		assert.match(markup, /<changefreq>daily<\/changefreq>/);
+	});
+
 	test('renderSitemap собирает urlset из SitemapPage[]', () => {
 		const markup = renderSitemap([
 			{ loc: 'https://example.com/', priority: '0.8' },

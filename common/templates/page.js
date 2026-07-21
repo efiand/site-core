@@ -18,6 +18,7 @@ import { renderPageAssets } from '#core/common/templates/page-assets.js';
 
 /** @type {(options: CreateRenderPageOptions) => (data: LayoutData) => Promise<string>} */
 function createRenderPage({
+	adminPathnamePrefix = '',
 	defaultOgImage = '/web-app-manifest-512x512.png',
 	defaultOgImageHeight = 512,
 	defaultOgImageWidth = 512,
@@ -78,7 +79,9 @@ function createRenderPage({
 		const documentTitle = renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean));
 		const htmlPrefixRaw = getHtmlPrefix ? getHtmlPrefix(layoutData) : htmlPrefix;
 		const htmlPrefixValue = ensureArticleHtmlPrefix(htmlPrefixRaw, ogType);
-		const pageAssetsOptions = getPageAssetsOptions ? getPageAssetsOptions(layoutData) : { pathname };
+		const pageAssetsOptions = getPageAssetsOptions
+			? getPageAssetsOptions(layoutData)
+			: { adminPathnamePrefix, pathname };
 		const urlMeta = getUrlMeta
 			? getUrlMeta(pathname, baseUrl, layoutData)
 			: renderUrlMeta(pathname, baseUrl, ogPathname);

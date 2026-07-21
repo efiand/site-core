@@ -94,19 +94,21 @@ function checkFileFunctionBlankLines(filePath, root) {
 /** @param {string} filePath @param {string} root */
 function checkFileFunctionOrder(filePath, root) {
 	const absolutePath = path.join(root, filePath);
-	const names = getTopLevelFunctionNames(fs.readFileSync(absolutePath, 'utf8'));
+	const source = fs.readFileSync(absolutePath, 'utf8');
+	const functions = getTopLevelFunctions(source);
+	const names = functions.map(({ name }) => name);
 
 	if (names.length < 2) {
-		return null;
+		return checkRouteHelperPlacement(filePath, functions, source);
 	}
 
 	const expected = [...names].sort((left, right) => left.localeCompare(right));
 
-	if (names.join(',') === expected.join(',')) {
-		return null;
+	if (names.join(',') !== expected.join(',')) {
+		return { expected, file: filePath, names };
 	}
 
-	return { expected, file: filePath, names };
+	return checkRouteHelperPlacement(filePath, functions, source);
 }
 
 /** @param {string} filePath @param {string} root */
@@ -184,6 +186,41 @@ function checkJsdocFormatting(root = process.cwd()) {
 	return violations;
 }
 
+/** @param {string} filePath @param {ReturnType<typeof getTopLevelFunctions>} functions @param {string} source */
+function checkRouteHelperPlacement(filePath, functions, source) {
+	if (!isRouteModule(filePath) || !functions.length) {
+		return null;
+	}
+
+	const exportStart = findExportBlockStart(source);
+
+	if (exportStart === -1) {
+		return null;
+	}
+
+	const lastConstEnd = findLastTopLevelConstEnd(source, exportStart);
+
+	for (const { blockStart, name } of functions) {
+		if (blockStart >= exportStart) {
+			return {
+				expected: ['helper functions before export { … }'],
+				file: filePath,
+				names: [name],
+			};
+		}
+
+		if (lastConstEnd !== -1 && blockStart < lastConstEnd) {
+			return {
+				expected: ['helper functions after module constants (functions hoist)'],
+				file: filePath,
+				names: [name],
+			};
+		}
+	}
+
+	return null;
+}
+
 /** @param {string} dir @param {string} root @param {string[]} [out] */
 function collectJsFiles(dir, root, out = []) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -201,6 +238,13 @@ function collectJsFiles(dir, root, out = []) {
 	}
 
 	return out;
+}
+
+/** @param {string} source @param {number} beforeIndex */
+function findExportBlockStart(source, beforeIndex = source.length) {
+	const match = source.slice(0, beforeIndex).match(/\nexport\s*\{/u);
+
+	return match?.index === undefined ? -1 : match.index + 1;
 }
 
 /** @param {string[]} names @param {string[]} expected */
@@ -299,6 +343,62 @@ function findFunctionBodyEnd(source, functionLineStart) {
 	return -1;
 }
 
+/** @param {string} source @param {number} beforeIndex */
+function findLastTopLevelConstEnd(source, beforeIndex) {
+	let lastConstEnd = -1;
+	/** @type {string | null} */
+	let inString = null;
+	let isEscaped = false;
+	let lineStart = 0;
+
+	for (let index = 0; index <= beforeIndex && index <= source.length; index++) {
+		const character = source[index];
+
+		if (index === beforeIndex || index === source.length || character === '\n') {
+			if (!inString) {
+				const line = source.slice(lineStart, index);
+				const match = line.match(/^(?:export\s+)?(?:const|let)\s+/u);
+
+				if (match) {
+					const statementEnd = findTopLevelStatementEnd(source, lineStart, beforeIndex);
+
+					if (statementEnd !== -1) {
+						lastConstEnd = statementEnd;
+					}
+				}
+			}
+
+			lineStart = index + 1;
+			isEscaped = false;
+			continue;
+		}
+
+		if (inString) {
+			if (isEscaped) {
+				isEscaped = false;
+				continue;
+			}
+
+			if (character === '\\') {
+				isEscaped = true;
+				continue;
+			}
+
+			if (character === inString) {
+				inString = null;
+			}
+
+			continue;
+		}
+
+		if (character === '"' || character === "'" || character === '`') {
+			inString = character;
+		}
+	}
+
+	return lastConstEnd;
+}
+
 /** @param {string} source @param {number} fromIndex */
 function findParameterListEnd(source, fromIndex) {
 	let index = fromIndex;
@@ -368,6 +468,66 @@ function findParameterListEnd(source, fromIndex) {
 				return index;
 			}
 		}
+	}
+
+	return -1;
+}
+
+/** @param {string} source @param {number} fromIndex @param {number} beforeIndex */
+function findTopLevelStatementEnd(source, fromIndex, beforeIndex) {
+	let index = fromIndex;
+	/** @type {string | null} */
+	let inString = null;
+	let isEscaped = false;
+	let parenDepth = 0;
+	let bracketDepth = 0;
+	let braceDepth = 0;
+
+	for (; index < beforeIndex && index < source.length; index++) {
+		const character = source[index];
+
+		if (inString) {
+			if (isEscaped) {
+				isEscaped = false;
+				continue;
+			}
+
+			if (character === '\\') {
+				isEscaped = true;
+				continue;
+			}
+
+			if (character === inString) {
+				inString = null;
+			}
+
+			continue;
+		}
+
+		if (character === '"' || character === "'" || character === '`') {
+			inString = character;
+			continue;
+		}
+
+		if (character === '(') {
+			parenDepth++;
+		} else if (character === ')') {
+			parenDepth--;
+		} else if (character === '[') {
+			bracketDepth++;
+		} else if (character === ']') {
+			bracketDepth--;
+		} else if (character === '{') {
+			braceDepth++;
+		} else if (character === '}') {
+			braceDepth--;
+		} else if (character === ';' && parenDepth === 0 && bracketDepth === 0 && braceDepth === 0) {
+			return index + 1;
+		}
+	}
+
+	if (braceDepth === 0) {
+		return index;
 	}
 
 	return -1;
@@ -577,6 +737,11 @@ function hasBlankLineBetweenFunctions(between) {
 	return (between.match(/\r?\n/g) ?? []).length >= 2;
 }
 
+/** @param {string} filePath */
+function isRouteModule(filePath) {
+	return /(?:^|[/\\])routes[/\\]/u.test(filePath);
+}
+
 /** @param {string} [cwd=process.cwd()] */
 function runFunctionOrderCheck(cwd = process.cwd()) {
 	const orderViolations = checkFunctionOrder(cwd);
@@ -599,10 +764,13 @@ export {
 	checkFunctionBlankLines,
 	checkFunctionOrder,
 	checkJsdocFormatting,
+	checkRouteHelperPlacement,
 	collectJsFiles,
+	findExportBlockStart,
 	findFirstOrderMismatch,
 	findFunctionBlockStart,
 	findFunctionBodyEnd,
+	findLastTopLevelConstEnd,
 	findParameterListEnd,
 	formatErrorHeading,
 	formatFilePath,
@@ -612,5 +780,6 @@ export {
 	getTopLevelFunctionNames,
 	getTopLevelFunctions,
 	hasBlankLineBetweenFunctions,
+	isRouteModule,
 	runFunctionOrderCheck,
 };

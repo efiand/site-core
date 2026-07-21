@@ -76,8 +76,9 @@ function registerMarkupValidationTests(fixture) {
 }
 
 /** @type {(options: UseIntegrationFixtureOptions) => IntegrationFixture} */
-function useIntegrationFixture({ createApp, excludePages = DEFAULT_EXCLUDE_PAGES }) {
-	const allPages = getIntegrationBuildPages({ excludePages });
+function useIntegrationFixture({ createApp, excludePages = DEFAULT_EXCLUDE_PAGES, getRequestInit, resolvePages }) {
+	/** @type {string[]} */
+	let allPages = getIntegrationBuildPages({ excludePages });
 	/** @type {string[]} */
 	let markups = [];
 	/** @type {import('node:http').Server | undefined} */
@@ -87,6 +88,13 @@ function useIntegrationFixture({ createApp, excludePages = DEFAULT_EXCLUDE_PAGES
 		if (!server) {
 			server = createApp({ isQuiet: true, port: 0 });
 			await waitForApp(server);
+		}
+
+		if (resolvePages) {
+			allPages = await resolvePages({
+				defaultPages: allPages,
+				getServer: () => server,
+			});
 		}
 
 		if (!markups.length) {
@@ -100,11 +108,13 @@ function useIntegrationFixture({ createApp, excludePages = DEFAULT_EXCLUDE_PAGES
 
 	/** @type {(page?: string) => Promise<string>} */
 	async function getMarkup(page = '') {
-		return await fetch(`${getAppHost(server)}${page}`).then((response) => response.text());
+		return await fetch(`${getAppHost(server)}${page}`, getRequestInit?.(page)).then((response) => response.text());
 	}
 
 	return {
-		allPages,
+		get allPages() {
+			return allPages;
+		},
 		getMarkup,
 		getMarkups: () => markups,
 		getServer: () => server,

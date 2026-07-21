@@ -18,7 +18,7 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 	const bannerAttributes = renderCookieConsentBannerAttributes(pathname);
 
 	return /* html */ `
-		<div class="${COOKIE_CONSENT_BANNER_CLASS}" hidden role="dialog" aria-live="polite" aria-label="Согласие на использование cookies"${bannerAttributes ? ` ${bannerAttributes}` : ''}>
+		<div class="${COOKIE_CONSENT_BANNER_CLASS}" role="dialog" aria-live="polite" aria-label="Согласие на использование cookies"${bannerAttributes ? ` ${bannerAttributes}` : ''} hidden>
 			<p class="cookie-consent__text">
 				${banner}
 				<a class="cookie-consent__link" href="${privacyHref}">${privacyLink}</a>.

@@ -19,26 +19,47 @@ function onMessage({data}){if(data==='reload'){eventSource.removeEventListener('
 eventSource.addEventListener('message',onMessage);
 `.trim();
 
+/** @type {(options: AdminCssLinkOptions) => string} */
+function renderAdminCssLink({ adminPathnamePrefix = '', isDev, pathname, version }) {
+	if (!adminPathnamePrefix || !pathname.startsWith(adminPathnamePrefix)) {
+		return '';
+	}
+
+	if (isDev) {
+		return /* html */ `<link rel="stylesheet" href="/client/css/admin.css">`;
+	}
+
+	return /* html */ `
+		<link rel="stylesheet" href="/bundles/admin.css${buildAssetQuery(version.CSS)}">
+	`;
+}
+
 /** @type {(options?: PageAssetsOptions) => string} */
 function renderPageAssets({
+	adminPathnamePrefix = '',
 	cssEntry = 'main',
 	devCssPath = '/client/css/main.css',
 	importMap = DEFAULT_IMPORTMAP,
 	pathname = '',
 } = {}) {
 	const { isDev, version } = getSiteConfig();
+	const adminCssLink = renderAdminCssLink({ adminPathnamePrefix, isDev, pathname, version });
+	const clientEntryScript = renderClientEntryScript({ adminPathnamePrefix, pathname });
 
 	if (isDev) {
 		return /* html */ `
 			<link rel="stylesheet" href="${devCssPath}">
+			${adminCssLink}
 			<script type="importmap">${JSON.stringify(importMap)}</script>
 			<script>${DEV_INLINE_SCRIPT}</script>
+			${clientEntryScript}
 		`;
 	}
 
 	return /* html */ `
 		<link rel="stylesheet" href="/bundles/${cssEntry}.css${buildAssetQuery(version.CSS)}">
-		${renderClientEntryScript({ pathname })}
+		${adminCssLink}
+		${clientEntryScript}
 	`;
 }
 

@@ -1,5 +1,6 @@
 /// <reference path="../../types/index.d.ts" />
 
+import { getChangefreq } from '#core/common/lib/get-changefreq.js';
 import { normalizeDatetime } from '#core/common/lib/normalize-datetime.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
@@ -70,11 +71,14 @@ function renderSitemap(pages) {
 
 /** @type {(page: SitemapPage) => string} */
 function renderSitemapUrl({ lastmod, loc, priority }) {
+	const changefreq = getChangefreq(lastmod);
+
 	return /* xml */ `
 		<url>
 			<loc>${loc}</loc>
-			${lastmod ? /* xml */ `<lastmod>${lastmod}</lastmod>` : ''}
 			${priority ? /* xml */ `<priority>${priority}</priority>` : ''}
+			${changefreq ? /* xml */ `<changefreq>${changefreq}</changefreq>` : ''}
+			${lastmod ? /* xml */ `<lastmod>${lastmod}</lastmod>` : ''}
 		</url>
 	`;
 }

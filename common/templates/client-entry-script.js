@@ -1,29 +1,36 @@
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
-const MAIN_DEV_SRC = '/client/entries/main.js';
-const MAIN_PROD_SRC = '/bundles/main.js';
-
-/** @type {() => string} */
-function buildClientEntryScriptUrl() {
+/** @type {(pathname: string, adminPathnamePrefix?: string) => string} */
+function buildClientEntryScriptUrl(pathname, adminPathnamePrefix = '') {
 	const { isDev, version } = getSiteConfig();
+	const entry = resolveJsEntry(pathname, adminPathnamePrefix);
 
 	if (isDev) {
-		return MAIN_DEV_SRC;
+		return `/client/entries/${entry}.js`;
 	}
 
-	return `${MAIN_PROD_SRC}${buildAssetQuery(version.JS)}`;
+	return `/bundles/${entry}.js${buildAssetQuery(version.JS)}`;
 }
 
 /** @type {(options?: ClientEntryScriptOptions) => string} */
-function renderClientEntryScript({ pathname = '' } = {}) {
+function renderClientEntryScript({ adminPathnamePrefix = '', pathname = '' } = {}) {
 	if (pathname.startsWith('/__')) {
 		return '';
 	}
 
-	const src = buildClientEntryScriptUrl();
+	const src = buildClientEntryScriptUrl(pathname, adminPathnamePrefix);
 
 	return /* html */ `<script type="module" src="${src}" defer></script>`;
+}
+
+/** @type {(pathname: string, adminPathnamePrefix?: string) => string} */
+function resolveJsEntry(pathname, adminPathnamePrefix = '') {
+	if (adminPathnamePrefix && pathname.startsWith(adminPathnamePrefix)) {
+		return 'admin';
+	}
+
+	return 'main';
 }
 
 export { renderClientEntryScript };

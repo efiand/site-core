@@ -58,6 +58,28 @@ async function alpha() {}
 		assert.strictEqual(checkFileFunctionOrder(filePath, tempRoot), null);
 	});
 
+	it('checkFileFunctionOrder null для route-хелперов после const', () => {
+		const filePath = 'app/server/routes/article-id.js';
+		fs.mkdirSync(path.join(tempRoot, 'app', 'server', 'routes'), { recursive: true });
+		fs.writeFileSync(
+			path.join(tempRoot, filePath),
+			`const articlesQuery = getArticlesQuery();\n\nconst articleIdRoute = {};\n\nfunction getArticlesQuery() {}\n\nfunction getRelatedArticlesQuery() {}\n\nexport { articleIdRoute };\n`,
+		);
+
+		assert.strictEqual(checkFileFunctionOrder(filePath, tempRoot), null);
+	});
+
+	it('checkFileFunctionOrder ловит route-хелперы до const', () => {
+		const filePath = 'app/server/routes/wrong-order.js';
+		fs.mkdirSync(path.join(tempRoot, 'app', 'server', 'routes'), { recursive: true });
+		fs.writeFileSync(
+			path.join(tempRoot, filePath),
+			`function getArticlesQuery() {}\n\nconst articleIdRoute = {};\n\nexport { articleIdRoute };\n`,
+		);
+
+		assert.notStrictEqual(checkFileFunctionOrder(filePath, tempRoot), null);
+	});
+
 	it('checkFileFunctionOrder ловит нарушение порядка', () => {
 		const filePath = 'wrong.js';
 		fs.writeFileSync(

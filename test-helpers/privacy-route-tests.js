@@ -7,7 +7,7 @@ import { createRouteParams } from '#core/test-helpers/route-params.js';
 /** @type {(page: LayoutData | undefined, options?: PrivacyRouteTestsOptions) => void} */
 function assertPrivacyPolicyPage(page, { email, hasCookieConsent = false, hasEmail = false, patterns = [] } = {}) {
 	const heading = page?.heading ?? '';
-	const markup = `${heading}${page?.pageTemplate ?? ''}`.replaceAll('\u00a0', ' ');
+	const markup = (page?.pageTemplate ?? '').replaceAll('\u00a0', ' ');
 	const expectedEmail = email;
 
 	assert.match(heading, /Политика обработки персональных данных/);

@@ -1,4 +1,12 @@
+type AdminCssLinkOptions = {
+	adminPathnamePrefix?: string;
+	isDev: boolean;
+	pathname: string;
+	version: { CSS: number; JS: number };
+};
+
 type ClientEntryScriptOptions = {
+	adminPathnamePrefix?: string;
 	pathname?: string;
 };
 
@@ -9,6 +17,7 @@ type CreateRenderInlinePageAssetsOptions = {
 };
 
 type CreateRenderPageOptions = {
+	adminPathnamePrefix?: string;
 	defaultOgImage?: string;
 	defaultOgImageHeight?: number;
 	defaultOgImageWidth?: number;
@@ -58,6 +67,7 @@ interface LayoutData {
 }
 
 type PageAssetsOptions = {
+	adminPathnamePrefix?: string;
 	cssEntry?: string;
 	devCssPath?: string;
 	importMap?: { imports: Record<string, string> };

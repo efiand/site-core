@@ -1,6 +1,7 @@
 import { debounce } from '#core/client/lib/debounce.js';
 import { loadScript } from '#core/client/lib/load-script.js';
 import { sanitizeHTML } from '#core/client/lib/sanitize-html.js';
+import { TINYMCE_VERSION } from '#core/common/generated/vendor-versions.js';
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
@@ -11,7 +12,7 @@ const DEFAULT_ALLOWED_CLASS_NAMES = new Set(['_small']);
 function createEditorInit({
 	allowedClassNames = DEFAULT_ALLOWED_CLASS_NAMES,
 	allowedTags = DEFAULT_ALLOWED_TAGS,
-	tinymceVendorUrl = '/vendors/tinymce.js',
+	tinymceVendorUrl = `/vendors/tinymce.js?v${TINYMCE_VERSION}`,
 	toolbar = 'undo redo bold smallToggle bullist numlist link unlink clearContent code',
 	validElements = 'a[href|target|rel],br,li,ol,p[class],strong/b,ul',
 } = {}) {
@@ -44,7 +45,7 @@ function createEditorInit({
 				onAction() {
 					toggleClass(editor, '_small', new Set(['p']));
 				},
-				onSetup(api) {
+				onSetup(/** @type {import('tinymce').ToggleButtonApi} */ api) {
 					const handler = () => {
 						const block = editor.selection.getStart();
 						const element = editor.dom.getParent(block, 'p');
@@ -77,7 +78,7 @@ function createEditorInit({
 		const options = {
 			...config,
 			...overrides,
-			content_css: overrides.contentCss ?? resolveEditorContentCss(),
+			content_css: typeof overrides.content_css === 'string' ? overrides.content_css : resolveEditorContentCss(),
 			target,
 		};
 
@@ -85,7 +86,7 @@ function createEditorInit({
 			options.valid_elements = `${options.valid_elements},h2`;
 		}
 
-		window.tinymce?.init(options);
+		window.tinymce?.init(/** @type {import('tinymce').RawEditorOptions} */ (options));
 	};
 }
 

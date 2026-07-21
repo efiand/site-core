@@ -1,3 +1,7 @@
+type AdminAuthError = 'login' | 'password';
+
+type AdminAuthResult = { authToken: string } | { error: AdminAuthError };
+
 type AppDispatch = (req?: import('node:http').IncomingMessage, res?: RouteResponse) => void | Promise<void>;
 
 type CookieBody = {
@@ -22,6 +26,21 @@ type CreateDevMiddlewareOptions = {
 	onStaticRequest?: (context: DevStaticRequestContext) => Promise<boolean>;
 };
 
+type CreateHostAppOptions = {
+	hasPagesCache?: boolean;
+	isJwtAuth?: boolean;
+	isPictureProxy?: boolean;
+	renderErrorPage: (statusCode: number, message: string) => string;
+	renderPage: (page: LayoutData) => Promise<string>;
+};
+
+type CreateHostAppResult = {
+	closeApp: (server?: import('node:http').Server) => Promise<void>;
+	createApp: (options?: CreateAppOptions) => import('node:http').Server;
+	getAppHost: (server?: import('node:http').Server) => string;
+	waitForApp: (server: import('node:http').Server) => Promise<void>;
+};
+
 type CreateHttpServerOptions = {
 	dispatch?: ServerMiddleware;
 	isQuiet?: boolean;
@@ -29,6 +48,10 @@ type CreateHttpServerOptions = {
 	port?: number;
 	renderErrorPage: (statusCode: number, message: string) => string;
 	renderPage: (page: LayoutData) => Promise<string>;
+};
+
+type CreatePictureProxyHandlerOptions = {
+	pathnameSegment?: string;
 };
 
 type CreateStandardRouteDispatcherOptions = {

@@ -17,7 +17,7 @@ describe('Общее/Ассеты страницы', () => {
 		setSiteConfig({ yandexMetrikaId: 0 });
 	});
 
-	test('renderPageAssets в dev отдаёт importmap и reload без client entry', () => {
+	test('renderPageAssets в dev отдаёт importmap, reload и client entry', () => {
 		process.env.DEV = '1';
 		setSiteConfig({});
 
@@ -27,7 +27,18 @@ describe('Общее/Ассеты страницы', () => {
 		assert.match(markup, /type="importmap"/);
 		assert.match(markup, /window\.DEV=1/);
 		assert.match(markup, /EventSource\('\/dev\/watch'\)/);
+		assert.match(markup, /src="\/client\/entries\/main\.js"/);
 		assert.doesNotMatch(markup, /\/bundles\/main\.js/);
+	});
+
+	test('renderPageAssets в dev для admin подключает admin.css и admin entry', () => {
+		process.env.DEV = '1';
+		setSiteConfig({});
+
+		const markup = renderPageAssets({ adminPathnamePrefix: '/admin', pathname: '/admin/recipe/1' });
+
+		assert.match(markup, /href="\/client\/css\/admin\.css"/);
+		assert.match(markup, /src="\/client\/entries\/admin\.js"/);
 	});
 
 	test('renderPageAssets в prod отдаёт versioned css и client entry', () => {
@@ -36,6 +47,13 @@ describe('Общее/Ассеты страницы', () => {
 		assert.match(markup, new RegExp(`/bundles/main\\.css${buildAssetQuery(5).replace('?', '\\?')}`));
 		assert.match(markup, /\/bundles\/main\.js/);
 		assert.doesNotMatch(markup, /window\.DEV/);
+	});
+
+	test('renderPageAssets в prod для admin подключает admin.css и admin.js', () => {
+		const markup = renderPageAssets({ adminPathnamePrefix: '/admin', pathname: '/admin/main' });
+
+		assert.match(markup, /\/bundles\/admin\.css/);
+		assert.match(markup, /\/bundles\/admin\.js/);
 	});
 
 	test('renderPageAssets на служебных маршрутах в prod без client entry', () => {

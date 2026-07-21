@@ -7,7 +7,14 @@ type IntegrationFixture = {
 	getServer: () => import('node:http').Server | undefined;
 };
 
+type ResolveIntegrationPagesContext = {
+	defaultPages: string[];
+	getServer: () => import('node:http').Server | undefined;
+};
+
 type UseIntegrationFixtureOptions = {
 	createApp: CreateAppFn;
 	excludePages?: string[];
+	getRequestInit?: (page: string) => RequestInit | undefined;
+	resolvePages?: (context: ResolveIntegrationPagesContext) => Promise<string[]>;
 };

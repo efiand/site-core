@@ -23,6 +23,12 @@ describe('Общее/client-entry-script', () => {
 		assert.match(markup, /defer/);
 	});
 
+	test('renderClientEntryScript в prod для admin вставляет admin bundle', () => {
+		const markup = renderClientEntryScript({ adminPathnamePrefix: '/admin', pathname: '/admin/auth' });
+
+		assert.match(markup, /\/bundles\/admin\.js/);
+	});
+
 	test('renderClientEntryScript в dev вставляет entry', () => {
 		process.env.DEV = '1';
 		setSiteConfig({});

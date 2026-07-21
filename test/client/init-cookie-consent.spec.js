@@ -132,7 +132,7 @@ describe('Клиент/init-cookie-consent', () => {
 
 	test('showDelayMs откладывает показ баннера', async () => {
 		document.body.innerHTML = /* html */ `
-			<div class="cookie-consent" hidden data-cookie-consent-show-delay="100">
+			<div class="cookie-consent" data-cookie-consent-show-delay="100" hidden>
 				<button type="button" data-cookie-consent-accept>Принять</button>
 				<button type="button" data-cookie-consent-reject>Отклонить</button>
 			</div>

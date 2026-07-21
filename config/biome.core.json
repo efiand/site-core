@@ -80,10 +80,12 @@
 	"overrides": [
 		{
 			"includes": [
+				"config/**/*.host.example.js",
 				"config/htmlvalidate.js",
 				"config/postcss.base.js",
 				"config/rolldown.base.js",
 				"rolldown.config.js",
+				"rolldown.vendors.config.js",
 				"test/**/*.spec.js"
 			],
 			"linter": {
@@ -110,7 +112,7 @@
 			}
 		},
 		{
-			"includes": ["types/**/*.d.ts"],
+			"includes": ["types/**/*.d.ts", "**/src/types/**/*.d.ts"],
 			"linter": {
 				"rules": {
 					"correctness": {

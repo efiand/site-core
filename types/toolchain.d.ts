@@ -46,6 +46,54 @@ declare module 'rolldown' {
 	export function rolldown(options: RolldownOptions): Promise<RolldownBuild>;
 }
 
+declare module 'tinymce' {
+	export interface Editor {
+		dom: {
+			getParent(element: Element, selector: string): Element | null;
+			hasClass(element: Element, className: string): boolean;
+			toggleClass(element: Element, className: string): void;
+		};
+		getContent(): string;
+		off(event: string, handler: () => void): void;
+		on(event: string, handler: () => void): void;
+		save(): void;
+		selection: {
+			getSelectedBlocks(): Element[];
+			getStart(): Element;
+		};
+		setContent(content: string): void;
+		ui: {
+			registry: {
+				addButton(name: string, options: Record<string, unknown>): void;
+				addToggleButton(name: string, options: Record<string, unknown>): void;
+			};
+		};
+		undoManager: {
+			transact(callback: () => void): void;
+		};
+	}
+
+	export type RawEditorOptions = {
+		[key: string]: unknown;
+		content_css?: string | Record<string, unknown>;
+		setup?: (editor: Editor) => void;
+		target?: HTMLElement;
+		valid_elements?: string;
+	};
+
+	export interface TinyMCE {
+		init(options: RawEditorOptions): void;
+	}
+
+	export interface ToggleButtonApi {
+		setActive(state: boolean): void;
+	}
+
+	const tinymce: TinyMCE;
+
+	export default tinymce;
+}
+
 declare module 'tinymce/icons/default';
 declare module 'tinymce/models/dom';
 declare module 'tinymce/plugins/autoresize';

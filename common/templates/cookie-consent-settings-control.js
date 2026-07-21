@@ -11,9 +11,9 @@ function renderCookieConsentSettingsControl({ className = '', pathname = '', req
 	}
 
 	const { settings } = getCookieConsentTexts();
-	const classAttribute = className ? ` class="${className}"` : '';
+	const classAttribute = className ? `class="${className}"` : '';
 
-	return /* html */ `<button type="button"${classAttribute} ${COOKIE_CONSENT_SETTINGS_ATTR} hidden>${settings}</button>`;
+	return /* html */ `<button ${classAttribute} type="button" ${COOKIE_CONSENT_SETTINGS_ATTR} hidden>${settings}</button>`;
 }
 
 export { renderCookieConsentSettingsControl };

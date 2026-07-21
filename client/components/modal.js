@@ -86,9 +86,9 @@ function openModal(element, isFullWidth = false, onClose) {
 
 function renderModal() {
 	return /* html */ `
-		<div data-modal>
-			<div data-modal-inner>
-				<button type="button" data-modal-close aria-label="Закрыть окно"></button>
+		<div class="modal" data-modal>
+			<div class="modal__inner" data-modal-inner>
+				<button class="modal__close" type="button" aria-label="Закрыть окно" data-modal-close></button>
 			</div>
 		</div>
 	`;

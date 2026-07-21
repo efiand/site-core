@@ -1,4 +1,5 @@
-import { generateHostFonts } from './generate-host-fonts.js';
+import { generateHostFonts, resolveCoreRoot } from './generate-host-fonts.js';
+import { generateVendorVersions } from './generate-vendor-versions.js';
 import { installHostPreCommit } from './install-pre-commit.js';
 import { linkDevConfig, linkHostCoreCss } from './link-dev-config.js';
 import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
@@ -7,6 +8,7 @@ import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js
 function ensureHostRuntimeDeps(hostRoot) {
 	linkHostCoreCss(hostRoot);
 	generateHostFonts(hostRoot);
+	generateVendorVersions(resolveCoreRoot(hostRoot));
 }
 
 /** @type {(hostRoot: string) => void} */

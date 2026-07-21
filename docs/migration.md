@@ -8,7 +8,7 @@
 | Biome | `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]` |
 | Экспорты | Все модули — `export { … }` в конце файла, имена по алфавиту |
 | site-config | `configure-site.js` + `setSiteConfig({ routes })` в `app/server/lib/app.js`; client — `src/client/entries/main.js` |
-| app factory | Тонкий `app.js` через `#core/server/lib/http-server.js` и `route-dispatcher.js` |
+| app factory | Тонкий `app.js` через [`createHostApp`](server/lib/create-host-app.js) + [`createRenderPage`](common/templates/page.js); эталон — [`config/app.host.example.js`](../config/app.host.example.js) |
 | dev | `"dev": "site-core-dev"`, `"preview": "site-core-dev --preview"`; `DEV_PORT` / `PORT` в `.env` или CI; `createApp` — динамический import `app/server/lib/app.js` (`SITE_CORE_APP`); `app/server/main.js` / `src/server/main.js` не нужны |
 | package.json (legacy) | Удалить `"main"`, `"name"` (см. [`config/package.host.example.json`](../config/package.host.example.json)); удалить `app/server/main.js` |
 | postinstall | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + pre-commit hook; `.gitignore` — по [`config/gitignore.host.example`](../config/gitignore.host.example) |
@@ -64,16 +64,28 @@ createStandardRouteDispatcher({
 });
 ```
 
-- **`isJwtAuth`** — cookie `authToken` + `AUTH_SECRET`; неавторизованных с `/admin/*` (кроме `/admin/auth`) редиректит на `/admin/auth`.
+- **`isJwtAuth`** — cookie `authToken` + `AUTH_SECRET`; неавторизованных с `/admin/*` (кроме `/admin/auth`) редиректит на `/admin/auth`. POST `/admin/auth` — [`authenticateAdmin`](../server/lib/auth.js) (`AUTH_LOGIN`, `AUTH_HASH`, `AUTH_SECRET` из env); host-роут только мапит `{ error: 'login' | 'password' }` на тексты формы.
 - **`hasPagesCache`** — canonical GET и fragment-запросы (`?fragment` / POST `fragment`) кешируются через [`pages-cache.js`](../server/lib/pages-cache.js); админка и авторизованные запросы — без кеша.
 - **Admin layout** — host-only (`app/common/templates/layout-admin.js`); в `createRenderPage` — `resolveRenderLayout` и `shouldRenderCookieConsent`:
 
 ```js
 createRenderPage({
+  adminPathnamePrefix: '/admin',
   renderLayout,
   resolveRenderLayout: (pathname) =>
     pathname.startsWith('/admin') ? renderLayoutAdmin : renderLayout,
   shouldRenderCookieConsent: (pathname) => !pathname.startsWith('/admin'),
+});
+```
+- **`createHostApp`** — JWT, pages cache, dev picture-proxy, `closeDbPool` при `hasDb: true`:
+
+```js
+const { closeApp, createApp, getAppHost, waitForApp } = createHostApp({
+  hasPagesCache: true,
+  isJwtAuth: true,
+  isPictureProxy: true,
+  renderErrorPage: (statusCode, message) => renderErrorPage(`Ошибка ${statusCode}`, message),
+  renderPage,
 });
 ```
 - **MySQL dump** — `site-core-dump table1 table2 …` (upload на Yandex.Disk при `yandexDiskAppName` + `YADISK_TOKEN`).
@@ -112,13 +124,13 @@ Postinstall создаёт symlinks на `editor.core.css` и `cookie-consent.co
 
 **Petite-vue** и [`hydrate`](src/client/lib/hydrate.js) — только на хосте (например комментарии); в core нет зависимости `petite-vue`.
 
-Client-компоненты core (`filePicker`, `passwordInput`, `modal`, …) **не привязаны к BEM-классам** — состояние через `data-*` / `aria-*`:
+Client-компоненты core (`filePicker`, `passwordInput`, `modal`, …) **не привязаны к BEM-классам в JS** — состояние и обработчики через `data-*` / `aria-*`; в SSR/разметке компонента — **и** `data-*`, **и** BEM-классы блока хоста. Стили на хосте — по BEM (`.modal__close`), состояние — селектором «блок + data» (`.modal[data-modal-open]`), не голым `[data-modal-close]`.
 
 | Компонент | JS выставляет | Стилизация на хосте |
 | --- | --- | --- |
-| `filePicker` | `data-has-preview`, `--preview-image` | `background-image: var(--preview-image)`, пропорции — в domain CSS |
-| `passwordInput` | `aria-pressed` на кнопке | `[aria-pressed="true"]` вместо `--shown` |
-| `modal` | `data-modal`, `data-modal-open`, `data-modal-close`, … | layout/overlay — в domain CSS |
+| `filePicker` | `data-has-preview`, `--preview-image` | `.image-picker[data-has-preview]`, `background-image: var(--preview-image)` |
+| `passwordInput` | `aria-pressed` на кнопке | `.password-input__button[aria-pressed="true"]` |
+| `modal` | `data-modal-open`, `data-modal-full-width`, … | `.modal`, `.modal__inner`, `.modal__close`; открытие — `.modal[data-modal-open]` |
 
 Обработка изображений — `createImageProcessor` в core; доменные variants (`@1x`, crop) — в хосте (`resolveVariants`, `resolveOutputPath`). CLI: `site-core-images --src tmp/recipe --dir recipe`.
 

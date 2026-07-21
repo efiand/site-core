@@ -7,5 +7,4 @@ import 'tinymce/plugins/link';
 import 'tinymce/plugins/lists';
 import 'tinymce/themes/silver';
 
-// @ts-expect-error vendor global
 window.tinymce = tinymce;
