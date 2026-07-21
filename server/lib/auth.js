@@ -1,3 +1,4 @@
+import { compare } from 'bcrypt-ts';
 import { getCookies } from '#core/server/lib/cookies.js';
 import { jwt } from '#core/server/lib/jwt.js';
 
@@ -17,4 +18,4 @@ function verifyAuthToken(req) {
 	}
 }
 
-export { verifyAuthToken };
+export { compare as comparePasswordHash, verifyAuthToken };

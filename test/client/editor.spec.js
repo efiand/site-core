@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { Window } from 'happy-dom';
 import { createEditorInit } from '#core/client/components/editor.js';
+import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 
 describe('Клиент/editor', () => {
@@ -38,6 +39,6 @@ describe('Клиент/editor', () => {
 		await initEditor(target);
 
 		assert.match(String(initOptions?.valid_elements), /,h2/);
-		assert.equal(initOptions?.content_css, '/bundles/main.css?v=5&core=1.7.0');
+		assert.equal(initOptions?.content_css, `/bundles/main.css${buildAssetQuery(5)}`);
 	});
 });

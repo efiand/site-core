@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.1] - 2026-07-21
+
+### Added
+
+- [`auth.js`](server/lib/auth.js): re-export `comparePasswordHash` из `bcrypt-ts` для проверки пароля в admin POST.
+
 ## [1.7.0] - 2026-07-21
 
 ### Added
