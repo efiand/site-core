@@ -153,15 +153,24 @@ describe('Клиент/init-yandex-metrika', () => {
 		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 
+	test('delayMs откладывает init до истечения таймера', async () => {
+		initYandexMetrika({ delayMs: 50, mode: YANDEX_METRIKA_MODE_BASIC });
+
+		assert.equal(getYmCallsByMethod('init').length, 0);
+
+		await flushMetrikaInit(40);
+		assert.equal(getYmCallsByMethod('init').length, 0);
+
+		await flushMetrikaInit(15);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+	});
+
 	test('delayMs по умолчанию откладывает init', async () => {
 		initYandexMetrika({ mode: YANDEX_METRIKA_MODE_BASIC });
 
 		assert.equal(getYmCallsByMethod('init').length, 0);
 
-		await flushMetrikaInit(2999);
-		assert.equal(getYmCallsByMethod('init').length, 0);
-
-		await flushMetrikaInit(2);
+		await flushMetrikaInit(3001);
 		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 

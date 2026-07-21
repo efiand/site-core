@@ -2,6 +2,18 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.6.1] - 2026-07-21
+
+### Changed
+
+- [`config/biome.core.json`](config/biome.core.json): Biome 2.5.5.
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/host-ci.yml`](.github/workflows/host-ci.yml): `actions/setup-node@v7`.
+- Обновление registry-зависимостей (TypeScript 7.0.2, happy-dom 20.11.0, rolldown 1.2.0, `@dotenvx/dotenvx` 2.15.1, bcrypt-ts 9.0.1, mysql2 3.23.1, tinymce 8.8.0 и др.) — `npm run upgrade` в site-core или consumer.
+
+### Fixed
+
+- Flaky-тест отложенного init Metrika в [`test/client/init-yandex-metrika.spec.js`](test/client/init-yandex-metrika.spec.js) (гонка на границе 2999/3000 ms между Node и happy-dom таймерами).
+
 ## [1.6.0] - 2026-07-06
 
 ### Added
