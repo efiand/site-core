@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.8] - 2026-07-22
+
+### Fixed
+
+- Dev JS: [`asset-version.js`](common/lib/asset-version.js) больше не импортирует `package.json` в браузере — версия site-core в [`common/generated/site-core-version.js`](common/generated/site-core-version.js) ([`generate-site-core-version.js`](tools/lib/generate-site-core-version.js), [`postinstall.js`](tools/lib/postinstall.js)).
+
 ## [1.7.7] - 2026-07-22
 
 ### Fixed

@@ -24,6 +24,20 @@ describe('Инструменты/postinstall', () => {
 
 			assert.match(fs.readFileSync(jsPath, 'utf8'), /export const fonts = \[\];/u);
 		});
+
+		test('С package.json в coreRoot создаёт common/generated/site-core-version.js', () => {
+			hostRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-runtime-deps-'));
+			fs.writeFileSync(
+				path.join(hostRoot, 'package.json'),
+				JSON.stringify({ name: 'site-core', version: '9.8.7' }),
+				'utf8',
+			);
+			const versionPath = path.join(hostRoot, 'common', 'generated', 'site-core-version.js');
+
+			ensureHostRuntimeDeps(hostRoot);
+
+			assert.match(fs.readFileSync(versionPath, 'utf8'), /export const SITE_CORE_VERSION = '9\.8\.7';/u);
+		});
 	});
 
 	describe('runHostPostinstall', () => {
