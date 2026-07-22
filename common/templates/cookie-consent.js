@@ -1,5 +1,6 @@
 import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/lib/cookie-consent-constants.js';
 import { renderHasConsentCookieInlineHelper } from '#core/common/lib/cookie-consent-parse.js';
+import { renderCookieConsentReserveInlineHelper } from '#core/common/lib/cookie-consent-reserve-inline.js';
 import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent-show-delay.js';
 import { getCookieConsentTexts } from '#core/common/lib/cookie-consent-texts.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
@@ -58,6 +59,7 @@ function renderCookieConsentRevealScript(cookieName = COOKIE_CONSENT_COOKIE_NAME
 	return /* html */ `
 		<script>
 			${renderHasConsentCookieInlineHelper()}
+			${renderCookieConsentReserveInlineHelper()}
 			try {
 				const banner = document.querySelector('.${COOKIE_CONSENT_BANNER_CLASS}');
 
@@ -70,6 +72,7 @@ function renderCookieConsentRevealScript(cookieName = COOKIE_CONSENT_COOKIE_NAME
 
 				const hideBanner = () => {
 					cancelReveal();
+					unbindCookieConsentReserve();
 					banner?.setAttribute('hidden', '');
 					delete banner?.dataset.cookieConsentRevealScheduled;
 				};
@@ -89,6 +92,7 @@ function renderCookieConsentRevealScript(cookieName = COOKIE_CONSENT_COOKIE_NAME
 					function showBanner() {
 						banner.removeAttribute('hidden');
 						delete banner.dataset.cookieConsentRevealScheduled;
+						bindCookieConsentReserve(banner);
 					}
 
 					if (delayMs > 0) {

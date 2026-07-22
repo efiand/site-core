@@ -2,6 +2,15 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.9] - 2026-07-22
+
+### Fixed
+
+- Dev picture proxy: [`static-mime-types.js`](common/lib/static-mime-types.js) — `.avif` в `staticExtensions`; `<picture><source type="image/avif">` снова отдаётся из `pictures/` в dev.
+- Cookie-баннер: ссылка на политику (`.cookie-consent__link`) с `text-decoration: underline` — не наследует сброс подчёркивания у хоста.
+- Cookie-баннер: резерв места через `[data-layout]::after` + `--cookie-consent-reserve-height` (высота баннера; [`cookie-consent-reserve.js`](client/lib/cookie-consent-reserve.js), `ResizeObserver` + `resize` + inline reveal) — без `padding-bottom` на layout, чтобы не сжимать `clientHeight` при `border-box`; restore scroll при hide/resize у дна.
+- Metrika: upgrade/downgrade full/basic через runtime `clickmap`/`webvisor` без `destruct`, где счётчик уже инициализирован ([`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js)).
+
 ## [1.7.8] - 2026-07-22
 
 ### Fixed

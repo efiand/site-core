@@ -73,6 +73,7 @@ describe('Клиент/init-cookie-consent', () => {
 		});
 		globalThis.window = window;
 		globalThis.document = window.document;
+		globalThis.getComputedStyle = window.getComputedStyle.bind(window);
 		installCookieMock();
 		installYmRecorder();
 		document.body.innerHTML = /* html */ `
@@ -91,6 +92,7 @@ describe('Клиент/init-cookie-consent', () => {
 		}
 
 		delete process.env.DEV;
+		delete globalThis.getComputedStyle;
 		delete globalThis.window;
 		delete globalThis.document;
 		setSiteConfig({ yandexMetrikaId: 0 });
@@ -126,8 +128,13 @@ describe('Клиент/init-cookie-consent', () => {
 
 		assert.equal(cookies.get(COOKIE_CONSENT_COOKIE_NAME), COOKIE_CONSENT_VALUE_ACCEPTED);
 		assert.equal(document.querySelector('[data-cookie-consent-settings]')?.hidden, false);
-		assert.equal(getYmCallsByMethod('destruct').length, 1);
-		assert.equal(getYmCallsByMethod('init').at(-1)[2].webvisor, true);
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap')[0][2], true);
+		assert.equal(getYmCallsByMethod('webvisor').length, 1);
+		assert.equal(getYmCallsByMethod('webvisor')[0][2], true);
+		assert.equal(window.__metrikaMode, 'full');
 	});
 
 	test('showDelayMs откладывает показ баннера', async () => {
@@ -171,8 +178,11 @@ describe('Клиент/init-cookie-consent', () => {
 		globalThis.document.querySelector('[data-cookie-consent-reject]').click();
 		await flushMetrikaInit(0);
 
-		assert.equal(getYmCallsByMethod('destruct').length, 2);
-		assert.equal(getYmCallsByMethod('init').at(-1)[2].webvisor, false);
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap').at(-1)[2], false);
+		assert.equal(getYmCallsByMethod('webvisor').at(-1)[2], false);
+		assert.equal(window.__metrikaMode, 'basic');
 	});
 
 	test('reopen настроек не меняет Metrika до клика accept/reject', async () => {
@@ -182,13 +192,13 @@ describe('Клиент/init-cookie-consent', () => {
 		globalThis.document.querySelector('[data-cookie-consent-accept]').click();
 		await flushMetrikaInit(0);
 
-		const initCountBeforeReopen = getYmCallsByMethod('init').length;
-		const destructCountBeforeReopen = getYmCallsByMethod('destruct').length;
+		const clickmapCountBeforeReopen = getYmCallsByMethod('clickmap').length;
+		const webvisorCountBeforeReopen = getYmCallsByMethod('webvisor').length;
 
 		document.querySelector('[data-cookie-consent-settings]').click();
 
-		assert.equal(getYmCallsByMethod('init').length, initCountBeforeReopen);
-		assert.equal(getYmCallsByMethod('destruct').length, destructCountBeforeReopen);
+		assert.equal(getYmCallsByMethod('clickmap').length, clickmapCountBeforeReopen);
+		assert.equal(getYmCallsByMethod('webvisor').length, webvisorCountBeforeReopen);
 	});
 
 	test('повторный визит с accepted не показывает баннер и открывает настройки', async () => {
@@ -265,5 +275,29 @@ describe('Клиент/init-cookie-consent', () => {
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 		assert.equal(getYmCallsByMethod('init').length, 1);
 		assert.equal(getYmCallsByMethod('init')[0][2].webvisor, false);
+	});
+
+	test('hide баннера восстанавливает scroll у data-layout у дна страницы', async () => {
+		document.body.innerHTML = /* html */ `
+			<div data-layout style="height: 100px; overflow: auto">
+				<div style="height: 300px">Content</div>
+			</div>
+			<div class="cookie-consent" style="height: 40px">
+				<button type="button" data-cookie-consent-accept>Принять</button>
+				<button type="button" data-cookie-consent-reject>Отклонить</button>
+			</div>
+			<button type="button" data-cookie-consent-settings hidden>Настройки cookie</button>
+		`;
+
+		const layout = document.querySelector('[data-layout]');
+		layout.scrollTop = layout.scrollHeight - layout.clientHeight;
+
+		initCookieConsent();
+		await flushMetrikaInit(0);
+
+		globalThis.document.querySelector('[data-cookie-consent-reject]').click();
+		await flushMetrikaInit(0);
+
+		assert.equal(layout.scrollTop, layout.scrollHeight - layout.clientHeight);
 	});
 });

@@ -24,6 +24,16 @@
 
 .cookie-consent__link {
 	color: var(--color-link, inherit);
+	text-decoration: underline;
+}
+
+body:has(.cookie-consent:not([hidden])) [data-layout]::after {
+	/* Spacer в конце flex-колонки: растёт scrollHeight, clientHeight не сжимается (в отличие от padding при border-box). */
+	display: block;
+	flex-shrink: 0;
+	height: var(--cookie-consent-reserve-height);
+	pointer-events: none;
+	content: "";
 }
 
 .cookie-consent__actions {

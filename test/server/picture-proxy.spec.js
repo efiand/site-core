@@ -22,6 +22,7 @@ describe('Сервер/picture-proxy', () => {
 		setSiteConfig({ baseHost: 'example.com' });
 		await mkdir(path.join(tempRoot, 'pictures'), { recursive: true });
 		await writeFile(path.join(tempRoot, 'pictures', 'photo.webp'), 'local');
+		await writeFile(path.join(tempRoot, 'pictures', 'photo.avif'), 'local-avif');
 	});
 
 	afterEach(() => {
@@ -52,5 +53,29 @@ describe('Сервер/picture-proxy', () => {
 
 		assert.equal(handled, true);
 		assert.match(Buffer.concat(chunks).toString(), /local/);
+	});
+
+	test('createPictureProxyHandler отдаёт локальный avif', async () => {
+		const chunks = [];
+		const response = new Writable({
+			write(chunk, _encoding, callback) {
+				chunks.push(chunk);
+				callback();
+			},
+		});
+		response.writeHead = () => {};
+
+		const handledPromise = createPictureProxyHandler()({
+			ext: '.avif',
+			pathname: '/pictures/photo.avif',
+			req: {},
+			res: /** @type {import('node:http').ServerResponse} */ (response),
+		});
+
+		await finished(response);
+		const handled = await handledPromise;
+
+		assert.equal(handled, true);
+		assert.match(Buffer.concat(chunks).toString(), /local-avif/);
 	});
 });

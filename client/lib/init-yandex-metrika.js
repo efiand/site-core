@@ -28,6 +28,12 @@ function downgradeMetrikaToBasic(counterId = getSiteConfig().yandexMetrikaId) {
 		return;
 	}
 
+	if (window.__metrikaInitialized && window.__metrikaMode === YANDEX_METRIKA_MODE_FULL) {
+		if (setMetrikaRuntimeMode(counterId, YANDEX_METRIKA_MODE_BASIC)) {
+			return;
+		}
+	}
+
 	reloadMetrika({ counterId, delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
 }
 
@@ -131,6 +137,21 @@ function runMetrikaInit({ counterId, mode }) {
 	flushMetrikaHitsQueue(counterId);
 }
 
+/** @type {(counterId: number, mode: YandexMetrikaMode) => boolean} */
+function setMetrikaRuntimeMode(counterId, mode) {
+	if (typeof window.ym !== 'function') {
+		return false;
+	}
+
+	const isFull = mode === YANDEX_METRIKA_MODE_FULL;
+
+	window.ym(counterId, 'clickmap', isFull);
+	window.ym(counterId, 'webvisor', isFull);
+	window.__metrikaMode = mode;
+
+	return true;
+}
+
 /** @type {(url: string, title: string, counterId?: number) => void} */
 function trackPageView(url, title, counterId = getSiteConfig().yandexMetrikaId) {
 	if (!counterId) {
@@ -157,6 +178,12 @@ function upgradeMetrikaToFull(counterId = getSiteConfig().yandexMetrikaId) {
 
 	if (window.__metrikaInitialized && window.__metrikaMode === YANDEX_METRIKA_MODE_FULL) {
 		return;
+	}
+
+	if (window.__metrikaInitialized && window.__metrikaMode === YANDEX_METRIKA_MODE_BASIC) {
+		if (setMetrikaRuntimeMode(counterId, YANDEX_METRIKA_MODE_FULL)) {
+			return;
+		}
 	}
 
 	reloadMetrika({ counterId, delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });

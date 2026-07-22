@@ -56,9 +56,16 @@ describe('Клиент/cookie-consent-reveal', () => {
 			writable: true,
 		});
 
+		const banner = document.querySelector('.cookie-consent');
+		Object.defineProperty(banner, 'offsetHeight', {
+			configurable: true,
+			value: 120,
+		});
+
 		const scriptMatch = markup.match(/<script>([\s\S]*?)<\/script>/);
 		new Function(scriptMatch[1])();
 
 		assert.equal(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), false);
+		assert.equal(document.documentElement.style.getPropertyValue('--cookie-consent-reserve-height'), '120px');
 	});
 });

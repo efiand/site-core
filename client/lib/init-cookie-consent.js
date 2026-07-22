@@ -1,5 +1,13 @@
 /// <reference path="../../types/index.d.ts" />
 
+import {
+	bindCookieConsentReserve,
+	getLayoutScrollElement,
+	restoreLayoutScrollToBottom,
+	scheduleLayoutFrame,
+	unbindCookieConsentReserveObserver,
+	wasLayoutScrolledToBottom,
+} from '#core/client/lib/cookie-consent-reserve.js';
 import { clearConsent, readConsent, writeConsent } from '#core/client/lib/cookie-consent-storage.js';
 import {
 	YANDEX_METRIKA_MODE_BASIC,
@@ -99,7 +107,17 @@ function getCookieConsentSettingsControls() {
 /** @type {() => void} */
 function hideCookieConsentBanner() {
 	cancelCookieConsentBannerReveal();
+	const layoutElement = getLayoutScrollElement();
+	const wasAtBottom = layoutElement ? wasLayoutScrolledToBottom(layoutElement) : false;
+
+	unbindCookieConsentReserveObserver();
 	getCookieConsentBanner()?.setAttribute('hidden', '');
+
+	if (layoutElement && wasAtBottom) {
+		scheduleLayoutFrame(() => {
+			restoreLayoutScrollToBottom(layoutElement);
+		});
+	}
 }
 
 /** @type {() => void} */
@@ -127,6 +145,10 @@ function initCookieConsent() {
 
 			if (banner) {
 				bindCookieConsentBanner(banner);
+
+				if (!banner.hasAttribute('hidden')) {
+					bindCookieConsentReserve(banner);
+				}
 			}
 
 			setCookieConsentSettingsVisible(false);
@@ -203,6 +225,7 @@ function showCookieConsentBanner({ immediate = false } = {}) {
 
 	if (immediate) {
 		banner.removeAttribute('hidden');
+		bindCookieConsentReserve(banner);
 		return;
 	}
 
@@ -210,6 +233,7 @@ function showCookieConsentBanner({ immediate = false } = {}) {
 
 	if (delayMs <= 0) {
 		banner.removeAttribute('hidden');
+		bindCookieConsentReserve(banner);
 		return;
 	}
 
@@ -218,6 +242,7 @@ function showCookieConsentBanner({ immediate = false } = {}) {
 		window.__siteCoreCookieConsentRevealTimeout = 0;
 		delete banner.dataset.cookieConsentRevealScheduled;
 		banner.removeAttribute('hidden');
+		bindCookieConsentReserve(banner);
 	}, delayMs);
 }
 

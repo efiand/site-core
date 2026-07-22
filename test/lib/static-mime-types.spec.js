@@ -11,4 +11,9 @@ describe('Общее/static-mime-types', () => {
 		assert.strictEqual(STATIC_MIME_TYPES['.webp'], 'image/webp');
 		assert.ok(staticExtensions.has('.webp'));
 	});
+
+	test('avif отдаётся как image/avif', () => {
+		assert.strictEqual(STATIC_MIME_TYPES['.avif'], 'image/avif');
+		assert.ok(staticExtensions.has('.avif'));
+	});
 });

@@ -239,6 +239,7 @@ function trackEvent() {}
 				'reloadMetrika',
 				'resolveMetrikaInitOptions',
 				'runMetrikaInit',
+				'setMetrikaRuntimeMode',
 				'trackPageView',
 				'upgradeMetrikaToFull',
 			],

@@ -116,29 +116,35 @@ describe('Клиент/init-yandex-metrika', () => {
 		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 
-	test('upgradeMetrikaToFull после basic вызывает destruct и init full', async () => {
+	test('upgradeMetrikaToFull после basic включает clickmap и webvisor без destruct', async () => {
 		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_BASIC });
 		await flushMetrikaInit(0);
 
 		upgradeMetrikaToFull();
 		await flushMetrikaInit(0);
 
-		assert.equal(getYmCallsByMethod('destruct').length, 1);
-		assert.equal(getYmCallsByMethod('init').length, 2);
-		assert.equal(getYmCallsByMethod('init')[1][2].webvisor, true);
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap')[0][2], true);
+		assert.equal(getYmCallsByMethod('webvisor').length, 1);
+		assert.equal(getYmCallsByMethod('webvisor')[0][2], true);
 		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_FULL);
 	});
 
-	test('downgradeMetrikaToBasic после full вызывает destruct и init basic', async () => {
+	test('downgradeMetrikaToBasic после full отключает clickmap и webvisor без destruct', async () => {
 		initYandexMetrika({ delayMs: 0, mode: YANDEX_METRIKA_MODE_FULL });
 		await flushMetrikaInit(0);
 
 		downgradeMetrikaToBasic();
 		await flushMetrikaInit(0);
 
-		assert.equal(getYmCallsByMethod('destruct').length, 1);
-		assert.equal(getYmCallsByMethod('init').length, 2);
-		assert.equal(getYmCallsByMethod('init')[1][2].webvisor, false);
+		assert.equal(getYmCallsByMethod('destruct').length, 0);
+		assert.equal(getYmCallsByMethod('init').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap').length, 1);
+		assert.equal(getYmCallsByMethod('clickmap')[0][2], false);
+		assert.equal(getYmCallsByMethod('webvisor').length, 1);
+		assert.equal(getYmCallsByMethod('webvisor')[0][2], false);
 		assert.equal(window.__metrikaMode, YANDEX_METRIKA_MODE_BASIC);
 	});
 

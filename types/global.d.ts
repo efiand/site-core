@@ -44,6 +44,12 @@ interface Window {
 	/** pageshow для bfcache — один раз на initCookieConsent */
 	__siteCoreCookieConsentPageshowBound?: boolean;
 
+	/** ResizeObserver reserve-height cookie-баннера */
+	__siteCoreCookieConsentReserveObserver?: ResizeObserver;
+
+	/** Fallback resize для reserve-height cookie-баннера */
+	__siteCoreCookieConsentReserveResizeHandler?: () => void;
+
 	/** Отложенный показ cookie-баннера (inline-скрипт и client) */
 	__siteCoreCookieConsentRevealTimeout?: number;
 
