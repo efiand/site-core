@@ -12,6 +12,7 @@ describe('Общее/site-config/Страницы', () => {
 			author: '',
 			baseHost: '',
 			hasDb: false,
+			prebuildPublicPages: true,
 			privacyRevisionDate: '',
 			pubDate: '',
 			publicPages: [],
@@ -222,6 +223,23 @@ describe('Общее/site-config/Страницы', () => {
 			getSiteConfig().buildPages,
 			new Set(['/', '/privacy', '/__/404', '/__/update', '/sitemap.xml']),
 		);
+	});
+
+	test('prebuildPublicPages: false — только служебные страницы в buildPages', () => {
+		setSiteConfig({
+			prebuildPublicPages: false,
+			routes: {
+				'/': {},
+				'/__/404': {},
+				'/__/update': {},
+				'/about': {},
+				'/sitemap.xml': {},
+			},
+		});
+
+		assert.deepStrictEqual(getSiteConfig().staticPages, new Set(['/__/404', '/__/update']));
+		assert.deepStrictEqual(getSiteConfig().buildPages, new Set(['/__/404', '/__/update']));
+		assert.deepStrictEqual(getSiteConfig().publicPages, new Set(['/', '/about']));
 	});
 
 	test('Добавляет /404.html при наличии route', () => {

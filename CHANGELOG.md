@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.3] - 2026-07-22
+
+### Added
+
+- `prebuildPublicPages` в [`site-config.js`](common/lib/site-config.js): при `false` — `staticPages` / `buildPages` только из `SERVICE_PAGES` ∩ `routes`; при `true` — прежняя схема (`publicPages` из routes + `/sitemap.xml` в build).
+
 ## [1.7.2] - 2026-07-22
 
 ### Added

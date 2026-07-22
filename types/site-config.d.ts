@@ -18,6 +18,7 @@ type SiteConfigState = {
 	host: string;
 	isDev: boolean;
 	port: number;
+	prebuildPublicPages: boolean;
 	privacyRevisionDate: SiteDatetimeInput;
 	projectDescription: string;
 	projectTitle: string;

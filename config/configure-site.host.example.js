@@ -26,7 +26,7 @@ initSiteClient();
 // Порт — только из окружения: DEV_PORT (dev, site-core-dev), PORT (preview, prod, CI, systemd).
 // author: 'Author Name',
 // pubDate: new Date().toISOString(),
-// hasDb: true,
+// prebuildPublicPages: false — SSR-хост (только /__/404, /__/update в buildPages); true — статический сайт + sitemap в build.
 //
 // Служебные страницы — только если зарегистрированы в routes:
 // nginx: /__/404, /__/update; GitHub Pages: /404.html

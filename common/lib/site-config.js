@@ -16,6 +16,7 @@ const state = {
 	host: '',
 	isDev: false,
 	port: 0,
+	prebuildPublicPages: true,
 	privacyRevisionDate: '',
 	projectDescription: '',
 	projectTitle: '',
@@ -77,16 +78,28 @@ function setSiteConfig(patch) {
 	}
 
 	if (routes !== undefined || publicPages !== undefined) {
-		state.staticPages = new Set(state.publicPages);
+		if (state.prebuildPublicPages) {
+			state.staticPages = new Set(state.publicPages);
 
-		for (const page of SERVICE_PAGES) {
-			if (routePaths.has(page)) {
-				state.staticPages.add(page);
+			for (const page of SERVICE_PAGES) {
+				if (routePaths.has(page)) {
+					state.staticPages.add(page);
+				}
 			}
-		}
 
-		state.buildPages = new Set(state.staticPages);
-		state.buildPages.add('/sitemap.xml');
+			state.buildPages = new Set(state.staticPages);
+			state.buildPages.add('/sitemap.xml');
+		} else {
+			state.staticPages = new Set();
+
+			for (const page of SERVICE_PAGES) {
+				if (routePaths.has(page)) {
+					state.staticPages.add(page);
+				}
+			}
+
+			state.buildPages = new Set(state.staticPages);
+		}
 	}
 
 	if (typeof process !== 'undefined') {

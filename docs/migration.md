@@ -64,6 +64,7 @@ createStandardRouteDispatcher({
 });
 ```
 
+- **`prebuildPublicPages: false`** в `configure-site.js` — в build только `/__/404` и `/__/update` (nginx `error_page`); главная, sitemap и остальное — SSR (с pages cache).
 - **`isJwtAuth`** — cookie `authToken` + `AUTH_SECRET`; неавторизованных с `/admin/*` (кроме `/admin/auth`) редиректит на `/admin/auth`. POST `/admin/auth` — [`authenticateAdmin`](../server/lib/auth.js) (`AUTH_LOGIN`, `AUTH_HASH`, `AUTH_SECRET` из env); host-роут только мапит `{ error: 'login' | 'password' }` на тексты формы.
 - **`hasPagesCache`** — canonical GET и fragment-запросы (`?fragment` / POST `fragment`) кешируются через [`pages-cache.js`](../server/lib/pages-cache.js); админка и авторизованные запросы — без кеша.
 - **Admin layout** — host-only (`app/common/templates/layout-admin.js`); в `createRenderPage` — `resolveRenderLayout` и `shouldRenderCookieConsent`:

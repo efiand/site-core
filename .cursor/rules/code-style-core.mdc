@@ -189,9 +189,9 @@ TypeScript смержит декларации с core. То же для `RouteP
 
 `hasDb`: default `false`. Consumer с MySQL — `hasDb: true` в `configure-site.js`; модули [`db.js`](server/lib/db.js) и teardown в тестах опираются на этот флаг.
 
-`SERVICE_PAGES` в [`site-config.js`](common/lib/site-config.js): `/__/404`, `/__/update`, `/404.html`. **`staticPages`** = `publicPages` + пересечение ключей `routes` с `SERVICE_PAGES`. Источник правды — **роуты хоста**: nginx-хост регистрирует `/__/404` и `/__/update`; GitHub Pages — `/404.html` (build → `public/404.html`); без служебного роута страница не попадает в build.
+`SERVICE_PAGES` в [`site-config.js`](common/lib/site-config.js): `/__/404`, `/__/update`, `/404.html`. **`prebuildPublicPages: true`** (дефолт) — `staticPages` = `publicPages` + service pages из `routes`; **`buildPages`** = `staticPages` + `/sitemap.xml` (статические сайты). **`prebuildPublicPages: false`** — SSR-хост: `staticPages` / `buildPages` только service pages ∩ `routes` (aromachef: `/__/404`, `/__/update`); `publicPages` — каталог URL для sitemap/integration, без prebuild HTML.
 
-`setSiteConfig`: скаляры — merge через `Object.assign`; `routes` — **замена** `publicPages` из ключей (без `/__/…`, `/sitemap.xml`, путей с `.`); `publicPages` — **доливка** в `Set` (без дублей); `staticPages` — копия `publicPages` + service pages из `routes`; `buildPages` — копия `staticPages` + `/sitemap.xml`.
+`setSiteConfig`: скаляры — merge через `Object.assign`; `routes` — **замена** `publicPages` из ключей (без `/__/…`, `/sitemap.xml`, путей с `.`); `publicPages` — **доливка** в `Set` (без дублей); `staticPages` / `buildPages` — см. `prebuildPublicPages` выше.
 
 Хост: side-effect `app/common/configure-site.js` — скаляры; `app/server/lib/app.js` — `setSiteConfig({ routes })`. Порт: `DEV_PORT` в dev (`site-core-dev`), `PORT` в preview (`site-core-dev --preview`) и prod/systemd; `host` = `http://localhost:{port}`. `createHttpServer({ renderPage, renderErrorPage, port?, middleware? })` — dispatch из конфига.
 
