@@ -6,8 +6,8 @@ import { isYandexDiskConfigured, upload } from '#core/server/lib/yandex-disk.js'
 sharp.cache(false);
 sharp.concurrency(1);
 
-const WEBP_OPTIONS = { chromaSubsampling: '4:2:0', effort: 4, quality: 75 };
 const AVIF_OPTIONS = { chromaSubsampling: '4:2:0', effort: 8, quality: 50 };
+const WEBP_OPTIONS = { chromaSubsampling: '4:2:0', effort: 4, quality: 75 };
 
 /** @type {(options: ImageProcessorOptions) => (rawImage: import('sharp').SharpInput, name: string, dir?: string) => Promise<void>} */
 function createImageProcessor({ projectRoot = process.cwd(), resolveOutputPath, resolveVariants }) {

@@ -35,7 +35,12 @@ function buildOxideSkin(hostCwd) {
 		return;
 	}
 
-	runHostCli('postcss', [oxideCss, '-d', 'public/vendors/skins/ui/oxide'], hostCwd);
+	runHostCli(
+		'postcss',
+		[oxideCss, '-d', 'public/vendors/skins/ui/oxide'],
+		hostCwd,
+		'PostCSS: oxide skin → public/vendors/skins/ui/oxide',
+	);
 }
 
 /** @type {(hostCwd?: string) => void} */
@@ -51,8 +56,12 @@ function buildVendors(hostCwd = process.cwd()) {
 	buildOxideSkin(hostCwd);
 }
 
-/** @type {(cliName: string, cliArgs: string[], hostCwd: string) => void} */
-function runHostCli(cliName, cliArgs, hostCwd) {
+/** @type {(cliName: string, cliArgs: string[], hostCwd: string, label?: string) => void} */
+function runHostCli(cliName, cliArgs, hostCwd, label) {
+	if (label) {
+		console.info(label);
+	}
+
 	const { command, args: spawnArgs } = resolveBinSpawn(cliName, cliArgs, hostCwd);
 	const result = spawnSync(command, spawnArgs, { cwd: hostCwd, stdio: 'inherit' });
 

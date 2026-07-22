@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 const SHORT_HEX_COLOR = /#([0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
 /** @param {string} [root=process.cwd()] @returns {CssHexViolation[]} */
 function checkCssHexColors(root = process.cwd()) {

@@ -2,6 +2,19 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.4] - 2026-07-22
+
+### Fixed
+
+- `site-core-build` зависал после генерации статики на хостах с `hasDb: true` — build не вызывал `closeDbPool` ([`build-static-pages.js`](tools/lib/build-static-pages.js), [`load-create-app.js`](tools/lib/load-create-app.js)).
+- `test/tools/build.spec.js` зависал после прохождения тестов: импорт [`build.js`](tools/lib/build.js) подтягивал MySQL pool из [`db.js`](server/lib/db.js); проверка вынесена в [`host-has-bundle-build.js`](tools/lib/host-has-bundle-build.js).
+
+### Changed
+
+- `site-core-build` — маркеры этапов PostCSS и загрузки приложения ([`build.js`](tools/lib/build.js)); PostCSS oxide skin в [`build-vendors.js`](tools/lib/build-vendors.js).
+- [`privacy-route-tests.js`](test-helpers/privacy-route-tests.js): явная проверка `page.heading` с понятным сообщением об ошибке.
+- `lint-static-check` — [`check-type-order.js`](tools/check-type-order.js): алфавитный порядок `/// <reference path`, top-level объявлений и полей в `types/**/*.d.ts` / `src/types/**/*.d.ts`; [`check-const-order.js`](tools/check-const-order.js) — UPPER_SNAKE-блоки top-level `const` и `declare const` в colocated `.d.ts`; общая сортировка идентификаторов — [`compare-identifiers.js`](tools/lib/compare-identifiers.js) (UTF-16, как Sort Lines в IDE).
+
 ## [1.7.3] - 2026-07-22
 
 ### Added

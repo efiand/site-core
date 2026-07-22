@@ -1,4 +1,5 @@
 type BuildStaticPagesOptions = {
+	closeApp: (server?: import('node:http').Server) => Promise<void>;
 	createApp: (options?: CreateAppOptions) => import('node:http').Server;
 	/**
 	 * Вызывается после успешной записи каждой страницы на диск.
@@ -9,6 +10,12 @@ type BuildStaticPagesOptions = {
 };
 
 type BuildStaticPagesResult = Promise<number>;
+
+type ConstOrderViolation = {
+	expected: string[];
+	file: string;
+	names: string[];
+};
 
 type CssHexViolation = {
 	color: string;
@@ -32,4 +39,22 @@ type JsdocFormattingViolation = {
 	file: string;
 	line: number;
 	message: string;
+};
+
+type LoadHostAppResult = {
+	closeApp: (server?: import('node:http').Server) => Promise<void>;
+	createApp: (options?: CreateAppOptions) => import('node:http').Server;
+};
+
+type TypeMemberOrderViolation = {
+	expected: string[];
+	file: string;
+	names: string[];
+	typePath: string;
+};
+
+type TypeOrderViolation = {
+	expected: string[];
+	file: string;
+	names: string[];
 };

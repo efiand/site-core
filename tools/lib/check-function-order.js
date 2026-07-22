@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { compareIdentifiers } from './compare-identifiers.js';
 
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
@@ -51,7 +52,7 @@ function checkFileColocatedDtsOrder(filePath, root) {
 		declareNames.length === exportNames.length &&
 		declareNames.every((name) => exportNameSet.has(name)) &&
 		exportNames.every((name) => declareNames.includes(name));
-	const expected = isExportMirror ? exportNames : [...declareNames].sort((left, right) => left.localeCompare(right));
+	const expected = isExportMirror ? exportNames : [...declareNames].sort(compareIdentifiers);
 
 	if (declareNames.join(',') === expected.join(',')) {
 		return null;
@@ -102,7 +103,7 @@ function checkFileFunctionOrder(filePath, root) {
 		return checkRouteHelperPlacement(filePath, functions, source);
 	}
 
-	const expected = [...names].sort((left, right) => left.localeCompare(right));
+	const expected = [...names].sort(compareIdentifiers);
 
 	if (names.join(',') !== expected.join(',')) {
 		return { expected, file: filePath, names };

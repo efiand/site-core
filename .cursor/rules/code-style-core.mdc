@@ -33,7 +33,7 @@ alwaysApply: true
 
 - **`/// <reference path="…" />`** — в начале файла (до импортов), если модуль использует именованные типы из [`types/`](../types/) или colocated `.d.ts`; для shared-типов — обычно `../types/index.d.ts` в `tools/`, `/// <reference path="../../types/index.d.ts" />` в `common/` / `server/` / `test/`.
 - **Импорты** — после reference (Biome `organizeImports`); именованные specifiers в `import { … }` — по алфавиту (`identifierOrder: lexicographic`).
-- **Константы** — после импортов; все top-level `const` / `export const` — **по алфавиту идентификаторов** (пары `CORE_*` / `HOST_*` и другие однотипные — не группировать по роли, сортировать в общем списке: `CORE_BIOME_…` перед `CORE_WORKFLOW_…` перед `HOST_…`).
+- **Константы** — после импортов; блоки модульных `const` / `export const` с именами **UPPER_SNAKE_CASE** (до первой top-level `function`) — **по алфавиту идентификаторов** (пары `CORE_*` / `HOST_*` и другие однотипные — не группировать по роли, сортировать в общем списке: `CORE_BIOME_…` перед `CORE_WORKFLOW_…` перед `HOST_…`); проверка — [`tools/check-const-order.js`](tools/check-const-order.js). Остальные top-level `const` (camelCase, зависимости между объявлениями в CLI) — по конвенции, без автоматической проверки.
 - **Функции** — без `export` у объявления; **между соседними top-level `function` / `async function` — одна пустая строка** (между `}` предыдущей и `/**` следующей; JSDoc и её `function` / `async function` — **без пустой строки между ними**). Только между **объявлениями** функций — не в исполняемом коде и не в шаблонных литералах разметки. Новую top-level `function` / `async function` **сразу** вставляй в алфавитную позицию среди соседних объявлений — не дописывай в конец блока с расчётом «поправлю потом». Biome не покрывает — [`tools/check-function-order.js`](tools/check-function-order.js).
 - **Роуты** (`**/routes/**`) — после SQL/`const` и объекта `*Route` — вспомогательные `function` **в конце модуля** (перед `export { … }`), **по алфавиту между собой**; вызовы хелперов в `const` выше объявлений допустимы (hoisting). **Не** поднимать хелперы в начало файла.
 - **Экспорт** — один блок `export { … }` **в конце файла** (Biome `useExportsLast`); имена в блоке — **по алфавиту** (Biome `organizeImports`, `identifierOrder: lexicographic`). Inline `export function` / `export const` / `export default` **запрещены** (`noDefaultExport`); default export не используем.
@@ -130,6 +130,8 @@ alwaysApply: true
 - **Hex в CSS** — полные 6-значные (`#cccccc`, не `#ccc`); Biome не покрывает — [`check-css-hex`](tools/check-css-hex.js) в `lint-static-check`.
 - **Временные файлы агента** — в `tmp/` корня репозитория; см. [`workflow-core.mdc`](workflow-core.mdc) («tmp/»); не в `tools/` и не в tracked-путях.
 - **Порядок функций** — top-level `function` / `async function` по алфавиту и **пустая строка между соседними объявлениями** (перед `/**` следующей функции; JSDoc не отрывать от `function`); не в теле функций, не в шаблонах HTML/XML/SQL; проверка — [`tools/check-function-order.js`](tools/check-function-order.js) (Biome не покрывает). **Роуты** (`**/routes/**`): хелперы — **после** `const`/`*Route`, перед `export { … }` (hoisting); среди хелперов — алфавит. Colocated `.d.ts`: `declare function` — тот же порядок, что `export { … }` в `.js` (если набор имён совпадает), иначе по алфавиту; там же.
+- **Порядок констант** — UPPER_SNAKE-блоки top-level `const` до первой `function`; `declare const` в colocated `.d.ts` — по алфавиту; проверка — [`tools/check-const-order.js`](tools/check-const-order.js) в `lint-static-check`.
+- **Порядок типов** — `types/**/*.d.ts`, `src/types/**/*.d.ts`: объявления и поля object type / interface — по алфавиту (UTF-16 code unit, как Sort Lines в IDE); `types/index.d.ts` — reference path по алфавиту; проверка — [`tools/check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
 - Логирование — через [`log`](common/lib/log.js), не `console.*` (кроме тестов, реализации `log`, CLI в `tools/*`; [`tools/upgrade-github-actions.js`](tools/upgrade-github-actions.js) — `console.info` при обновлении actions).
 
 ## Скрипты
@@ -140,11 +142,11 @@ alwaysApply: true
 | lint | `npm run lint` | `npm run lint` → `site-core-lint` |
 | lint-format | `npm run lint-format` | `npm run lint-format` → `site-core-lint --write` |
 
-Оба `lint*` = `lint-static-check` + `biome check` (у `lint-format` — с `--write`). `lint-static-check` = `npm run type-check` + `check-function-order` + `check-css-hex`; на хосте — [`tools/lint-static-check.js`](tools/lint-static-check.js) через `site-core-lint`.
+Оба `lint*` = `lint-static-check` + `biome check` (у `lint-format` — с `--write`). `lint-static-check` = `npm run type-check` + `check-function-order` + `check-const-order` + `check-type-order` + `check-css-hex`; на хосте — [`tools/lint-static-check.js`](tools/lint-static-check.js) через `site-core-lint`.
 
 ## Workflow
 
-- **После правок** — `npm run lint-format` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order) + `biome check --write`. Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
+- **После правок** — `npm run lint-format` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order, check-const-order, check-type-order) + `biome check --write`. Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
 - **Не завершай задачу с правками кода**, пока не прогнал `lint-format` / `lint` — порядок функций, JSDoc, алфавит ключей в JSON и `organizeImports` легко пропустить при написании; pre-commit и CI поймают то же самое.
 - **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Подробнее — [`workflow-core.mdc`](workflow-core.mdc) («Релиз site-core» → `package-lock.json`).
 - CI и pre-commit — `npm run lint` / `npm run lint-format` + `npm test` (см. [`workflow-core.mdc`](workflow-core.mdc)).
@@ -157,13 +159,14 @@ alwaysApply: true
 ## TypeScript
 
 - [`types/index.d.ts`](types/index.d.ts) — **entrypoint** типов: только `/// <reference path="…" />` на доменные `.d.ts`, **по алфавиту path**; в global-файлах без `export {}` и `import type`. Именованные типы для JS-модулей — здесь, не через `@typedef` в `.js`. В [`biome.core.json`](../config/biome.core.json) для `types/**/*.d.ts` отключён `noUnusedVariables`: LSP Biome (`domains.project`) не связывает global-типы с JSDoc в `.js`, CLI и `tsc` — ок.
+- **`types/**/*.d.ts` (site-core) и `src/types/**/*.d.ts` (хост):** top-level `type` / `interface` / `namespace` / `declare const` — **по алфавиту** идентификаторов; поля object type / interface — **по алфавиту** (лексикографически по UTF-16 code unit, как Sort Lines в IDE; **не** `localeCompare`); имена параметров во вложенных function type не считаются. Проверка — [`check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
 - Хост в `tsconfig.json`: `extends` — [`config/tsconfig.base.json`](config/tsconfig.base.json) + [`config/tsconfig.host.json`](config/tsconfig.host.json); `include` — [README](../README.md); **не дублируй** `exclude` из `tsconfig.host.json`.
 
 ## Расширение типов хостом
 
 Базовые SSR/роутинг-типы в core — **`interface`**, не `type` (`LayoutData`, `RouteParams`), без полей, специфичных для одного хоста.
 
-Хост добавляет `src/types/view.d.ts` (и при необходимости `server.d.ts`); объявления в `src/types/` — **по алфавиту**, свойства объектных типов — по алфавиту (аналог `useSortedKeys`):
+Хост добавляет `src/types/view.d.ts` (и при необходимости `server.d.ts`); объявления в `src/types/` и поля объектных типов — **по алфавиту** (см. раздел «TypeScript» выше; на хосте проверяет тот же [`check-type-order.js`](tools/check-type-order.js)):
 
 ```typescript
 declare global {
@@ -206,7 +209,7 @@ TypeScript смержит декларации с core. То же для `RouteP
 | Именование | то же имя, что у `.js`: `cookie-consent.js` → `cookie-consent.d.ts` |
 | Global-типы | `/// <reference path="…/types/index.d.ts" />` в начале, если нужны типы из `types/` |
 | Функции | `declare function fn(params): Return;` — по алфавиту; если набор совпадает с `export { … }` в `.js`, порядок declare = export. Проверка — [`check-function-order.js`](tools/check-function-order.js) |
-| Константы | `declare const NAME: Type;` |
+| Константы | `declare const NAME: Type;` — **по алфавиту**; проверка — [`check-const-order.js`](tools/check-const-order.js) |
 | Экспорт | `export { … }` в конце — как в colocated `.js`; имена **по алфавиту**; без inline `export function` / `export declare const` |
 | Global-типы в `types/` | без `export` — только `/// <reference />`; см. [`types/index.d.ts`](types/index.d.ts) |
 | Примеры | [`tools/build-static-pages.d.ts`](tools/build-static-pages.d.ts), [`common/templates/yandex-metrika.d.ts`](common/templates/yandex-metrika.d.ts), [`common/templates/mailto-privacy.d.ts`](common/templates/mailto-privacy.d.ts) |

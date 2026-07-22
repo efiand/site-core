@@ -1,8 +1,10 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runConstOrderCheck } from './check-const-order.js';
 import { runCssHexCheck } from './check-css-hex.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
+import { runTypeOrderCheck } from './check-type-order.js';
 import { runTypeCheck } from './type-check.js';
 
 const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -15,6 +17,8 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 
 	runTypeCheck(cwd);
 	runFunctionOrderCheck(cwd);
+	runConstOrderCheck(cwd);
+	runTypeOrderCheck(cwd);
 
 	if (runCssHexCheck(cwd) !== 0) {
 		process.exit(1);

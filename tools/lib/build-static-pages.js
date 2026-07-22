@@ -1,7 +1,7 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { minifySitemap } from '#core/common/lib/minify-sitemap.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
-import { closeApp, getAppHost, waitForApp } from '#core/server/lib/http-server.js';
+import { getAppHost, waitForApp } from '#core/server/lib/http-server.js';
 import { minifyHtml } from '#core/server/lib/minify-html.js';
 
 /**
@@ -10,7 +10,7 @@ import { minifyHtml } from '#core/server/lib/minify-html.js';
  * @param {BuildStaticPagesOptions} options
  * @returns {BuildStaticPagesResult} Число успешно записанных страниц.
  */
-async function buildStaticPages({ createApp, onPageBuilt = logPageBuilt }) {
+async function buildStaticPages({ closeApp, createApp, onPageBuilt = logPageBuilt }) {
 	const { buildPages } = getSiteConfig();
 	const server = createApp({ isQuiet: true });
 	let completedPages = 0;

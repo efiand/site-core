@@ -5,8 +5,8 @@ import { TINYMCE_VERSION } from '#core/common/generated/vendor-versions.js';
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
-const DEFAULT_ALLOWED_TAGS = new Set(['a', 'b', 'br', 'li', 'ol', 'p', 'strong', 'ul']);
 const DEFAULT_ALLOWED_CLASS_NAMES = new Set(['_small']);
+const DEFAULT_ALLOWED_TAGS = new Set(['a', 'b', 'br', 'li', 'ol', 'p', 'strong', 'ul']);
 
 /** @type {(options?: CreateEditorInitOptions) => (target: HTMLElement) => Promise<void>} */
 function createEditorInit({

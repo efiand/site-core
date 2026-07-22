@@ -3,8 +3,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { resolvePackageDir } from './resolve-bin.js';
 
-const VENDORS = new Set(['fast-xml-validator', 'html-validate', 'posthtml-bem-linter', 'rolldown']);
-
 /** @type {Record<string, string>} */
 const PKG_ENTRIES = {
 	'fast-xml-validator': 'src/fxv.js',
@@ -12,6 +10,8 @@ const PKG_ENTRIES = {
 	'posthtml-bem-linter': 'index.js',
 	rolldown: 'dist/index.mjs',
 };
+
+const VENDORS = new Set(['fast-xml-validator', 'html-validate', 'posthtml-bem-linter', 'rolldown']);
 
 /** @type {import('node:module').ResolveHook} */
 async function resolve(specifier, context, nextResolve) {

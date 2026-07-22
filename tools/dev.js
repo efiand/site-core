@@ -6,9 +6,9 @@ import { resolveBinSpawn } from './lib/resolve-bin.js';
 
 const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const devServer = path.join(siteCoreRoot, 'tools', 'lib', 'dev-server.js');
-const nodemonConfig = path.join(siteCoreRoot, 'config', 'nodemon.host.json');
-const isPreview = process.argv.includes('--preview');
 const hostCwd = process.cwd();
+const isPreview = process.argv.includes('--preview');
+const nodemonConfig = path.join(siteCoreRoot, 'config', 'nodemon.host.json');
 
 /** @type {(name: string, args: string[]) => import('node:child_process').SpawnSyncReturns<Buffer | null>} */
 function spawnCli(name, args) {

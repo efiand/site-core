@@ -24,6 +24,14 @@ describe('Test-helpers/privacy-route-tests', () => {
 		);
 	});
 
+	test('assertPrivacyPolicyPage падает без page.heading', () => {
+		assert.throws(() => {
+			assertPrivacyPolicyPage({
+				pageTemplate: '<p>152-ФЗ серверные журналы карту кликов и запись сессий</p>',
+			});
+		}, /page\.heading не задан/);
+	});
+
 	test('assertPrivacyPolicyPage падает без обязательных разделов', () => {
 		assert.throws(() => {
 			assertPrivacyPolicyPage({ heading: 'Политика обработки персональных данных', pageTemplate: '' });

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { hostHasBundleBuild } from '../../tools/lib/build.js';
+import { hostHasBundleBuild } from '../../tools/lib/host-has-bundle-build.js';
 
 describe('Инструменты/build', () => {
 	test('hostHasBundleBuild true при rolldown.config.js в корне хоста', () => {

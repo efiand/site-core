@@ -1,12 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { buildStaticPages } from './build-static-pages.js';
+import { hostHasBundleBuild } from './host-has-bundle-build.js';
 import { loadCreateApp } from './load-create-app.js';
 import { ensureHostRuntimeDeps } from './postinstall.js';
 import { resolveBinSpawn } from './resolve-bin.js';
 
-const ROLLDOWN_CONFIG = 'rolldown.config.js';
 const DEFAULT_CSS_GLOB = 'src/client/css/*.css';
 const DEFAULT_CSS_OUT_DIR = 'public/bundles';
 
@@ -16,21 +14,28 @@ async function buildHost(hostCwd = process.cwd()) {
 
 	if (hostHasBundleBuild(hostCwd)) {
 		runHostCli('rolldown', ['-c'], hostCwd);
-		runHostCli('postcss', [DEFAULT_CSS_GLOB, '-d', DEFAULT_CSS_OUT_DIR], hostCwd);
+		runHostCli(
+			'postcss',
+			[DEFAULT_CSS_GLOB, '-d', DEFAULT_CSS_OUT_DIR],
+			hostCwd,
+			`PostCSS: ${DEFAULT_CSS_GLOB} → ${DEFAULT_CSS_OUT_DIR}`,
+		);
 	}
 
-	const createApp = await loadCreateApp();
+	console.info('Загрузка приложения…');
+	const { closeApp, createApp } = await loadCreateApp();
 
-	return buildStaticPages({ createApp });
+	console.info('Статическая генерация HTML…');
+
+	return buildStaticPages({ closeApp, createApp });
 }
 
-/** @type {(hostCwd: string) => boolean} */
-function hostHasBundleBuild(hostCwd) {
-	return existsSync(path.join(hostCwd, ROLLDOWN_CONFIG));
-}
+/** @type {(cliName: string, cliArgs: string[], hostCwd: string, label?: string) => void} */
+function runHostCli(cliName, cliArgs, hostCwd, label) {
+	if (label) {
+		console.info(label);
+	}
 
-/** @type {(cliName: string, cliArgs: string[], hostCwd: string) => void} */
-function runHostCli(cliName, cliArgs, hostCwd) {
 	const { command, args: spawnArgs } = resolveBinSpawn(cliName, cliArgs, hostCwd);
 	const result = spawnSync(command, spawnArgs, { cwd: hostCwd, stdio: 'inherit' });
 
