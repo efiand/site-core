@@ -38,6 +38,58 @@ function run() {}
 		}
 	});
 
+	test('checkFileModuleConstOrder null для multiline UPPER_SNAKE const', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
+
+		try {
+			const filePath = 'template.js';
+			fs.writeFileSync(
+				path.join(tempRoot, filePath),
+				`const ALPHA = /* html */ \`
+\t<span>alpha</span>
+\`;
+
+const BETA = /* html */ \`
+\t<span>beta</span>
+\`;
+
+function renderLayout() {}
+`,
+			);
+
+			assert.deepEqual(checkFileModuleConstOrder(filePath, tempRoot), []);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('checkFileModuleConstOrder ловит UPPER_SNAKE const после function', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
+
+		try {
+			const filePath = 'layout.js';
+			fs.writeFileSync(
+				path.join(tempRoot, filePath),
+				`const ALPHA = 1;
+
+function renderLayout() {}
+
+const BETA = 2;
+`,
+			);
+
+			assert.deepEqual(checkFileModuleConstOrder(filePath, tempRoot), [
+				{
+					expected: ['module UPPER_SNAKE const block before functions'],
+					file: filePath,
+					names: ['renderLayout'],
+				},
+			]);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
 	test('checkFileModuleConstOrder ловит нарушение порядка UPPER_SNAKE-блока', () => {
 		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
 

@@ -773,6 +773,7 @@ export {
 	findFunctionBodyEnd,
 	findLastTopLevelConstEnd,
 	findParameterListEnd,
+	findTopLevelStatementEnd,
 	formatErrorHeading,
 	formatFilePath,
 	formatViolations,

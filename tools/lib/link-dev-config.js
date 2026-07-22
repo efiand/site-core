@@ -23,12 +23,11 @@ const DEFAULT_LINKS = [
 	{ link: '.vscode/extensions.json', target: '.vscode/extensions.json' },
 ];
 
+const HOST_BIOME_BIN_PREFIX = './node_modules/site-core/node_modules/@biomejs/';
 const HOST_CORE_CSS_LINKS = [
 	{ link: HOST_COOKIE_CONSENT_CSS_REL, target: CORE_COOKIE_CONSENT_CSS_REL },
 	{ link: HOST_EDITOR_CSS_REL, target: CORE_EDITOR_CSS_REL },
 ];
-
-const HOST_BIOME_BIN_PREFIX = './node_modules/site-core/node_modules/@biomejs/';
 const HOST_WORKFLOW_SCHEMA = './node_modules/site-core/config/github-workflow.schema.json';
 
 /** @type {(hostRoot: string, linkPath: string, targetPath: string) => void} */

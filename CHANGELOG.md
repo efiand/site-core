@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.5] - 2026-07-22
+
+### Fixed
+
+- [`check-const-order.js`](tools/lib/check-const-order.js): multiline `const` с шаблонными литералами не ломали UPPER_SNAKE-блок; добавлена проверка «константы модуля перед functions».
+
 ## [1.7.4] - 2026-07-22
 
 ### Fixed

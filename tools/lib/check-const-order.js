@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { findTopLevelStatementEnd, getTopLevelFunctions } from './check-function-order.js';
 import { getExpectedAlphabeticalOrder } from './compare-identifiers.js';
 
 const MODULE_CONST_NAME = /^[A-Z][A-Z0-9_]*$/u;
@@ -69,22 +70,53 @@ function checkFileColocatedDtsConstOrder(filePath, root) {
 	return { expected, file: filePath, names: declareNames };
 }
 
+/** @param {string} filePath @param {string} source @returns {ConstOrderViolation | null} */
+function checkFileModuleConstFunctionPlacement(filePath, source) {
+	const constNames = collectModuleUpperSnakeConstNames(source);
+	const functions = getTopLevelFunctions(source);
+
+	if (!constNames.length || !functions.length) {
+		return null;
+	}
+
+	const lastConstEnd = findLastModuleUpperSnakeConstStatementEnd(source);
+
+	if (lastConstEnd === -1) {
+		return null;
+	}
+
+	const firstFunctionStart = functions[0].blockStart;
+
+	if (firstFunctionStart >= lastConstEnd) {
+		return null;
+	}
+
+	return {
+		expected: ['module UPPER_SNAKE const block before functions'],
+		file: filePath,
+		names: [functions[0].name],
+	};
+}
+
 /** @param {string} filePath @param {string} root @returns {ConstOrderViolation[]} */
 function checkFileModuleConstOrder(filePath, root) {
 	const source = fs.readFileSync(path.join(root, filePath), 'utf8');
 	/** @type {ConstOrderViolation[]} */
 	const violations = [];
+	const names = collectModuleUpperSnakeConstNames(source);
 
-	for (const names of getTopLevelConstNameBlocks(source)) {
-		if (!isModuleConstBlock(names)) {
-			continue;
-		}
-
+	if (names.length >= 2 && isModuleConstBlock(names)) {
 		const expected = getExpectedAlphabeticalOrder(names);
 
 		if (names.join(',') !== expected.join(',')) {
 			violations.push({ expected, file: filePath, names });
 		}
+	}
+
+	const placementViolation = checkFileModuleConstFunctionPlacement(filePath, source);
+
+	if (placementViolation) {
+		violations.push(placementViolation);
 	}
 
 	return violations;
@@ -122,6 +154,67 @@ function collectJsFiles(dir, root, out = []) {
 	return out;
 }
 
+/** @param {string} source @returns {string[]} */
+function collectModuleUpperSnakeConstNames(source) {
+	/** @type {string[]} */
+	const names = [];
+	let lineStart = 0;
+	let depth = 0;
+	/** @type {string | null} */
+	let inString = null;
+	let isEscaped = false;
+
+	for (let index = 0; index <= source.length; index++) {
+		const character = source[index];
+
+		if (index === source.length || character === '\n') {
+			if (!inString && depth === 0) {
+				const line = source.slice(lineStart, index);
+				const match = line.match(/^(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=/u);
+
+				if (match) {
+					names.push(match[1]);
+				}
+			}
+
+			lineStart = index + 1;
+			isEscaped = false;
+			continue;
+		}
+
+		if (inString) {
+			if (isEscaped) {
+				isEscaped = false;
+				continue;
+			}
+
+			if (character === '\\') {
+				isEscaped = true;
+				continue;
+			}
+
+			if (character === inString) {
+				inString = null;
+			}
+
+			continue;
+		}
+
+		if (character === '"' || character === "'" || character === '`') {
+			inString = character;
+			continue;
+		}
+
+		if (character === '{') {
+			depth++;
+		} else if (character === '}') {
+			depth--;
+		}
+	}
+
+	return names;
+}
+
 /** @param {string[]} names @param {string[]} expected */
 function findFirstOrderMismatch(names, expected) {
 	for (let index = 0; index < names.length; index++) {
@@ -131,6 +224,70 @@ function findFirstOrderMismatch(names, expected) {
 	}
 
 	return null;
+}
+
+/** @param {string} source @returns {number} */
+function findLastModuleUpperSnakeConstStatementEnd(source) {
+	let lastConstEnd = -1;
+	let lineStart = 0;
+	let depth = 0;
+	/** @type {string | null} */
+	let inString = null;
+	let isEscaped = false;
+
+	for (let index = 0; index <= source.length; index++) {
+		const character = index < source.length ? source[index] : '\n';
+
+		if (index === source.length || character === '\n') {
+			if (!inString && depth === 0) {
+				const line = source.slice(lineStart, index);
+				const match = line.match(/^(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=/u);
+
+				if (match) {
+					const statementEnd = findTopLevelStatementEnd(source, lineStart, source.length);
+
+					if (statementEnd !== -1) {
+						lastConstEnd = statementEnd;
+					}
+				}
+			}
+
+			lineStart = index + 1;
+			isEscaped = false;
+			continue;
+		}
+
+		if (inString) {
+			if (isEscaped) {
+				isEscaped = false;
+				continue;
+			}
+
+			if (character === '\\') {
+				isEscaped = true;
+				continue;
+			}
+
+			if (character === inString) {
+				inString = null;
+			}
+
+			continue;
+		}
+
+		if (character === '"' || character === "'" || character === '`') {
+			inString = character;
+			continue;
+		}
+
+		if (character === '{') {
+			depth++;
+		} else if (character === '}') {
+			depth--;
+		}
+	}
+
+	return lastConstEnd;
 }
 
 /** @param {ConstOrderViolation[]} moduleConstViolations @param {ConstOrderViolation[]} dtsConstViolations */
@@ -193,49 +350,9 @@ function getDeclareConstNames(source) {
 
 /** @param {string} source @returns {string[][]} */
 function getTopLevelConstNameBlocks(source) {
-	const lines = source.split(/\r?\n/u);
-	/** @type {string[][]} */
-	const blocks = [];
-	/** @type {string[]} */
-	let current = [];
+	const names = collectModuleUpperSnakeConstNames(source);
 
-	for (let index = 0; index < lines.length; index++) {
-		const line = lines[index];
-		const constMatch = line.match(/^(?:export\s+)?const\s+(\w+)/u);
-
-		if (constMatch) {
-			current.push(constMatch[1]);
-			continue;
-		}
-
-		if (!current.length) {
-			if (/^(?:async )?function\s+\w+/u.test(line)) {
-				break;
-			}
-
-			continue;
-		}
-
-		if (line.trim() === '' || /^\/\//u.test(line) || /^\/\*\*/u.test(line)) {
-			continue;
-		}
-
-		if (current.length >= 2) {
-			blocks.push(current);
-		}
-
-		current = [];
-
-		if (/^(?:async )?function\s+\w+/u.test(line)) {
-			break;
-		}
-	}
-
-	if (current.length >= 2) {
-		blocks.push(current);
-	}
-
-	return blocks;
+	return names.length >= 2 ? [names] : [];
 }
 
 /** @param {string[]} names */
@@ -257,9 +374,12 @@ function runConstOrderCheck(cwd = process.cwd()) {
 export {
 	checkColocatedDtsConstOrder,
 	checkFileColocatedDtsConstOrder,
+	checkFileModuleConstFunctionPlacement,
 	checkFileModuleConstOrder,
 	checkModuleConstOrder,
 	collectJsFiles,
+	collectModuleUpperSnakeConstNames,
+	findLastModuleUpperSnakeConstStatementEnd,
 	formatConstOrderViolations,
 	getDeclareConstNames,
 	getTopLevelConstNameBlocks,
