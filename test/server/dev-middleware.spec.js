@@ -9,6 +9,7 @@ describe('Сервер/dev-middleware', () => {
 		assert.equal(getStaticRoot('/common/lib/foo.js', true), './app');
 		assert.equal(getStaticRoot('/components/widget.js', true), './app');
 		assert.equal(getStaticRoot('/core/common/lib/log.js', true), './node_modules/site-core');
+		assert.equal(getStaticRoot('/core/client/components/async-fragment-nav.js', true), './node_modules/site-core');
 		assert.equal(getStaticRoot('/favicon.ico', true), './public');
 	});
 

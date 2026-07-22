@@ -1,5 +1,5 @@
-import { initSiteClient } from 'site-core/client/lib/init-site-client.js';
-import { setSiteConfig } from 'site-core/common/lib/site-config.js';
+import { initSiteClient } from '#core/client/lib/init-site-client.js';
+import { setSiteConfig } from '#core/common/lib/site-config.js';
 
 setSiteConfig({
 	baseHost: 'example.com',

@@ -2,6 +2,17 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.7] - 2026-07-22
+
+### Fixed
+
+- [`dev-server.js`](tools/lib/dev-server.js): не перезаписывает middleware из [`createHostApp`](server/lib/create-host-app.js) — picture proxy (`isPictureProxy`) снова работает в dev.
+- [`dev-middleware.js`](server/lib/dev-middleware.js): `/core/client/components/…` не ошибочно мапится в `./app` (regex для `/common` и `/components`).
+
+### Changed
+
+- [`configure-site.host.example.js`](config/configure-site.host.example.js): импорты через `#core/…` — совместимо с importmap в браузере.
+
 ## [1.7.6] - 2026-07-22
 
 ### Fixed

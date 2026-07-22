@@ -60,12 +60,12 @@ function getStaticRoot(pathname, isDev = getSiteConfig().isDev) {
 		return './src';
 	}
 
-	if (/^\/common|components\/.*\.js$/.test(pathname)) {
-		return './app';
-	}
-
 	if (/^\/core\/.*\.(css|js|svg)$/.test(pathname)) {
 		return './node_modules/site-core';
+	}
+
+	if (/^\/(?:common|components)\/.*\.js$/.test(pathname)) {
+		return './app';
 	}
 
 	return './public';
