@@ -25,7 +25,7 @@ describe('Инструменты/check-const-order', () => {
 			const filePath = 'module.js';
 			fs.writeFileSync(
 				path.join(tempRoot, filePath),
-				`const ALPHA = 1;
+				/* js */ `const ALPHA = 1;
 const BETA = 2;
 
 function run() {}
@@ -45,7 +45,7 @@ function run() {}
 			const filePath = 'template.js';
 			fs.writeFileSync(
 				path.join(tempRoot, filePath),
-				`const ALPHA = /* html */ \`
+				/* js */ `const ALPHA = /* html */ \`
 \t<span>alpha</span>
 \`;
 
@@ -70,7 +70,7 @@ function renderLayout() {}
 			const filePath = 'layout.js';
 			fs.writeFileSync(
 				path.join(tempRoot, filePath),
-				`const ALPHA = 1;
+				/* js */ `const ALPHA = 1;
 
 function renderLayout() {}
 
@@ -97,7 +97,7 @@ const BETA = 2;
 			const filePath = 'module.js';
 			fs.writeFileSync(
 				path.join(tempRoot, filePath),
-				`const BETA = 1;
+				/* js */ `const BETA = 1;
 const ALPHA = 2;
 
 function run() {}
@@ -123,7 +123,7 @@ function run() {}
 			const filePath = 'cli.js';
 			fs.writeFileSync(
 				path.join(tempRoot, filePath),
-				`const hostCwd = process.cwd();
+				/* js */ `const hostCwd = process.cwd();
 const siteCoreRoot = path.join('..');
 
 function run() {}
@@ -142,7 +142,7 @@ function run() {}
 		try {
 			const jsPath = 'foo.js';
 			const dtsPath = 'foo.d.ts';
-			fs.writeFileSync(path.join(tempRoot, jsPath), 'export {};\n');
+			fs.writeFileSync(path.join(tempRoot, jsPath), /* js */ `export {};\n`);
 			fs.writeFileSync(
 				path.join(tempRoot, dtsPath),
 				`declare const ALPHA: number;

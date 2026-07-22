@@ -14,7 +14,7 @@ describe('Клиент/modal', () => {
 		const window = new Window();
 		globalThis.window = window;
 		globalThis.document = window.document;
-		window.document.body.innerHTML = '<div data-layout></div>';
+		window.document.body.innerHTML = /* html */ `<div data-layout></div>`;
 
 		const contentElement = window.document.createElement('div');
 		contentElement.textContent = 'Modal content';

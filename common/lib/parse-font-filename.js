@@ -104,7 +104,7 @@ function parseFontStem(stem) {
 
 /** @type {(font: { canonicalName: string; familyName: string; italic: boolean; weight: number }) => string} */
 function renderFontFace({ canonicalName, familyName, italic, weight }) {
-	return `@font-face {
+	return /* css */ `@font-face {
 	font-weight: ${weight};
 	font-style: ${italic ? 'italic' : 'normal'};
 	font-family: "${familyName}";

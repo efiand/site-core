@@ -76,6 +76,18 @@ function ensureLink(hostRoot, linkPath, targetPath) {
 	console.info(`Linked ${path.relative(hostRoot, linkPath)} → ${path.relative(hostRoot, targetPath)}`);
 }
 
+/** @type {(leftPath: string, rightPath: string) => boolean} */
+function isSameFileContent(leftPath, rightPath) {
+	const leftStat = fs.statSync(leftPath);
+	const rightStat = fs.statSync(rightPath);
+
+	if (leftStat.size !== rightStat.size) {
+		return false;
+	}
+
+	return fs.readFileSync(leftPath).equals(fs.readFileSync(rightPath));
+}
+
 /** @type {(linkPath: string, targetPath: string) => boolean} */
 function isValidLink(linkPath, targetPath) {
 	try {
@@ -83,7 +95,22 @@ function isValidLink(linkPath, targetPath) {
 			return false;
 		}
 
-		return fs.realpathSync(linkPath) === fs.realpathSync(targetPath);
+		const linkStat = fs.statSync(linkPath);
+		const targetStat = fs.statSync(targetPath);
+
+		if (linkStat.isDirectory() || targetStat.isDirectory()) {
+			return fs.realpathSync(linkPath) === fs.realpathSync(targetPath);
+		}
+
+		if (linkStat.ino === targetStat.ino && linkStat.dev === targetStat.dev) {
+			return true;
+		}
+
+		if (fs.realpathSync(linkPath) === fs.realpathSync(targetPath)) {
+			return true;
+		}
+
+		return isSameFileContent(linkPath, targetPath);
 	} catch {
 		return false;
 	}
@@ -144,4 +171,4 @@ function writeHostVscodeSettings(hostRoot, coreRoot) {
 	console.info(`Wrote ${path.relative(hostRoot, destPath)}`);
 }
 
-export { DEFAULT_LINKS, HOST_CORE_CSS_LINKS, linkDevConfig, linkHostCoreCss };
+export { DEFAULT_LINKS, HOST_CORE_CSS_LINKS, isValidLink, linkDevConfig, linkHostCoreCss };

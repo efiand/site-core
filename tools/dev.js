@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ensureHostRuntimeDeps } from './lib/postinstall.js';
 import { resolveBinSpawn } from './lib/resolve-bin.js';
 
 const siteCoreRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +29,8 @@ function spawnCli(name, args) {
 		stdio: 'inherit',
 	});
 }
+
+ensureHostRuntimeDeps(hostCwd);
 
 if (isPreview) {
 	const result = spawnCli('dotenvx', ['run', '--', process.execPath, devServer]);

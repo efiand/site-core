@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.6] - 2026-07-22
+
+### Fixed
+
+- Бесконечный перезапуск `site-core-dev` на Windows: [`isValidLink`](tools/lib/link-dev-config.js) учитывает hard link и copy-fallback; [`generate-host-fonts.js`](tools/lib/generate-host-fonts.js) не перезаписывает файлы без изменений; [`ensureHostRuntimeDeps`](tools/lib/postinstall.js) вызывается из [`dev.js`](tools/dev.js) до nodemon, а не из [`load-create-app.js`](tools/lib/load-create-app.js) на каждый restart; [`nodemon.host.json`](config/nodemon.host.json) игнорирует generated CSS.
+
 ## [1.7.5] - 2026-07-22
 
 ### Fixed

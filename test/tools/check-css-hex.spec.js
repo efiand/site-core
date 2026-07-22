@@ -13,7 +13,7 @@ describe('Инструменты/check-css-hex', () => {
 			fs.mkdirSync(path.join(hostRoot, 'src/client/css/blocks'), { recursive: true });
 			fs.writeFileSync(
 				path.join(hostRoot, 'src/client/css/blocks/demo.css'),
-				'.demo { color: #ccc; border-color: #aabbcc; }\n',
+				/* css */ `.demo { color: #ccc; border-color: #aabbcc; }\n`,
 			);
 
 			const violations = checkCssHexColors(hostRoot);

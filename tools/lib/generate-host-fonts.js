@@ -12,10 +12,13 @@ function generateHostFonts(hostRoot) {
 
 	if (!hasHostFontFiles(hostRoot)) {
 		removeStaleHostFontsCss(hostRoot);
-		writeFontsRegistry(jsPath, []);
+		const isJsWritten = writeFontsRegistry(jsPath, []);
 
 		console.info(`Skipped ${path.relative(hostRoot, cssPath)} (no .woff2 in public/fonts)`);
-		console.info(`Generated ${path.relative(coreRoot, jsPath)}`);
+
+		if (isJsWritten) {
+			console.info(`Generated ${path.relative(coreRoot, jsPath)}`);
+		}
 
 		return { cssPath, fonts: [], jsPath };
 	}
@@ -59,12 +62,16 @@ function generateHostFonts(hostRoot) {
 		.join('\n');
 
 	fs.mkdirSync(path.dirname(cssPath), { recursive: true });
-	fs.writeFileSync(cssPath, css, 'utf8');
+	const isCssWritten = writeFileIfChanged(cssPath, css);
+	const isJsWritten = writeFontsRegistry(jsPath, fonts);
 
-	writeFontsRegistry(jsPath, fonts);
+	if (isCssWritten) {
+		console.info(`Generated ${path.relative(hostRoot, cssPath)} (${fonts.length} @font-face)`);
+	}
 
-	console.info(`Generated ${path.relative(hostRoot, cssPath)} (${fonts.length} @font-face)`);
-	console.info(`Generated ${path.relative(coreRoot, jsPath)}`);
+	if (isJsWritten) {
+		console.info(`Generated ${path.relative(coreRoot, jsPath)}`);
+	}
 
 	return { cssPath, fonts, jsPath };
 }
@@ -103,17 +110,27 @@ function resolveCoreRoot(hostRoot) {
 	return hostRoot;
 }
 
-/** @type {(jsPath: string, fonts: string[]) => void} */
+/** @type {(filePath: string, content: string) => boolean} */
+function writeFileIfChanged(filePath, content) {
+	if (fs.existsSync(filePath) && fs.readFileSync(filePath, 'utf8') === content) {
+		return false;
+	}
+
+	fs.writeFileSync(filePath, content, 'utf8');
+	return true;
+}
+
+/** @type {(jsPath: string, fonts: string[]) => boolean} */
 function writeFontsRegistry(jsPath, fonts) {
 	fs.mkdirSync(path.dirname(jsPath), { recursive: true });
 
 	const fontsExport = fonts.length ? `[\n${fonts.map((filename) => `\t'${filename}'`).join(',\n')},\n]` : '[]';
 
-	const js = `/** @type {readonly string[]} */
+	const js = /* js */ `/** @type {readonly string[]} */
 export const fonts = ${fontsExport};
 `;
 
-	fs.writeFileSync(jsPath, js, 'utf8');
+	return writeFileIfChanged(jsPath, js);
 }
 
 export {
@@ -122,5 +139,6 @@ export {
 	removeStaleFontsCss,
 	removeStaleHostFontsCss,
 	resolveCoreRoot,
+	writeFileIfChanged,
 	writeFontsRegistry,
 };

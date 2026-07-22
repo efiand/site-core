@@ -42,7 +42,7 @@ function parseConsentCookie(cookieHeader, cookieName) {
 
 /** @type {() => string} */
 function renderHasConsentCookieInlineHelper() {
-	return `function normalizeConsentValue(v){v=v.trim();if(v.startsWith('"')&&v.endsWith('"')||v.startsWith("'")&&v.endsWith("'"))return v.slice(1,-1).trim();return v}function hasSiteCoreConsentCookie(h,n){for(const p of h.split(';')){const[name,...vp]=p.trim().split('=');if(name!==n)continue;const v=normalizeConsentValue(vp.join('='));if(v==='${COOKIE_CONSENT_VALUE_ACCEPTED}'||v==='${COOKIE_CONSENT_VALUE_REJECTED}')return!0}return!1}`;
+	return /* js */ `function normalizeConsentValue(v){v=v.trim();if(v.startsWith('"')&&v.endsWith('"')||v.startsWith("'")&&v.endsWith("'"))return v.slice(1,-1).trim();return v}function hasSiteCoreConsentCookie(h,n){for(const p of h.split(';')){const[name,...vp]=p.trim().split('=');if(name!==n)continue;const v=normalizeConsentValue(vp.join('='));if(v==='${COOKIE_CONSENT_VALUE_ACCEPTED}'||v==='${COOKIE_CONSENT_VALUE_REJECTED}')return!0}return!1}`;
 }
 
 export { hasConsentCookie, normalizeConsentValue, parseConsentCookie, renderHasConsentCookieInlineHelper };

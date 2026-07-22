@@ -10,7 +10,7 @@ describe('Инструменты/build', () => {
 		const hostRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-build-'));
 
 		try {
-			fs.writeFileSync(path.join(hostRoot, 'rolldown.config.js'), 'export default {};\n');
+			fs.writeFileSync(path.join(hostRoot, 'rolldown.config.js'), /* js */ `export default {};\n`);
 			assert.equal(hostHasBundleBuild(hostRoot), true);
 		} finally {
 			fs.rmSync(hostRoot, { force: true, recursive: true });

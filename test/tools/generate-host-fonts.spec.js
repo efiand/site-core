@@ -35,12 +35,29 @@ describe('Инструменты/generate-host-fonts', () => {
 			const cssPath = path.join(hostRoot, 'src', 'client', 'css', 'common', 'fonts.generated.css');
 
 			fs.mkdirSync(path.dirname(cssPath), { recursive: true });
-			fs.writeFileSync(cssPath, '@font-face {}', 'utf8');
+			fs.writeFileSync(cssPath, /* css */ `@font-face {}`, 'utf8');
 			fs.mkdirSync(path.join(hostRoot, 'public', 'fonts'), { recursive: true });
 
 			generateHostFonts(hostRoot);
 
 			assert.equal(fs.existsSync(cssPath), false);
+		});
+
+		test('Повторный вызов с теми же шрифтами не меняет mtime fonts.generated.css', () => {
+			hostRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-fonts-'));
+			const cssPath = path.join(hostRoot, 'src', 'client', 'css', 'common', 'fonts.generated.css');
+			const fontsDir = path.join(hostRoot, 'public', 'fonts');
+
+			fs.mkdirSync(fontsDir, { recursive: true });
+			fs.writeFileSync(path.join(fontsDir, 'noto-sans-400.woff2'), 'font', 'utf8');
+
+			generateHostFonts(hostRoot);
+			const firstMtime = fs.statSync(cssPath).mtimeMs;
+
+			generateHostFonts(hostRoot);
+			const secondMtime = fs.statSync(cssPath).mtimeMs;
+
+			assert.equal(secondMtime, firstMtime);
 		});
 	});
 });

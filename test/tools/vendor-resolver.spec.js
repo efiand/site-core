@@ -29,7 +29,7 @@ function writeHtmlValidateStub(pkgDir, relEntry) {
 			type: 'module',
 		}),
 	);
-	fs.writeFileSync(path.join(pkgDir, relEntry), 'export const vendorResolverProbe = "hoisted-host";\n');
+	fs.writeFileSync(path.join(pkgDir, relEntry), /* js */ `export const vendorResolverProbe = "hoisted-host";\n`);
 }
 
 describe('Инструменты/vendor-resolver', () => {

@@ -3,12 +3,9 @@ import { pathToFileURL } from 'node:url';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { closeDbPool } from '#core/server/lib/db.js';
 import { closeApp as closeHttpServer } from '#core/server/lib/http-server.js';
-import { ensureHostRuntimeDeps } from './postinstall.js';
 
 /** @type {() => Promise<LoadHostAppResult>} */
 async function loadCreateApp() {
-	ensureHostRuntimeDeps(process.cwd());
-
 	const appRel = process.env.SITE_CORE_APP ?? 'app/server/lib/app.js';
 	const appUrl = pathToFileURL(path.resolve(process.cwd(), appRel)).href;
 	const mod = await import(appUrl);

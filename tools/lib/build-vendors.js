@@ -15,7 +15,7 @@ function buildDefaultVendors(hostCwd) {
 
 	writeFileSync(
 		tmpConfig,
-		`import { defineConfig } from 'rolldown';
+		/* js */ `import { defineConfig } from 'rolldown';
 
 export default defineConfig({
 	input: '${tinymceEntry}',

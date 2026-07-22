@@ -25,7 +25,7 @@ function writeVendorStub(pkgDir, pkgName, relEntry) {
 			type: 'module',
 		}),
 	);
-	fs.writeFileSync(path.join(pkgDir, relEntry), 'export const ok = true;\n');
+	fs.writeFileSync(path.join(pkgDir, relEntry), /* js */ `export const ok = true;\n`);
 }
 
 describe('Инструменты/resolve-bin', () => {
