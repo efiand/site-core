@@ -1,3 +1,4 @@
+.codegraph
 common/generated/
 dist/
 node_modules/

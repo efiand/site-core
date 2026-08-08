@@ -2,6 +2,11 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.10] - 2026-08-09
+
+### Changed
+- Обновление зависимостей для улучшения совместимости и безопасности.
+
 ## [1.7.9] - 2026-07-22
 
 ### Fixed
