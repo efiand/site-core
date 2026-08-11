@@ -7,8 +7,13 @@
 #
 # Commit keywords (message): `[skip` — skip CI; `[no-deploy]`, `[WIP]` — skip deploy only.
 # Deploy if: !contains(…, '[no-deploy]') && !contains(…, '[WIP]')
+#
+# package.json / package-lock.json в artifact и `package*.json` в scp_source — только если на VPS
+# нужен `node_modules` (Node runtime + systemctl через secret APP_NAME). deploy-static-releases
+# вызывает `npm ci` лишь при наличии package-lock.json в релизе.
+# Чистая nginx-статика (только public/ + служебные HTML) — без package*.json.
 
-# --- VPS: scp/ssh (deploy-static-releases.yml) ---
+# --- VPS: nginx-only (deploy-static-releases.yml) ---
 
 name: CI
 
@@ -22,13 +27,11 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[skip') }}
     uses: <org>/site-core/.github/workflows/host-ci.yml@X.Y.Z
     with:
-      test_command: npm run test:ci
+      test_command: npm test
       artifact_paths: |
-        app/
+        app/__/
         public/
         tools/prod/
-        package.json
-        package-lock.json
     secrets: inherit
 
   deploy:
@@ -36,8 +39,39 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[no-deploy]') && !contains(github.event.head_commit.message, '[WIP]') }}
     uses: <org>/site-core/.github/workflows/deploy-static-releases.yml@X.Y.Z
     with:
-      scp_source: app/*,public/*,tools/prod/*,package*.json
+      scp_source: app/__/*,public/*,tools/prod/*
     secrets: inherit
+
+# --- VPS: Node runtime (нужен npm ci на сервере) ---
+#
+# name: CI
+#
+# on:
+#   push:
+#     branches:
+#       - main
+#
+# jobs:
+#   ci:
+#     if: ${{ !contains(github.event.head_commit.message, '[skip') }}
+#     uses: <org>/site-core/.github/workflows/host-ci.yml@X.Y.Z
+#     with:
+#       test_command: npm run test:ci
+#       artifact_paths: |
+#         app/
+#         public/
+#         tools/prod/
+#         package.json
+#         package-lock.json
+#     secrets: inherit
+#
+#   deploy:
+#     needs: ci
+#     if: ${{ !contains(github.event.head_commit.message, '[no-deploy]') && !contains(github.event.head_commit.message, '[WIP]') }}
+#     uses: <org>/site-core/.github/workflows/deploy-static-releases.yml@X.Y.Z
+#     with:
+#       scp_source: app/*,public/*,tools/prod/*,package*.json
+#     secrets: inherit
 
 # --- GitHub Pages: deploy-github-pages.yml (deploy-static-releases.yml не подходит) ---
 # Settings → Pages → Source: GitHub Actions.

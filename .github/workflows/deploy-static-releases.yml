@@ -67,7 +67,9 @@ jobs:
             touch "$NEW_RELEASE_DIR/.deploying"
 
             cd $NEW_RELEASE_DIR
-            npm ci --omit=dev --ignore-scripts
+            if [ -f package-lock.json ]; then
+              npm ci --omit=dev --ignore-scripts
+            fi
 
             rm -f "$NEW_RELEASE_DIR/.deploying"
 

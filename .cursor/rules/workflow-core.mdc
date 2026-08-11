@@ -69,7 +69,7 @@ Symlink `current` на хостинге — обычный `ln -sfn` в shell п
 | Workflow                                                                        | Назначение                                                                        |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | [`deploy-github-pages.yml`](../.github/workflows/deploy-github-pages.yml)         | artifact → `configure-pages` → [опц. Jekyll] → `upload-pages-artifact` → `deploy-pages` |
-| [`deploy-static-releases.yml`](../.github/workflows/deploy-static-releases.yml) | на **раннере**: artifact → scp → ssh; на **хостинге**: каталог релиза + `current` |
+| [`deploy-static-releases.yml`](../.github/workflows/deploy-static-releases.yml) | на **раннере**: artifact → scp → ssh; на **хостинге**: каталог релиза + `current`; `npm ci` только при `package-lock.json` в релизе |
 | [`host-ci.yml`](../.github/workflows/host-ci.yml)                               | checkout → node → restore `@emnapi/*` в lockfile → `npm ci` → lint → test → upload-artifact |
 
 Хост после публикации site-core вызывает через `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. Шаблон caller — [`config/ci.host.example.yml`](../config/ci.host.example.yml).

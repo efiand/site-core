@@ -2,6 +2,13 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.12] - 2026-08-11
+
+### Changed
+
+- [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml): `npm ci --omit=dev` на VPS только при наличии `package-lock.json` в релизе (чистая nginx-статика без `package*.json` в artifact больше не падает).
+- [`config/ci.host.example.yml`](config/ci.host.example.yml): основной шаблон — nginx-only; вариант с `package*.json` — для Node runtime на сервере.
+
 ## [1.7.11] - 2026-08-11
 
 ### Fixed
