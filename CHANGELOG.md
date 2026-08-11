@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.13] - 2026-08-11
+
+### Fixed
+
+- Colocated [`server/lib/create-host-app.d.ts`](server/lib/create-host-app.d.ts) — type-check хостов с импортом `createHostApp` больше не падает с TS7016.
+
 ## [1.7.12] - 2026-08-11
 
 ### Changed
