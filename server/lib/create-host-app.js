@@ -1,4 +1,3 @@
-import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { closeDbPool } from '#core/server/lib/db.js';
 import { createDevMiddleware } from '#core/server/lib/dev-middleware.js';
 import { closeApp as closeHttpServer, createHttpServer, getAppHost, waitForApp } from '#core/server/lib/http-server.js';
@@ -16,10 +15,7 @@ function createHostApp({
 	/** @type {(server?: import('node:http').Server) => Promise<void>} */
 	async function closeApp(server) {
 		await closeHttpServer(server);
-
-		if (getSiteConfig().hasDb) {
-			await closeDbPool();
-		}
+		await closeDbPool();
 	}
 
 	/** @type {(options?: CreateAppOptions) => import('node:http').Server} */

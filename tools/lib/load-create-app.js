@@ -1,6 +1,5 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { closeDbPool } from '#core/server/lib/db.js';
 import { closeApp as closeHttpServer } from '#core/server/lib/http-server.js';
 
@@ -19,10 +18,7 @@ async function loadCreateApp() {
 			? mod.closeApp
 			: /** @type {(server?: import('node:http').Server) => Promise<void>} */ async (server) => {
 					await closeHttpServer(server);
-
-					if (getSiteConfig().hasDb) {
-						await closeDbPool();
-					}
+					await closeDbPool();
 				};
 
 	return { closeApp, createApp: mod.createApp };

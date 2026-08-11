@@ -12,7 +12,6 @@ const state = {
 	editorContentCssDev: '',
 	editorContentCssProd: '',
 	email: '',
-	hasDb: false,
 	host: '',
 	isDev: false,
 	port: 0,

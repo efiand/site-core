@@ -187,13 +187,11 @@ TypeScript смержит декларации с core. То же для `RouteP
 
 **`get*` / `set*`:** `get*` — только чтение, без побочных эффектов; `set*` — только запись, `void` (после патча — отдельный `get*`).
 
-[`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js) — `author`, `baseHost` (хост задаёт в `configure-site.js`; `baseUrl` = `https://${baseHost}` вычисляется в сеттере), `email`, `hasDb`, `isDev`, `projectDescription`, `projectTitle`, `privacyRevisionDate` (`SiteDatetimeInput`, тот же формат, что `date` в [`renderTimeTag`](common/templates/time.js)), `pubDate`, `version`, `yandexMetrikaId` (prod-id в `configure-site.js`; `setSiteConfig` обнуляет в dev — Metrika и guard'ы опираются на `0`, без отдельных `isDev`-проверок), `publicPages` (`Set`), `staticPages` / `buildPages` (`Set`, вычисляются); init — `app/common/configure-site.js`
+[`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js) — `author`, `baseHost` (хост задаёт в `configure-site.js`; `baseUrl` = `https://${baseHost}` вычисляется в сеттере), `email`, `isDev`, `projectDescription`, `projectTitle`, `privacyRevisionDate` (`SiteDatetimeInput`, тот же формат, что `date` в [`renderTimeTag`](common/templates/time.js)), `pubDate`, `version`, `yandexMetrikaId` (prod-id в `configure-site.js`; `setSiteConfig` обнуляет в dev — Metrika и guard'ы опираются на `0`, без отдельных `isDev`-проверок), `publicPages` (`Set`), `staticPages` / `buildPages` (`Set`, вычисляются); init — `app/common/configure-site.js`
 
 `og:site_name` в [`createRenderPage`](common/templates/page.js) — `baseHost`, иначе `projectTitle`.
 
 `isDev` / `port` / `host`: синхронизируются в [`setSiteConfig`](common/lib/site-config.js) (runtime-поля — только на сервере); после `listen` — в [`createHttpServer`](server/lib/http-server.js). Читаются через [`getSiteConfig()`](common/lib/site-config.js). `isDev`: `process.env.DEV` / `window.DEV`; порт: `DEV_PORT` (dev), `PORT` (preview/prod). В `SiteConfigPatch` нет `isDev`, `port`, `host`, `baseUrl`.
-
-`hasDb`: default `false`. Consumer с MySQL — `hasDb: true` в `configure-site.js`; модули [`db.js`](server/lib/db.js) и teardown в тестах опираются на этот флаг.
 
 `SERVICE_PAGES` в [`site-config.js`](common/lib/site-config.js): `/__/404`, `/__/update`, `/404.html`. **`prebuildPublicPages: true`** (дефолт) — `staticPages` = `publicPages` + service pages из `routes`; **`buildPages`** = `staticPages` + `/sitemap.xml` (статические сайты). **`prebuildPublicPages: false`** — SSR-хост: `staticPages` / `buildPages` только service pages ∩ `routes` (aromachef: `/__/404`, `/__/update`); `publicPages` — каталог URL для sitemap/integration, без prebuild HTML.
 

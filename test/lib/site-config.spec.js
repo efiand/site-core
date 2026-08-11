@@ -11,7 +11,6 @@ describe('Общее/site-config/Страницы', () => {
 		setSiteConfig({
 			author: '',
 			baseHost: '',
-			hasDb: false,
 			prebuildPublicPages: true,
 			privacyRevisionDate: '',
 			pubDate: '',
@@ -115,10 +114,6 @@ describe('Общее/site-config/Страницы', () => {
 		assert.equal(getSiteConfig().yandexMetrikaId, 102299682);
 	});
 
-	test('hasDb по умолчанию false', () => {
-		assert.equal(getSiteConfig().hasDb, false);
-	});
-
 	test('author и pubDate по умолчанию пустые', () => {
 		assert.equal(getSiteConfig().author, '');
 		assert.equal(getSiteConfig().pubDate, '');
@@ -129,11 +124,6 @@ describe('Общее/site-config/Страницы', () => {
 
 		assert.equal(getSiteConfig().author, 'Автор');
 		assert.equal(getSiteConfig().pubDate, '2026-06-14T00:00:00.000Z');
-	});
-
-	test('Подмешивает hasDb из configure-site', () => {
-		setSiteConfig({ hasDb: true });
-		assert.equal(getSiteConfig().hasDb, true);
 	});
 
 	test('Объединяет publicPages без дублей', () => {

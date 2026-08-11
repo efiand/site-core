@@ -14,7 +14,6 @@ type SiteConfigState = {
 	editorContentCssDev?: string;
 	editorContentCssProd?: string;
 	email: string;
-	hasDb: boolean;
 	host: string;
 	isDev: boolean;
 	port: number;

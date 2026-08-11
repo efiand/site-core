@@ -2,6 +2,16 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.7.11] - 2026-08-11
+
+### Fixed
+
+- `site-core-build` зависал после генерации статики — eager `mysql.createPool` при импорте [`db.js`](server/lib/db.js) через [`load-create-app.js`](tools/lib/load-create-app.js); pool создаётся лениво в `processDb`, `closeDbPool` идемпотентен; default `closeApp` всегда вызывает `closeDbPool` ([`load-create-app.js`](tools/lib/load-create-app.js), [`create-host-app.js`](server/lib/create-host-app.js)).
+
+### Removed
+
+- `hasDb` из [`site-config.js`](common/lib/site-config.js) / `SiteConfig` — pool и `closeDbPool` больше не зависят от флага; MySQL-хост убирает `hasDb: true` из `configure-site.js` при обновлении.
+
 ## [1.7.10] - 2026-08-09
 
 ### Changed

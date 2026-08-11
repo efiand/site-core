@@ -78,7 +78,7 @@ createRenderPage({
   shouldRenderCookieConsent: (pathname) => !pathname.startsWith('/admin'),
 });
 ```
-- **`createHostApp`** — JWT, pages cache, dev picture-proxy, `closeDbPool` при `hasDb: true`:
+- **`createHostApp`** — JWT, pages cache, dev picture-proxy; `closeApp` всегда вызывает идемпотентный `closeDbPool` (pool в [`db.js`](../server/lib/db.js) создаётся лениво):
 
 ```js
 const { closeApp, createApp, getAppHost, waitForApp } = createHostApp({

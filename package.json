@@ -13,8 +13,8 @@
 		"site-core-upgrade": "./tools/upgrade.js"
 	},
 	"dependencies": {
-		"@biomejs/biome": "2.5.7",
-		"@dotenvx/dotenvx": "2.20.1",
+		"@biomejs/biome": "2.5.8",
+		"@dotenvx/dotenvx": "2.21.0",
 		"@fastify/pre-commit": "2.2.1",
 		"@types/formidable": "3.5.1",
 		"@types/html-minifier-terser": "7.0.2",
@@ -24,7 +24,7 @@
 		"@types/postcss-import": "14.0.3",
 		"@types/postcss-url": "10.0.4",
 		"bcrypt-ts": "9.0.2",
-		"cssnano": "8.0.4",
+		"cssnano": "8.0.5",
 		"dompurify": "3.4.13",
 		"fast-xml-validator": "1.4.1",
 		"formidable": "3.5.4",
@@ -34,7 +34,7 @@
 		"hyphen": "1.14.1",
 		"jsdom": "30.0.1",
 		"jsonwebtoken": "9.0.3",
-		"mysql2": "3.23.2",
+		"mysql2": "3.23.3",
 		"nodemon": "3.1.14",
 		"postcss": "8.5.26",
 		"postcss-cli": "11.0.1",
@@ -81,5 +81,5 @@
 		"upgrade": "node ./tools/upgrade.js"
 	},
 	"type": "module",
-	"version": "1.7.10"
+	"version": "1.7.11"
 }
