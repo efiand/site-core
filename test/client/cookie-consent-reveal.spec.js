@@ -6,6 +6,7 @@ import {
 	COOKIE_CONSENT_COOKIE_NAME,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 } from '#core/common/lib/cookie-consent-constants.js';
+import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderCookieConsent } from '#core/common/templates/cookie-consent.js';
 
@@ -38,10 +39,7 @@ describe('Клиент/cookie-consent-reveal', () => {
 			writable: true,
 		});
 
-		const scriptMatch = markup.match(/<script>([\s\S]*?)<\/script>/);
-		assert.ok(scriptMatch, 'reveal script present');
-
-		new Function(scriptMatch[1])();
+		new Function(renderCookieConsentScriptSource())();
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 	});
@@ -62,8 +60,7 @@ describe('Клиент/cookie-consent-reveal', () => {
 			value: 120,
 		});
 
-		const scriptMatch = markup.match(/<script>([\s\S]*?)<\/script>/);
-		new Function(scriptMatch[1])();
+		new Function(renderCookieConsentScriptSource())();
 
 		assert.equal(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), false);
 		assert.equal(document.documentElement.style.getPropertyValue('--cookie-consent-reserve-height'), '120px');

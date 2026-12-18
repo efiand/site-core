@@ -22,6 +22,7 @@ function createRenderPage({
 	defaultOgImage = '/web-app-manifest-512x512.png',
 	defaultOgImageHeight = 512,
 	defaultOgImageWidth = 512,
+	documentTitleSuffix = '',
 	faviconPrefix: defaultFaviconPrefix = '',
 	fonts: fontsOption,
 	getHtmlPrefix,
@@ -76,7 +77,8 @@ function createRenderPage({
 			webAppTitle,
 			...layoutRest,
 		};
-		const documentTitle = renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean));
+		const documentTitle =
+			renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean)) + documentTitleSuffix;
 		const htmlPrefixRaw = getHtmlPrefix ? getHtmlPrefix(layoutData) : htmlPrefix;
 		const htmlPrefixValue = ensureArticleHtmlPrefix(htmlPrefixRaw, ogType);
 		const pageAssetsOptions = getPageAssetsOptions

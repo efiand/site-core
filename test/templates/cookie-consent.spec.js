@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
+import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderCookieConsent } from '#core/common/templates/cookie-consent.js';
 
@@ -20,13 +21,11 @@ describe('Общее/cookie-consent', () => {
 		assert.match(markup, /data-cookie-consent-reject/);
 		assert.match(markup, /href="\/privacy"/);
 		assert.match(markup, /class="cookie-consent" role="dialog".*hidden>/);
-		assert.match(markup, /removeAttribute\('hidden'\)/);
-		assert.match(markup, /hasSiteCoreConsentCookie/);
-		assert.match(markup, /hideBanner\(\)/);
-		assert.doesNotMatch(markup, /split\('; '\)/);
+		assert.match(markup, /data-cookie-consent-name="[^"]+"/);
+		assert.match(markup, /<script src="\/cookie-consent\.js\?v=/);
 
 		const bannerIndex = markup.indexOf('<div class="cookie-consent"');
-		const scriptIndex = markup.indexOf('<script>');
+		const scriptIndex = markup.indexOf('<script');
 		assert.ok(bannerIndex > -1 && scriptIndex > bannerIndex, 'banner идёт перед reveal-скриптом');
 	});
 
@@ -78,6 +77,6 @@ describe('Общее/cookie-consent', () => {
 
 		assert.match(markup, /data-cookie-consent-show-delay="5200"/);
 		assert.match(markup, /data-cookie-consent-show-delay-reduced="2000"/);
-		assert.match(markup, /setTimeout\(showBanner, delayMs\)/);
+		assert.match(renderCookieConsentScriptSource(), /setTimeout\(showBanner, delayMs\)/);
 	});
 });

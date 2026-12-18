@@ -1,5 +1,7 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
+import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
 import { minifySitemap } from '#core/common/lib/minify-sitemap.js';
+import { renderServiceWorkerScript } from '#core/common/lib/service-worker-script.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { getAppHost, waitForApp } from '#core/server/lib/http-server.js';
 import { minifyHtml } from '#core/server/lib/minify-html.js';
@@ -44,6 +46,10 @@ async function buildStaticPages({ closeApp, createApp, onPageBuilt = logPageBuil
 			onPageBuilt?.(url);
 			completedPages++;
 		}
+
+		await mkdir('./public', { recursive: true });
+		await writeFile('./public/cookie-consent.js', renderCookieConsentScriptSource());
+		await writeFile('./public/sw.js', renderServiceWorkerScript());
 	} finally {
 		await closeApp(server);
 	}

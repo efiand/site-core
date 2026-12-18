@@ -1,0 +1,10 @@
+._visually-hidden {
+	position: fixed;
+	transform: scale(0);
+}
+
+@media print {
+	a[href]::after {
+		content: " [" attr(href) "]";
+	}
+}

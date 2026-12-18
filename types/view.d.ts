@@ -21,6 +21,8 @@ type CreateRenderPageOptions = {
 	defaultOgImage?: string;
 	defaultOgImageHeight?: number;
 	defaultOgImageWidth?: number;
+	/** Суффикс `<title>` и `og:title` (например, «(режим рукописи)»). */
+	documentTitleSuffix?: string;
 	faviconPrefix?: string;
 	fonts?: Iterable<string>;
 	getHtmlPrefix?: (data: LayoutData) => string;

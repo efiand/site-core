@@ -2,6 +2,15 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.8.0] - 2026-12-18
+
+### Added
+
+- [`common/templates/page.js`](common/templates/page.js): опция `documentTitleSuffix` у `createRenderPage` — суффикс `<title>`/`og:title` (например, «(режим рукописи)» на рукописных хостах).
+- [`common/lib/service-worker-script.js`](common/lib/service-worker-script.js): источник `/sw.js` хоста — cache-first для статики, stale-while-revalidate для HTML; записывается на статической сборке; регистрация — [`client/lib/init-site-client.js`](client/lib/init-site-client.js) (только `https:`).
+- [`common/lib/cookie-consent-script.js`](common/lib/cookie-consent-script.js): reveal-скрипт cookie-consent вынесен во внешний `/cookie-consent.js` (записывается на сборке) — `script-src 'self'` работает без `'unsafe-inline'`; имя cookie передаётся data-атрибутом баннера.
+- [`client/css/common/global.core.css`](client/css/common/global.core.css): общий глобал-файл — хелпер `._visually-hidden` и печать URL у `a[href]`; линкуется в хосты через `linkHostCoreCss` (`src/client/css/common/global.core.css`).
+
 ## [1.7.13] - 2026-08-11
 
 ### Fixed

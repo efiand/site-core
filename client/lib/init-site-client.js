@@ -11,6 +11,8 @@ function initSiteClient() {
 		return;
 	}
 
+	registerServiceWorker();
+
 	if (document.querySelector(BANNER_SELECTOR)) {
 		initCookieConsent();
 		return;
@@ -22,6 +24,24 @@ function initSiteClient() {
 	}
 
 	initCookieConsent();
+}
+
+/** @type {() => void} */
+function registerServiceWorker() {
+	if (!('serviceWorker' in navigator)) {
+		return;
+	}
+
+	if (globalThis.window.location.protocol !== 'https:') {
+		return;
+	}
+
+	navigator.serviceWorker.register('/sw.js').catch(reportServiceWorkerError);
+}
+
+/** @type {(error: unknown) => void} */
+function reportServiceWorkerError(error) {
+	console.warn('Service Worker не зарегистрирован.', error);
 }
 
 export { initSiteClient };
