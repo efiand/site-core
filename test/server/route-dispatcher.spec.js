@@ -5,6 +5,7 @@ import { resetPageCache } from '#core/server/lib/pages-cache.js';
 import {
 	createStandardRouteDispatcher,
 	resolvePathnamePrefix,
+	resolveRoute,
 	resolveRouteKey,
 } from '#core/server/lib/route-dispatcher.js';
 
@@ -30,6 +31,58 @@ describe('Сервер/Маршрутизация', () => {
 	test('resolveRouteKey для admin маршрутов', () => {
 		assert.deepStrictEqual(resolveRouteKey('/admin/recipes/42'), { id: 42, routeKey: '/admin/recipes/:id' });
 		assert.deepStrictEqual(resolveRouteKey('/admin/auth'), { id: Number.NaN, routeKey: '/admin/auth' });
+	});
+
+	test('resolveRoute матчит точные ключи, именованные параметры и fallback', () => {
+		/** @type {Record<string, Route>} */
+		const routes = {
+			'/order': { GET: async () => ({ template: 'order' }) },
+			'/poem/:slug': { GET: async () => ({ template: 'poem' }) },
+			'/recipes/:id': { GET: async () => ({ template: 'recipes' }) },
+		};
+
+		assert.deepStrictEqual(resolveRoute('/order', routes), { id: Number.NaN, params: {}, routeKey: '/order' });
+		assert.deepStrictEqual(resolveRoute('/poem/prekrasnaya-pora', routes), {
+			id: Number.NaN,
+			params: { slug: 'prekrasnaya-pora' },
+			routeKey: '/poem/:slug',
+		});
+		assert.deepStrictEqual(resolveRoute('/recipes/42', routes), { id: 42, params: {}, routeKey: '/recipes/:id' });
+		assert.deepStrictEqual(resolveRoute('/unknown/1', routes), { id: 1, params: {}, routeKey: '/unknown/:id' });
+	});
+
+	test('createStandardRouteDispatcher передаёт именованные параметры в обработчик', async () => {
+		/** @type {string[]} */
+		const seenSlugs = [];
+
+		setSiteConfig({
+			routes: {
+				'/poem/:slug': {
+					GET: async (params) => {
+						const slug = /** @type {string} */ (params.slug);
+
+						seenSlugs.push(slug);
+
+						return { template: `slug:${slug}` };
+					},
+				},
+			},
+			yandexMetrikaId: 0,
+		});
+
+		const dispatch = createStandardRouteDispatcher({
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		});
+
+		const { getBody, req, res, waitEnd } = createMockResponse('GET', '/poem/prekrasnaya-pora');
+		await dispatch(req, res);
+		await waitEnd();
+
+		assert.equal(res.statusCode, 200);
+		assert.equal(getBody(), 'slug:prekrasnaya-pora');
+		assert.deepStrictEqual(seenSlugs, ['prekrasnaya-pora']);
 	});
 
 	test('resolvePathnamePrefix снимает префикс зеркала', () => {

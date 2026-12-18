@@ -91,6 +91,24 @@ describe('Общее/Страница', () => {
 		assert.match(html, /<title>Прекрасная пора \| Стихотворения \| example<\/title>/);
 	});
 
+	test('createRenderPage использует documentTitle из LayoutData и добавляет суффикс', async () => {
+		const renderPage = createRenderPage({
+			documentTitleSuffix: ' (тест)',
+			renderLayout: () => '',
+		});
+
+		const html = await renderPage({
+			documentTitle: 'Михаилу Лермонтову | Стихотворения | example',
+			heading: 'Михаилу Лермонтову',
+			pageTemplate: '',
+			pathname: '/poem/lermontov',
+			title: 'Михаилу Лермонтову',
+		});
+
+		assert.match(html, /<title>Михаилу Лермонтову \| Стихотворения \| example \(тест\)<\/title>/);
+		assert.match(html, /property="og:title" content="Михаилу Лермонтову \| Стихотворения \| example \(тест\)"/);
+	});
+
 	test('createRenderPage поддерживает getPageAssetsOptions и ogPathname', async () => {
 		const renderPage = createRenderPage({
 			getPageAssetsOptions: ({ faviconPrefix = '' }) => ({

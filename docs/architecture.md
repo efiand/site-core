@@ -76,6 +76,7 @@ export const renderPage = createRenderPage({ renderLayout });
 [`createHttpServer`](../server/lib/http-server.js) + [`createStandardRouteDispatcher`](../server/lib/route-dispatcher.js):
 
 - роуты хоста — объекты с HTTP-методами;
+- ключи маршрутов с `:param` — именованные параметры pathname попадают в обработчик (`resolveRoute`);
 - `{ page }` → `renderPage`; иные ответы — `{ template, statusCode?, contentType? }`;
 - path-зеркала — `resolvePathnamePrefix` / `resolveRequest`.
 

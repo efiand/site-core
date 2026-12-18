@@ -100,6 +100,7 @@ interface RouteParams {
 	body?: ReqBody;
 	id: number;
 	isAuthorized?: boolean;
+	[paramName: string]: unknown;
 	req: RouteRequest;
 	res: RouteResponse;
 }

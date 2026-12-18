@@ -57,7 +57,7 @@ function createStandardRouteDispatcher({
 		const { method = 'GET' } = req;
 		const url = new URL(req.url ?? '/', host || 'http://localhost');
 		const { context = {}, pathname } = getRequest(url);
-		const { id, routeKey } = resolveRouteKey(pathname);
+		const { id, params, routeKey } = resolveRoute(pathname, routes);
 		const route = routes[routeKey];
 
 		let contentType = 'text/html; charset=utf-8';
@@ -107,7 +107,7 @@ function createStandardRouteDispatcher({
 			if (cache) {
 				({ contentType, template } = cache);
 			} else {
-				const routeData = await route[method]({ body, id, isAuthorized, req, res, ...context });
+				const routeData = await route[method]({ body, id, isAuthorized, req, res, ...params, ...context });
 				({ contentType = 'text/html; charset=utf-8', redirect = '', statusCode = 200, template = '' } = routeData);
 
 				if (routeData.page) {
@@ -161,6 +161,52 @@ function resolvePathnamePrefix(prefix, urlPathname) {
 	return { isPrefixed: true, pathname };
 }
 
+/** @type {(pathname: string, routes: Record<string, Route>) => { id: number; params: Record<string, string>; routeKey: string }} */
+function resolveRoute(pathname, routes) {
+	if (routes[pathname]) {
+		return { id: Number.NaN, params: {}, routeKey: pathname };
+	}
+
+	const pathSegments = pathname.split('/');
+
+	for (const [routeKey] of Object.entries(routes)) {
+		if (!routeKey.includes(':')) {
+			continue;
+		}
+
+		const patternSegments = routeKey.split('/');
+
+		if (patternSegments.length !== pathSegments.length) {
+			continue;
+		}
+
+		/** @type {Record<string, string>} */
+		const params = {};
+		let isMatch = true;
+
+		for (let index = 0; index < patternSegments.length; index++) {
+			const patternSegment = patternSegments[index];
+
+			if (patternSegment.startsWith(':')) {
+				params[patternSegment.slice(1)] = decodeURIComponent(pathSegments[index]);
+			} else if (patternSegment !== pathSegments[index]) {
+				isMatch = false;
+				break;
+			}
+		}
+
+		if (isMatch) {
+			const { id: rawId, ...restParams } = params;
+
+			return { id: Number(rawId), params: restParams, routeKey };
+		}
+	}
+
+	const { id, routeKey } = resolveRouteKey(pathname);
+
+	return { id, params: {}, routeKey };
+}
+
 /** @type {(pathname: string) => { id: number; routeKey: string }} */
 function resolveRouteKey(pathname) {
 	const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
@@ -180,4 +226,4 @@ function resolveRouteKey(pathname) {
 	return { id, routeKey };
 }
 
-export { createStandardRouteDispatcher, resolvePathnamePrefix, resolveRouteKey };
+export { createStandardRouteDispatcher, resolvePathnamePrefix, resolveRoute, resolveRouteKey };

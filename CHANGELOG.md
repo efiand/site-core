@@ -2,6 +2,14 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.9.0] - 2026-12-18
+
+### Added
+
+- [`server/lib/route-dispatcher.js`](server/lib/route-dispatcher.js): именованные path-параметры — `resolveRoute(pathname, routes)` матчит pathname по ключам маршрутов (включая `:slug` и любые другие), извлекает параметры и передаёт их в обработчик; прежний `resolveRouteKey` (числовой `:id`) сохранён как fallback; `RouteParams` получил индексную сигнатуру `[paramName: string]: unknown` под именованные параметры.
+- [`common/templates/page.js`](common/templates/page.js): `documentTitle` в `LayoutData` — хост может передать готовый `<title>`/`og:title` (например, «произведение | сборник | проект») вместо автосборки из `[title, heading]`; `documentTitleSuffix` применяется и поверх override.
+- [`client/css/blocks/cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css): печать-скрытие `.cookie-consent` — баннер согласия не попадает в печать (правило блока — в файле блока).
+
 ## [1.8.0] - 2026-12-18
 
 ### Added

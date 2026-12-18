@@ -41,6 +41,7 @@ function createRenderPage({
 	return async function renderPage({
 		author,
 		description = getSiteConfig().projectDescription,
+		documentTitle: documentTitleOverride = '',
 		faviconPrefix = defaultFaviconPrefix,
 		headTemplate = '',
 		heading = '',
@@ -78,7 +79,8 @@ function createRenderPage({
 			...layoutRest,
 		};
 		const documentTitle =
-			renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean)) + documentTitleSuffix;
+			(documentTitleOverride || renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean))) +
+			documentTitleSuffix;
 		const htmlPrefixRaw = getHtmlPrefix ? getHtmlPrefix(layoutData) : htmlPrefix;
 		const htmlPrefixValue = ensureArticleHtmlPrefix(htmlPrefixRaw, ogType);
 		const pageAssetsOptions = getPageAssetsOptions

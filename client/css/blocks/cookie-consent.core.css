@@ -57,3 +57,9 @@ body:has(.cookie-consent:not([hidden])) [data-layout]::after {
 .cookie-consent__button:hover {
 	border-color: color-mix(in srgb, var(--color-black) 48%, transparent);
 }
+
+@media print {
+	.cookie-consent {
+		display: none;
+	}
+}

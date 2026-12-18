@@ -51,6 +51,7 @@ interface LayoutData {
 	articleWork?: ArticleWorkMeta;
 	author?: string;
 	description?: string;
+	documentTitle?: string;
 	faviconPrefix?: string;
 	headTemplate?: string;
 	heading?: string;
