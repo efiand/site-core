@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.9.1] - 2026-12-18
+
+### Fixed
+
+- [`server/lib/dev-middleware.d.ts`](server/lib/dev-middleware.d.ts): добавлены объявления типов — без них прямой импорт `createDevMiddleware` из хоста не проходил type-check (TS7016): модуль жил только внутри core и ни разу не пересекал границу `node_modules`, где TypeScript доверяет только colocated `.d.ts`.
+
 ## [1.9.0] - 2026-12-18
 
 ### Added
@@ -45,6 +51,7 @@
 ## [1.7.10] - 2026-08-09
 
 ### Changed
+
 - Обновление зависимостей для улучшения совместимости и безопасности.
 
 ## [1.7.9] - 2026-07-22
