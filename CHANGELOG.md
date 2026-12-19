@@ -2,6 +2,19 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.10.1] - 2026-12-19
+
+### Added
+
+- [`agents/workflow.md`](agents/workflow.md): раздел «CodeGraph (MCP)» — структурная навигация через `codegraph_explore`; индекс `.codegraph/` локален и self-ignored (собственный `.gitignore`).
+
+### Changed
+
+- [`config/gitignore.host.example`](config/gitignore.host.example): строки `public/cookie-consent.js` и `public/sw.js` — пишутся статической сборкой, в git не коммитятся.
+- [`agents/code-style.md`](agents/code-style.md): уточнение конвенции cookie-баннера — атрибут `data-layout` ставится на scroll-контейнере хоста (flex-колонка или элемент с `overflow-y`), куда вставляется spacer.
+- [`AGENTS.md`](AGENTS.md): строка роутера `agents/workflow.md` — «Serena и CodeGraph (MCP)».
+- [`agents/workflow.md`](agents/workflow.md): строка «Агентские конвенции» в таблице миграции consumer-проекта — роутер `AGENTS.md` хоста + host-only правила в `agents/`.
+
 ## [1.10.0] - 2026-12-19
 
 ### Changed

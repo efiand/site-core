@@ -2,6 +2,7 @@
 # Git не поддерживает import — синхронизируйте вручную с .gitignore хоста.
 # Host-only строки — в конце файла хоста, тоже по алфавиту.
 # Symlink/junction из postinstall (.editorconfig, .vscode/*, agents/site-core) — в gitignore.
+# `public/cookie-consent.js` и `public/sw.js` — пишутся статической сборкой; в git не коммитятся.
 # `*tmp*` и `tmp` — каталог временных файлов хоста не коммитится (подход tmp/ — см. agents/workflow.md).
 
 **/*.core.css
@@ -20,4 +21,6 @@ logs
 node_modules
 public/**/*.html
 public/*.xml
+public/cookie-consent.js
+public/sw.js
 tmp

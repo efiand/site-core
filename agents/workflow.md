@@ -27,6 +27,14 @@ Serena — MCP-сервер семантической навигации по �
 - Проектная память serena (`write_memory` / `read_memory` / `list_memories`) — опциональна; конвенции проекта — в каталоге конвенций (`agents/` в core, `agents/site-core/` в хосте; этот файл — `workflow.md`), а не в памяти serena.
 - Перед вызовами — прочитать схему инструмента в MCP-каталоге IDE; правила конвенции (порядок функций/констант/типов, экспорт, именование) serena-правкам не отменяют.
 
+## CodeGraph (MCP)
+
+CodeGraph — MCP-сервер структурной навигации по коду (граф зависимостей и символов проекта) через `codegraph_explore`. Конфигурация — user-level MCP IDE (вне репозитория); в `site-core` и хостах codegraph не настраивается кодом.
+
+- Индекс — каталог `.codegraph/` в корне репозитория (БД и лог демона); локальный для машины, не коммитится: собственный `.codegraph/.gitignore` (`*` + `!.gitignore`) — отдельная строка в `.gitignore` хоста не нужна.
+- Навигация — `codegraph_explore` для структуры проекта и связей между модулями; точечные LSP-символы и правки по символам — serena (раздел выше); инструменты взаимозаменяемы, выбор по задаче.
+- Перед вызовами — прочитать схему инструмента в MCP-каталоге IDE.
+
 ## .gitignore
 
 - Строки — **по алфавиту** (лексикографически по паттерну).
@@ -207,6 +215,7 @@ site-core **не знает** конкретных репозиториев-са
 | dev                  | `"dev": "site-core-dev"`, `"preview": "site-core-dev --preview"`; `DEV_PORT` / `PORT` в `.env` или CI; Node стартует `tools/dev-server.js` (site-core), `createApp` — динамический import `app/server/lib/app.js` (`SITE_CORE_APP`); `app/server/main.js` / `src/server/main.js` не нужны |
 | package.json (legacy) | Удалить `"main"`, `"name"` (не в [`package.host.example.json`](config/package.host.example.json)); удалить `app/server/main.js` — обёртка для `node .`, site-core её не использует                         |
 | postinstall          | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + **pre-commit hook**; `.gitignore` — по [`config/gitignore.host.example`](config/gitignore.host.example), включая `tmp/` (`*tmp*`, `tmp`)                    |
+| Агентские конвенции  | `AGENTS.md` хоста — тонкий роутер на `agents/site-core/` (junction ставит postinstall, в gitignore хоста) + host-only правила в `agents/` хоста; shared-конвенции не дублируются                                |
 | pre-commit           | `"pre-commit": ["lint-format", "test"]` в `package.json` — эталон [`config/package.host.example.json`](config/package.host.example.json); `@fastify/pre-commit` в devDependencies хоста **не нужен** |
 | CI (шаг 3)           | Reusable `host-ci.yml` — [`config/ci.host.example.yml`](config/ci.host.example.yml); pin `"site-core": "github:<org>/site-core#X.Y.Z"`                                           |
 | Релиз site-core      | bump `version` в `package.json` + push в `main` — job `release` в [`ci.yml`](.github/workflows/ci.yml); см. раздел «Релиз site-core»                                                                        |
