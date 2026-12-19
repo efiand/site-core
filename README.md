@@ -94,7 +94,7 @@ Subpath-импорты (`site-core/tools/…`, `#core/common/templates/…`) —
 
 Один пресет [`config/biome.core.json`](config/biome.core.json) для site-core и хостов (`"extends": ["./node_modules/site-core/config/biome.core.json"]`). VS Code: postinstall пишет `.vscode/settings.json` хоста из [`.vscode/settings.json`](.vscode/settings.json) с путями `biome.lsp.bin` на nested Biome.
 
-## Cursor rules и postinstall
+## AGENTS.md и postinstall
 
 После `npm install` в хосте:
 
@@ -104,7 +104,7 @@ Subpath-импорты (`site-core/tools/…`, `#core/common/templates/…`) —
 
 `site-core-postinstall` ([`tools/postinstall.js`](tools/postinstall.js)):
 
-1. Symlink `.cursor/rules/site-core`, `.editorconfig`, `.vscode/extensions.json` → `node_modules/site-core/`; `.vscode/settings.json` — копия core с путями `biome.lsp.bin` для хоста.
+1. Symlink `agents/site-core`, `.editorconfig`, `.vscode/extensions.json` → `node_modules/site-core/`; `.vscode/settings.json` — копия core с путями `biome.lsp.bin` для хоста.
 2. [`ensureHostRuntimeDeps`](tools/postinstall.js) — symlink `src/client/css/blocks/cookie-consent.core.css` и генерация шрифтов (см. ниже).
 3. Git pre-commit hook для **хоста** — [`tools/install-pre-commit.js`](tools/install-pre-commit.js); при `file:../site-core` штатный `install.js` `@fastify/pre-commit` ставит hook не в тот `.git`.
 
@@ -112,7 +112,7 @@ Subpath-импорты (`site-core/tools/…`, `#core/common/templates/…`) —
 
 Перегенерация шрифтов вручную: `npm run postinstall` или `node node_modules/site-core/tools/ensure-generated-fonts.js`.
 
-Файлы в junction — `*-core.mdc`. В корне `.cursor/rules/` хоста — `project.mdc`, `privacy.mdc`, `testing.mdc` и т.п.
+Shared-конвенции агентов — каталог [`agents/`](agents/) с тонким входом [`AGENTS.md`](AGENTS.md) в корне (Qoder подхватывает его автоматически). В хосте: junction `agents/site-core/` → shared-конвенции; `AGENTS.md` хоста коммитится — роутер на `agents/site-core/` + host-only правила в `agents/` хоста.
 
 `.gitignore` хоста, env и CI — см. раздел [«Файлы конфигурации хоста»](#файлы-конфигурации-хоста)`.
 
@@ -122,18 +122,18 @@ Git **не** импортирует внешние файлы — эталоны
 
 | Эталон в core                                                          | На хосте                   | Что сделать                                                                                                                                                                                                          |
 | ---------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`config/gitignore.host.example`](config/gitignore.host.example)       | `.gitignore`               | Скопировать общий блок (строки по алфавиту). Host-only паттерны — **в конце** файла, тоже по алфавиту. Уже в примере: `.editorconfig`, `.vscode/*`, `.cursor/rules/site-core` (junction/postinstall — не коммитить). |
+| [`config/gitignore.host.example`](config/gitignore.host.example)       | `.gitignore`               | Скопировать общий блок (строки по алфавиту). Host-only паттерны — **в конце** файла, тоже по алфавиту. Уже в примере: `.editorconfig`, `.vscode/*`, `agents/site-core` (junction/postinstall — не коммитить). |
 | [`config/env.example`](config/env.example)                             | `.env.example` + `.env`    | В git — `.env.example` (можно взять за основу core + переменные деплоя хоста). `.env` — локально, **не коммитить**. `DEV_PORT` / `PORT` — для `site-core-dev` и prod.                                                |
 | [`config/ci.host.example.yml`](config/ci.host.example.yml)             | `.github/workflows/ci.yml` | **Шаг 3** миграции: заменить self-contained `ci.yml` на thin caller с `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. До релиза core — свой локальный workflow.                                               |
 | [`config/package.host.example.json`](config/package.host.example.json) | `package.json`             | Поле `"pre-commit": ["lint-format", "test"]` + скрипты `lint-format` / `test` / `postinstall`. Отдельная зависимость `@fastify/pre-commit` **не нужна** — hook ставит `site-core-postinstall`.                       |
 
 Дополнительно (по необходимости): [`configure-site.host.example.js`](config/configure-site.host.example.js), [`view.host.example.d.ts`](config/view.host.example.d.ts) — стартовые заготовки для `configure-site` и `src/types/`.
 
-После `npm install` junction-файлы (`.editorconfig`, `.cursor/rules/site-core`, `.vscode/extensions.json`) и сгенерированный `.vscode/settings.json` подтягивает `site-core-postinstall` — их **не** копируют из таблицы выше.
+После `npm install` junction-файлы (`.editorconfig`, `agents/site-core`, `.vscode/extensions.json`) и сгенерированный `.vscode/settings.json` подтягивает `site-core-postinstall` — их **не** копируют из таблицы выше.
 
 ## GitHub Actions (reusable workflows)
 
-Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/). **Запуск только на раннерах GitHub**; сервер хостинга получает готовый artifact (scp) и переключает `current` по ssh — см. [`workflow-core.mdc`](.cursor/rules/workflow-core.mdc).
+Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/). **Запуск только на раннерах GitHub**; сервер хостинга получает готовый artifact (scp) и переключает `current` по ssh — см. [`AGENTS.md`](AGENTS.md).
 
 | Workflow                     | Назначение                              |
 | ---------------------------- | --------------------------------------- |
@@ -143,11 +143,11 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 
 Шаблон caller для хоста — [`config/ci.host.example.yml`](config/ci.host.example.yml).
 
-**До шага 3** (git pin site-core) хост использует локальный self-contained `ci.yml`. **Шаг 3:** заменить на `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z` — см. `workflow-core.mdc`.
+**До шага 3** (git pin site-core) хост использует локальный self-contained `ci.yml`. **Шаг 3:** заменить на `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z` — см. `AGENTS.md`.
 
 **Релиз site-core:** bump `version` в `package.json`, секция в [`CHANGELOG.md`](CHANGELOG.md), push в `main` — job `release` создаёт tag и GitHub Release (tag уже есть — skip).
 
-**Consumer-проекты (CI/deploy):** deploy **по умолчанию** после CI; opt-out в commit message — **`[no-deploy]`**, **`[WIP]`** (только deploy); **`[skip`** — весь workflow. Таблица и `if:` — [`workflow-core.mdc`](.cursor/rules/workflow-core.mdc).
+**Consumer-проекты (CI/deploy):** deploy **по умолчанию** после CI; opt-out в commit message — **`[no-deploy]`**, **`[WIP]`** (только deploy); **`[skip`** — весь workflow. Таблица и `if:` — [`AGENTS.md`](AGENTS.md).
 
 ## Cache busting
 
@@ -182,7 +182,7 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 | Опция          | Назначение                                                                                                                                                     |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `createApp`    | app-фабрика хоста                                                                                                                                              |
-| `onPageBuilt?` | Колбэк после каждой страницы. **По умолчанию** — `console.info(\`Страница ${url} сгенерирована.\`)`. Итог `✅ Всего сгенерировано страниц: N` — всегда из core |
+| `onPageBuilt?` | Колбэк после каждой страницы. **По умолчанию** — `console.info(\`Страница ${url} сгенерирована.\`)`. Итог`✅ Всего сгенерировано страниц: N` — всегда из core |
 
 `host`, `pages` (`getSiteConfig().buildPages`), `waitForApp`, `closeApp` — из site-core.
 

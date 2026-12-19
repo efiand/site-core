@@ -20,7 +20,7 @@ const CORE_WORKFLOW_SCHEMA = './config/github-workflow.schema.json';
  */
 /** @type {Array<{ link: string; target: string }>} */
 const DEFAULT_LINKS = [
-	{ link: '.cursor/rules/site-core', target: '.cursor/rules' },
+	{ link: 'agents/site-core', target: 'agents' },
 	{ link: '.editorconfig', target: '.editorconfig' },
 	{ link: '.vscode/extensions.json', target: '.vscode/extensions.json' },
 ];

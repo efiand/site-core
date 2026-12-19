@@ -2,6 +2,20 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.10.0] - 2026-12-19
+
+### Changed
+
+- Агентские правила переехали из `.cursor/rules/*.mdc` в каталог [`agents/`](agents/) (`communication.md`, `code-style.md`, `privacy.md`, `testing.md`, `workflow.md`); [`AGENTS.md`](AGENTS.md) в корне — тонкий вход-роутер (Qoder подхватывает AGENTS.md автоматически, содержимое не дублирует).
+- [`tools/lib/link-dev-config.js`](tools/lib/link-dev-config.js): postinstall хоста создаёт junction `agents/site-core` → `node_modules/site-core/agents/`; [`config/gitignore.host.example`](config/gitignore.host.example) — соответствующая строка. **Хост:** `AGENTS.md` коммитится (роутер на `agents/site-core/` + host-only правила в `agents/` хоста), host-only правила — также в `.qoder/rules/*.md` (после публикации новой версии core).
+
+### Added
+
+- [`agents/workflow.md`](agents/workflow.md): раздел «Serena (MCP)» — навигация и правки через serena-инструменты IDE.
+- Заголовки в файлах [`agents/`](agents/) выровнены: один h1 на файл (название), прежние разделы — h2, вложенные — h3/h4 (линтер markdown не ругается на несколько h1).
+- [`agents/workflow.md`](agents/workflow.md) и [`config/gitignore.host.example`](config/gitignore.host.example): подход к `tmp/` зафиксирован явно — каталог в `.gitignore` каждого репозитория, в git только `tmp/README.md`; для хостов — строки `*tmp*` и `tmp` эталона.
+- [`agents/workflow.md`](agents/workflow.md): раздел «Прод хоста (nginx)» — `/sw.js` отдаётся без кеша (`location = /sw.js` + `expires -1`, а не `add_header`, который глушит заголовки безопасности уровня `server`), root служебных страниц и `error_page`, задержка SSR-правок из-за `expires` на HTML. **Хост:** `tools/prod/*.conf` — свой, сверять `curl -I https://<host>/sw.js` (без `max-age`).
+
 ## [1.9.1] - 2026-12-18
 
 ### Fixed

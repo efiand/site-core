@@ -1,8 +1,3 @@
----
-description: Организация и написание тестов site-core
-alwaysApply: true
----
-
 # Тестирование site-core
 
 - Runner: `node --test --test-isolation=process "test/**/*.spec.js"`; перед CI — `npm run lint`.
@@ -15,8 +10,8 @@ alwaysApply: true
 - [`test-helpers/dom-fixture.js`](test-helpers/dom-fixture.js) — generic `setupDomFixture` / `teardownDomFixture` на `happy-dom`; project-specific wrapper — в хосте.
 - [`test-helpers/db-teardown.js`](test-helpers/db-teardown.js) — `useDbTeardown()` для spec с MySQL.
 - [`test-helpers/integration-fixture.js`](test-helpers/integration-fixture.js) — `useIntegrationFixture({ createApp })` (HTTP-сервер, prefetch `buildPages`, `getMarkup`); `registerMarkupValidationTests(fixture)` — BEM, HTML, Open Graph; `getIntegrationBuildPages()` — страницы из `getSiteConfig().buildPages` (по умолчанию без `/sitemap.xml`).
-- [`test-helpers/privacy-route-tests.js`](test-helpers/privacy-route-tests.js) — `registerPrivacyRouteTests(privacyRoute, { hasEmail?, patterns? })`; базовый набор политики — в [`test/test-helpers/privacy-route-tests.spec.js`](../../test/test-helpers/privacy-route-tests.spec.js).
-- [`common/templates/sitemap-xml.js`](common/templates/sitemap-xml.js) — `createSitemapXmlRoute`, `renderSitemap`, `renderSitemapUrl`; см. [`test/templates/sitemap-xml.spec.js`](../../test/templates/sitemap-xml.spec.js).
+- [`test-helpers/privacy-route-tests.js`](test-helpers/privacy-route-tests.js) — `registerPrivacyRouteTests(privacyRoute, { hasEmail?, patterns? })`; базовый набор политики — в [`test/test-helpers/privacy-route-tests.spec.js`](test/test-helpers/privacy-route-tests.spec.js).
+- [`common/templates/sitemap-xml.js`](common/templates/sitemap-xml.js) — `createSitemapXmlRoute`, `renderSitemap`, `renderSitemapUrl`; см. [`test/templates/sitemap-xml.spec.js`](test/templates/sitemap-xml.spec.js).
 
 ## Хосты
 

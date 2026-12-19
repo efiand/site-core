@@ -1,9 +1,6 @@
----
-description: Именование, порядок, комментарии и стиль JavaScript
-alwaysApply: true
----
+# Стиль кода
 
-# Именование
+## Именование
 
 - Булевы переменные и свойства — с префиксом `is*` (`isDev`, `isApi`) или `has*`, если по смыслу лучше «есть/подключено» (`hasPagesCache`), а не состояние (`isAuthorized`).
 - Обработчики событий — `on*` (`onMessage`), не `*Handler`.
@@ -15,12 +12,12 @@ alwaysApply: true
 - Намеренно неиспользуемые привязки — имя с префиксом `_` (`_removedEntry`), не голый `_`.
 - **Юникод:** типографские символы (`«»`, неразрывный пробел, тире) — **литералами** в исходнике везде: JS, CSS, HTML-шаблоны. Не HTML-entities (`&nbsp;`, `&laquo;`) и не `\uXXXX`-escape.
 
-# Константы модуля
+## Константы модуля
 
 - **UPPER_SNAKE_CASE** — скалярные литералы и неизменяемые таблицы.
 - **camelCase** — реестры (`version` → `version.CSS`), объекты-сервисы (`log`).
 
-# Кеш-бастинг (хосты)
+## Кеш-бастинг (хосты)
 
 Реестр `version` в `app/common/configure-site.js` хоста + `buildAssetQuery()` из [`common/lib/asset-version.js`](common/lib/asset-version.js) → `?v=N&core=X.Y.Z`.
 
@@ -29,9 +26,9 @@ alwaysApply: true
 - Новый ключ `version.*` — вместе с использованием в шаблоне и явной привязкой к файлам в этом списке (дополнения — в rules хоста при нестандартных путях).
 - Не инкрементируй, если связанные файлы не менялись; не дублируй инкремент в тех же правках.
 
-# Порядок в модуле
+## Порядок в модуле
 
-- **`/// <reference path="…" />`** — в начале файла (до импортов), если модуль использует именованные типы из [`types/`](../types/) или colocated `.d.ts`; для shared-типов — обычно `../types/index.d.ts` в `tools/`, `/// <reference path="../../types/index.d.ts" />` в `common/` / `server/` / `test/`.
+- **`/// <reference path="…" />`** — в начале файла (до импортов), если модуль использует именованные типы из [`types/`](types/) или colocated `.d.ts`; для shared-типов — обычно `../types/index.d.ts` в `tools/`, `/// <reference path="../../types/index.d.ts" />` в `common/` / `server/` / `test/`.
 - **Импорты** — после reference (Biome `organizeImports`); именованные specifiers в `import { … }` — по алфавиту (`identifierOrder: lexicographic`).
 - **Константы** — после импортов; блоки модульных `const` / `export const` с именами **UPPER_SNAKE_CASE** (до первой top-level `function`) — **по алфавиту идентификаторов** (пары `CORE_*` / `HOST_*` и другие однотипные — не группировать по роли, сортировать в общем списке: `CORE_BIOME_…` перед `CORE_WORKFLOW_…` перед `HOST_…`); проверка — [`tools/check-const-order.js`](tools/check-const-order.js). Остальные top-level `const` (camelCase, зависимости между объявлениями в CLI) — по конвенции, без автоматической проверки.
 - **Функции** — без `export` у объявления; **между соседними top-level `function` / `async function` — одна пустая строка** (между `}` предыдущей и `/**` следующей; JSDoc и её `function` / `async function` — **без пустой строки между ними**). Только между **объявлениями** функций — не в исполняемом коде и не в шаблонных литералах разметки. Новую top-level `function` / `async function` **сразу** вставляй в алфавитную позицию среди соседних объявлений — не дописывай в конец блока с расчётом «поправлю потом». Biome не покрывает — [`tools/check-function-order.js`](tools/check-function-order.js).
@@ -40,21 +37,21 @@ alwaysApply: true
 - **Top-level исполняемый код** — после функций, до `export { … }`; в `tools/` — в конце файла перед экспортом.
 - **Свойства в деструктуризации** параметров — по алфавиту (включая порядок полей в `@type`-сигнатуре функции).
 
-# Комментарии
+## Комментарии
 
 - JSDoc у экспортируемых функций — когда добавляет описание, именованный тип (`LayoutData`, `RouteMethod`) или неочевидный возврат.
 - Не дублируй типы, видимые из дефолтов и сигнатуры (пример: `renderInnerPage({ heading = '', pathname = '', template = '' } = {})`).
-- **Не добавляй `@type`**, если тип **очевиден из реализации** и `tsc`/IDE выводят его без JSDoc: `function buildQuery() { return \`…\`; }` — не `@type {() => string}`; `const heading = 'Заголовок'` — не `@type {string}`; параметры с простым телом и одним `return` литерала/шаблона. Оставляй `@type`, когда без него тип не выводится или нужен именованный тип из [`types/`](../types/) (`RouteMethod`, `SitemapPage`, union сложнее веток, `processDb<T>`).
-- Именованные типы для `.js` — **`/// <reference />` + `type` / `interface` в [`types/`](../types/)** (тематический `.d.ts`, подключённый через [`types/index.d.ts`](../types/index.d.ts)) или colocated `.d.ts` у export-модуля. **`@typedef` в `.js` не используй** — вынеси тип в `.d.ts`.
+- **Не добавляй `@type`**, если тип **очевиден из реализации** и `tsc`/IDE выводят его без JSDoc: `function buildQuery() { return \`…\`; }` — не `@type {() => string}`;`const heading = 'Заголовок'` — не `@type {string}`; параметры с простым телом и одним`return` литерала/шаблона. Оставляй `@type`, когда без него тип не выводится или нужен именованный тип из [`types/`](types/) (`RouteMethod`,`SitemapPage`, union сложнее веток,`processDb<T>`).
+- Именованные типы для `.js` — **`/// <reference />` + `type` / `interface` в [`types/`](types/)** (тематический `.d.ts`, подключённый через [`types/index.d.ts`](types/index.d.ts)) или colocated `.d.ts` у export-модуля. **`@typedef` в `.js` не используй** — вынеси тип в `.d.ts`.
 - Типизацию функций — одним `@type` с сигнатурой `(params) => Return`, не отдельными `@param` / `@returns`; строка `@type` не длиннее `lineWidth` из [`config/biome.core.json`](config/biome.core.json) (120). Не влезает — именованный тип в [`types/`](types/) и короткий `@type {(…) => TypeName}`; крайний случай — `@param` / `@returns`. Объектный тип в одной сигнатуре — inline в `@type`, без `@typedef`.
 - `@type` оставляй, когда без него тип не выводится: `.d.ts`-тип, `typeof` от константы, union сложнее дефолтов, generic-вызов (`processDb<SitemapPage[]>(…)`).
-- Между текстовым описанием и тегами JSDoc — пустая строка (` *` на отдельной строке).
-- **Перед закрывающим ` */` внутри JSDoc пустой строки быть не должно** — тег `@type` / `@param` / `@returns` сразу над ` */`.
-- Однострочный `/** @type {…} */` — открытие и ` */` на **одной** строке; не разрывать ` */` на следующую. Комментарий и типизируемая сущность (`function`, `const`, `return …`) — **соседние строки**, без пустой строки между ними. Проверка [`check-function-order.js`](tools/check-function-order.js) — только block-JSDoc перед top-level `function`, не inline-cast и не вложенные объявления.
+- Между текстовым описанием и тегами JSDoc — пустая строка (`*` на отдельной строке).
+- **Перед закрывающим `*/` внутри JSDoc пустой строки быть не должно** — тег `@type` / `@param` / `@returns` сразу над `*/`.
+- Однострочный `/** @type {…} */` — открытие и `*/` на **одной** строке; не разрывать `*/` на следующую. Комментарий и типизируемая сущность (`function`, `const`, `return …`) — **соседние строки**, без пустой строки между ними. Проверка [`check-function-order.js`](tools/check-function-order.js) — только block-JSDoc перед top-level `function`, не inline-cast и не вложенные объявления.
 - Проверка JSDoc — [`tools/check-function-order.js`](tools/check-function-order.js) (Biome не покрывает).
 - Внутри функций — обычные комментарии там, где JSDoc не сработает.
 
-# JavaScript и DOM
+## JavaScript и DOM
 
 - Объявляй функции через `function`; стрелочные — для колбэков.
 - IE не поддерживаем: современные API без fallback'ов.
@@ -66,9 +63,9 @@ alwaysApply: true
 - Не заводи алиас без добавленной ценности: `const pages = STATIC_PAGES` — используй импорт напрямую.
 - В пользовательском тексте — Unicode (`☹`, `→`, `…`), не ASCII-замены.
 
-# Шаблонные литералы разметки
+## Шаблонные литералы разметки
 
-- Перед литералом с HTML, XML, SQL, CSS или JS (фрагмент другого языка внутри шаблонной строки) — `/* css */`, `/* html */`, `/* js */`, `/* sql */` или `/* xml */`; подсветка в IDE — расширение [`es6-string-html`](https://marketplace.visualstudio.com/items?itemName=Tobermory.es6-string-html) в [`.vscode/extensions.json`](../.vscode/extensions.json).
+- Перед литералом с HTML, XML, SQL, CSS или JS (фрагмент другого языка внутри шаблонной строки) — `/* css */`, `/* html */`, `/* js */`, `/* sql */` или `/* xml */`; подсветка в IDE — расширение [`es6-string-html`](https://marketplace.visualstudio.com/items?itemName=Tobermory.es6-string-html) в [`.vscode/extensions.json`](.vscode/extensions.json).
 - Тег — только если содержимое литерала действительно на этом языке (разметка, SQL, генерируемый модуль, `@font-face` и т.п.); не для URL, путей, JSON и log-сообщений.
 - В тестах — те же теги для фикстур (`writeFileSync`, `innerHTML`, …), если строка содержит код поддерживаемого языка.
 - Многострочная разметка — отступы по вложенности тегов (табами).
@@ -76,7 +73,7 @@ alwaysApply: true
 - XML: объявление `<?xml …?>` — сразу после открывающей `` ` ``, без отступа в начале строки; дальше — обычные отступы.
 - **Порядок атрибутов в HTML:** `class` — первым (если есть); затем остальные атрибуты **со значением** (`type`, `href`, `role`, `aria-*`, `datetime`, …); в конце — `data-*` и булевы атрибуты без значения (`hidden`, `disabled`, `defer`, …). Пример: `<button class="modal__close" type="button" aria-label="…" data-modal-close>`.
 
-# CSS (BEM)
+## CSS (BEM)
 
 - Блоки хоста — `src/client/css/blocks/{block}.css`; общие слои — `common/` (`global.css`, `helpers.css`, `keyframes.css`, `fonts.generated.css`); CSS из core — `blocks/*.core.css` ([`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css) на хосте через symlink postinstall).
 - В `blocks/{block}.css` — **только классы своего блока**: `.block`, `.block__element`, `.block--modifier`, при необходимости `.block[hidden]` для состояния видимости.
@@ -94,7 +91,7 @@ alwaysApply: true
 - Исключение: голые теги и псевдоклассы внутри **своего** элемента (`.promo__addition a`, `.tariffs__note:empty`) — допустимы.
 - Разметку проверяет `posthtml-bem-linter` в интеграционных тестах хоста; правила файлов и селекторов — вручную при review.
 
-# Архитектура site-core
+## Архитектура site-core
 
 - `common/` — код без Node-only зависимостей + SSR-шаблоны.
 - `server/` — серверная логика, npm runtime (mysql, typograf, …).
@@ -103,7 +100,7 @@ alwaysApply: true
 - Импорты **внутри site-core**: `#core/common/*`, `#core/server/*`, `#core/client/*`, `#core/test-helpers/*`.
 - Хосты импортируют те же `#core/…` specifiers через `package.json` `imports`.
 
-# Архитектура SSR (хосты)
+## Архитектура SSR (хосты)
 
 - `app/common/` — константы, утилиты без Node-only deps, HTML-шаблоны (`templates/`), статический контент страниц (`data/`).
 - `app/server/` — маршруты (`routes/`), серверная логика (`lib/`). Node/npm-only утилиты — в `app/server/lib/`, не в `app/common/lib/`.
@@ -123,7 +120,7 @@ alwaysApply: true
 - **`configure-site.js`:** side-effect init — в хосте: `app/server/lib/app.js` (`configure-site`, `setSiteConfig({ routes })`); client — `src/client/entries/main.js`. `port`/`host`/`routes` — [`getSiteConfig()`](common/lib/site-config.js); порт только из `DEV_PORT` (dev) или `PORT` (preview/prod/systemd).
 - **HTTP-сервер:** [`createHttpServer`](server/lib/http-server.js) — `port?`, `renderPage`, `renderErrorPage`, `middleware?`; внутри — [`createStandardRouteDispatcher`](server/lib/route-dispatcher.js) (`resolveRequest?`, [`resolvePathnamePrefix`](server/lib/route-dispatcher.js) для path-зеркал). [`closeApp`](server/lib/http-server.js), `getAppHost`, `waitForApp`; хостовый `app.js` — только `createApp`.
 
-# Линтинг и типы
+## Линтинг и типы
 
 - Единый Biome-пресет: [`config/biome.core.json`](config/biome.core.json) — и site-core, и хосты (`extends` только его). Хост: `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]`.
 - Пиши код по этому пресету; при конфликте соглашений — **сначала Biome**, затем правила проекта.
@@ -131,41 +128,41 @@ alwaysApply: true
 - Именование (`is*` / `has*`, `on*`, `*Element`, `render*`, UPPER_SNAKE vs camelCase у `export const`, запрет `btn`, `*Handler`, однобуквенных имён вне `i`/`j`/`k`, `_` для discard) Biome **не** покрывает — следи вручную по разделу «Именование».
 - **Assist** (`biome check --write`, `npm run lint-format`): `organizeImports` — алфавит specifiers в `import { … }`; `useSortedKeys` — алфавит ключей в объектных литералах и **JSON-конфигах** (`tsconfig.json`, `package.json`, `biome.json` и т.п.); `useSortedProperties` — порядок CSS-свойств (recess-order; **`**/vendors/**` исключены**). После правок — прогоняй `lint-format`, иначе pre-commit/CI поймает расхождение (например, порядок ключей в `tsconfig.json`).
 - **Hex в CSS** — полные 6-значные (`#cccccc`, не `#ccc`); Biome не покрывает — [`check-css-hex`](tools/check-css-hex.js) в `lint-static-check`.
-- **Временные файлы агента** — в `tmp/` корня репозитория; см. [`workflow-core.mdc`](workflow-core.mdc) («tmp/»); не в `tools/` и не в tracked-путях.
+- **Временные файлы агента** — в `tmp/` корня репозитория; см. [`workflow.md`](workflow.md) («tmp/»); не в `tools/` и не в tracked-путях.
 - **Порядок функций** — top-level `function` / `async function` по алфавиту и **пустая строка между соседними объявлениями** (перед `/**` следующей функции; JSDoc не отрывать от `function`); не в теле функций, не в шаблонах HTML/XML/SQL; проверка — [`tools/check-function-order.js`](tools/check-function-order.js) (Biome не покрывает). **Роуты** (`**/routes/**`): хелперы — **после** `const`/`*Route`, перед `export { … }` (hoisting); среди хелперов — алфавит. Colocated `.d.ts`: `declare function` — тот же порядок, что `export { … }` в `.js` (если набор имён совпадает), иначе по алфавиту; там же.
 - **Порядок констант** — UPPER_SNAKE-блоки top-level `const` до первой `function`; `declare const` в colocated `.d.ts` — по алфавиту; проверка — [`tools/check-const-order.js`](tools/check-const-order.js) в `lint-static-check`.
 - **Порядок типов** — `types/**/*.d.ts`, `src/types/**/*.d.ts`: объявления и поля object type / interface — по алфавиту (UTF-16 code unit, как Sort Lines в IDE); `types/index.d.ts` — reference path по алфавиту; проверка — [`tools/check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
 - Логирование — через [`log`](common/lib/log.js), не `console.*` (кроме тестов, реализации `log`, CLI в `tools/*`; [`tools/upgrade-github-actions.js`](tools/upgrade-github-actions.js) — `console.info` при обновлении actions).
 
-## Скрипты
+### Скрипты
 
 | | **site-core** | **хост** |
-|--|---------------|----------|
+| -- | --------------- | ---------- |
 | type-check | `npm run type-check` (`ensure-generated-fonts` + `tsc -p ./tsconfig.json`) | `npm run type-check` → `site-core-type-check` ([`tools/type-check.js`](tools/type-check.js), `resolveBin`) |
 | lint | `npm run lint` | `npm run lint` → `site-core-lint` |
 | lint-format | `npm run lint-format` | `npm run lint-format` → `site-core-lint --write` |
 
 Оба `lint*` = `lint-static-check` + `biome check` (у `lint-format` — с `--write`). `lint-static-check` = `npm run type-check` + `check-function-order` + `check-const-order` + `check-type-order` + `check-css-hex`; на хосте — [`tools/lint-static-check.js`](tools/lint-static-check.js) через `site-core-lint`.
 
-## Workflow
+### Workflow
 
 - **После правок** — `npm run lint-format` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order, check-const-order, check-type-order) + `biome check --write`. Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
 - **Не завершай задачу с правками кода**, пока не прогнал `lint-format` / `lint` — порядок функций, JSDoc, алфавит ключей в JSON и `organizeImports` легко пропустить при написании; pre-commit и CI поймают то же самое.
-- **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Подробнее — [`workflow-core.mdc`](workflow-core.mdc) («Релиз site-core» → `package-lock.json`).
-- CI и pre-commit — `npm run lint` / `npm run lint-format` + `npm test` (см. [`workflow-core.mdc`](workflow-core.mdc)).
+- **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Подробнее — [`workflow.md`](workflow.md) («Релиз site-core» → `package-lock.json`).
+- CI и pre-commit — `npm run lint` / `npm run lint-format` + `npm test` (см. [`workflow.md`](workflow.md)).
 
-## Pre-commit
+### Pre-commit
 
 - **site-core:** `"pre-commit": ["lint-format", "test"]` — hook ставит `@fastify/pre-commit` при `npm install` (штатный `install.js`).
-- **Хост:** то же поле + скрипты `lint-format` / `test`; hook — [`tools/install-pre-commit.js`](../tools/install-pre-commit.js) через `site-core-postinstall` (workaround для nested-пакета и `file:`-link). Отдельный `@fastify/pre-commit` в devDependencies **не нужен**. Эталон — [`config/package.host.example.json`](../config/package.host.example.json).
+- **Хост:** то же поле + скрипты `lint-format` / `test`; hook — [`tools/install-pre-commit.js`](tools/install-pre-commit.js) через `site-core-postinstall` (workaround для nested-пакета и `file:`-link). Отдельный `@fastify/pre-commit` в devDependencies **не нужен**. Эталон — [`config/package.host.example.json`](config/package.host.example.json).
 
-## TypeScript
+### TypeScript
 
-- [`types/index.d.ts`](types/index.d.ts) — **entrypoint** типов: только `/// <reference path="…" />` на доменные `.d.ts`, **по алфавиту path**; в global-файлах без `export {}` и `import type`. Именованные типы для JS-модулей — здесь, не через `@typedef` в `.js`. В [`biome.core.json`](../config/biome.core.json) для `types/**/*.d.ts` отключён `noUnusedVariables`: LSP Biome (`domains.project`) не связывает global-типы с JSDoc в `.js`, CLI и `tsc` — ок.
+- [`types/index.d.ts`](types/index.d.ts) — **entrypoint** типов: только `/// <reference path="…" />` на доменные `.d.ts`, **по алфавиту path**; в global-файлах без `export {}` и `import type`. Именованные типы для JS-модулей — здесь, не через `@typedef` в `.js`. В [`biome.core.json`](config/biome.core.json) для `types/**/*.d.ts` отключён `noUnusedVariables`: LSP Biome (`domains.project`) не связывает global-типы с JSDoc в `.js`, CLI и `tsc` — ок.
 - **`types/**/*.d.ts` (site-core) и `src/types/**/*.d.ts` (хост):** top-level `type` / `interface` / `namespace` / `declare const` — **по алфавиту** идентификаторов; поля object type / interface — **по алфавиту** (лексикографически по UTF-16 code unit, как Sort Lines в IDE; **не** `localeCompare`); имена параметров во вложенных function type не считаются. Проверка — [`check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
-- Хост в `tsconfig.json`: `extends` — [`config/tsconfig.base.json`](config/tsconfig.base.json) + [`config/tsconfig.host.json`](config/tsconfig.host.json); `include` — [README](../README.md); **не дублируй** `exclude` из `tsconfig.host.json`.
+- Хост в `tsconfig.json`: `extends` — [`config/tsconfig.base.json`](config/tsconfig.base.json) + [`config/tsconfig.host.json`](config/tsconfig.host.json); `include` — [README](README.md); **не дублируй** `exclude` из `tsconfig.host.json`.
 
-## Расширение типов хостом
+### Расширение типов хостом
 
 Базовые SSR/роутинг-типы в core — **`interface`**, не `type` (`LayoutData`, `RouteParams`), без полей, специфичных для одного хоста.
 
@@ -173,17 +170,17 @@ alwaysApply: true
 
 ```typescript
 declare global {
-	interface LayoutData {
-		/** Пример host-only поля; у raskatov — `isManuscript`, у efiand — свои при необходимости */
-		isFeatureEnabled?: boolean;
-	}
+ interface LayoutData {
+  /** Пример host-only поля; у raskatov — `isManuscript`, у efiand — свои при необходимости */
+  isFeatureEnabled?: boolean;
+ }
 }
 export {};
 ```
 
 TypeScript смержит декларации с core. То же для `RouteParams`, `CreateAppOptions` и т.п. — только дополнительные поля, без копирования базы.
 
-## Конфигурация хоста
+### Конфигурация хоста
 
 **`get*` / `set*`:** `get*` — только чтение, без побочных эффектов; `set*` — только запись, `void` (после патча — отдельный `get*`).
 
@@ -201,12 +198,12 @@ TypeScript смержит декларации с core. То же для `RouteP
 
 [`renderDocumentTitle`](common/templates/document-title.js) — `parts.filter(Boolean)` + `projectTitle` из `getSiteConfig()`, разделитель ` | `; пустой `parts` → только project title.
 
-## Colocated `.d.ts` (subpath-импорты)
+### Colocated `.d.ts` (subpath-импорты)
 
 Для **каждого export-модуля** в `common/`, `server/`, `client/`, `test-helpers/`, который хост импортирует как `#core/…` или `site-core/…`, — **`.d.ts` рядом с `.js`** (не в `types/`). Global-типы (`LogLevel`, `RouteParams`, …) — в `types/` + `/// <reference />` в colocated-файле.
 
 | Элемент | Правило |
-|---------|---------|
+| --------- | --------- |
 | Именование | то же имя, что у `.js`: `cookie-consent.js` → `cookie-consent.d.ts` |
 | Global-типы | `/// <reference path="…/types/index.d.ts" />` в начале, если нужны типы из `types/` |
 | Функции | `declare function fn(params): Return;` — по алфавиту; если набор совпадает с `export { … }` в `.js`, порядок declare = export. Проверка — [`check-function-order.js`](tools/check-function-order.js) |
