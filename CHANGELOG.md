@@ -2,6 +2,14 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.10.3] - 2026-12-20
+
+### Changed
+
+- [`client/css/common/global.core.css`](client/css/common/global.core.css): `._separated`/`._separated-lg` — с `!important`. **Хост:** собственные `._separated`-правила не нужны; микс теперь побеждает внутренний ритм блока (`.content p:not(:first-child)`), раньше специфичность (0,2,1) перебивала хелпер (0,1,0) и разделитель сцен схлопывался.
+- [`client/css/blocks/content.core.css`](client/css/blocks/content.core.css): внутри `--prose` межэлементный ритм гасится (`--content-spacing: 0` на модификаторе) — разделителем абзацев служит абзацный отступ, `margin-top` сверху лишь разрывает выровненный текст. Выравнивание `--prose` — через переменную `--content-prose-text-align` (дефолт `justify`). **Хост:** raskatov.efiand.ru — `--content-prose-text-align: start` в рукописи (там не было `justify`) и `--content-spacing: 0` в обеих редакциях (строки стихов и сказок идут впритык, разделитель — `._separated`); у aromachef.ru `--prose` не используется, его ритм `1rem` не затронут.
+- Хосты не держат стилей по классу `.content`: raskatov.efiand.ru — `src/client/css/blocks/content.css` и `manuscript/blocks/content.css` удалены, роль узла в потоке — БЭМ-миксы родительского блока в `layout.css` обеих редакций (`.layout__text` — `flex-grow: 1` и print-склейка, `.layout__verse` — `display: table; margin-inline: auto`), efiand.ru — карточка переехала в собственный блок `blocks/card.css` (`.content card` в `app/server/routes/privacy.js`). `.content--intro` (позиционный `margin-bottom`) не вводится: разрыв после блока задаёт следующий элемент (в рукописи — `.layout__text + .layout__title { margin-top: 1.5rem }` в `manuscript/blocks/layout.css`); у блока `.content` внешних маржинов нет ни в одном хосте.
+
 ## [1.10.2] - 2026-12-20
 
 ### Added

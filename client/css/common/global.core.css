@@ -65,11 +65,13 @@ source {
 }
 
 ._separated {
-	margin-top: var(--separated-margin, 1.5rem);
+	/* biome-ignore lint/complexity/noImportantStyles: geometry helper must win over block-internal rhythm */
+	margin-top: var(--separated-margin, 1.5rem) !important;
 }
 
 ._separated-lg {
-	margin-top: var(--separated-margin-lg, 3rem);
+	/* biome-ignore lint/complexity/noImportantStyles: geometry helper must win over block-internal rhythm */
+	margin-top: var(--separated-margin-lg, 3rem) !important;
 }
 
 ._small {
