@@ -1,11 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+	CORE_CONTENT_CSS_REL,
 	CORE_COOKIE_CONSENT_CSS_REL,
 	CORE_EDITOR_CSS_REL,
+	CORE_FORMS_CSS_REL,
 	CORE_GLOBAL_CSS_REL,
+	HOST_CONTENT_CSS_REL,
 	HOST_COOKIE_CONSENT_CSS_REL,
 	HOST_EDITOR_CSS_REL,
+	HOST_FORMS_CSS_REL,
 	HOST_GLOBAL_CSS_REL,
 } from '../../common/constants/host-runtime-css.js';
 
@@ -27,8 +31,10 @@ const DEFAULT_LINKS = [
 
 const HOST_BIOME_BIN_PREFIX = './node_modules/site-core/node_modules/@biomejs/';
 const HOST_CORE_CSS_LINKS = [
+	{ link: HOST_CONTENT_CSS_REL, target: CORE_CONTENT_CSS_REL },
 	{ link: HOST_COOKIE_CONSENT_CSS_REL, target: CORE_COOKIE_CONSENT_CSS_REL },
 	{ link: HOST_EDITOR_CSS_REL, target: CORE_EDITOR_CSS_REL },
+	{ link: HOST_FORMS_CSS_REL, target: CORE_FORMS_CSS_REL },
 	{ link: HOST_GLOBAL_CSS_REL, target: CORE_GLOBAL_CSS_REL },
 ];
 const HOST_WORKFLOW_SCHEMA = './node_modules/site-core/config/github-workflow.schema.json';

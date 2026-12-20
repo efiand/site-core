@@ -62,6 +62,18 @@ describe('Общее/Страница', () => {
 		assert.match(html, /href="\/favicon\.svg"/);
 	});
 
+	test('createRenderPage по умолчанию рендерит og:image /images/og.webp 1200×630', async () => {
+		const renderPage = createRenderPage({
+			renderLayout: () => '',
+		});
+
+		const html = await renderPage({ pageTemplate: '', pathname: '/' });
+
+		assert.match(html, /property="og:image" content="\/images\/og\.webp"/);
+		assert.match(html, /property="og:image:width" content="1200"/);
+		assert.match(html, /property="og:image:height" content="630"/);
+	});
+
 	test('createRenderPage берёт faviconPrefix из вызова renderPage', async () => {
 		const renderPage = createRenderPage({
 			renderLayout: () => '',
@@ -107,6 +119,21 @@ describe('Общее/Страница', () => {
 
 		assert.match(html, /<title>Михаилу Лермонтову \| Стихотворения \| example \(тест\)<\/title>/);
 		assert.match(html, /property="og:title" content="Михаилу Лермонтову \| Стихотворения \| example \(тест\)"/);
+	});
+
+	test('createRenderPage не добавляет пустой documentTitleSuffix к заголовку', async () => {
+		const renderPage = createRenderPage({
+			documentTitleSuffix: '',
+			renderLayout: () => '',
+		});
+
+		const html = await renderPage({
+			heading: 'Стихотворения',
+			pageTemplate: '',
+			pathname: '/mad/1',
+		});
+
+		assert.match(html, /<title>Стихотворения \| example<\/title>/);
 	});
 
 	test('createRenderPage поддерживает getPageAssetsOptions и ogPathname', async () => {

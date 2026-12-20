@@ -18,10 +18,7 @@ type CreateRenderInlinePageAssetsOptions = {
 
 type CreateRenderPageOptions = {
 	adminPathnamePrefix?: string;
-	defaultOgImage?: string;
-	defaultOgImageHeight?: number;
-	defaultOgImageWidth?: number;
-	/** Суффикс `<title>` и `og:title` (например, «(режим рукописи)»). */
+	/** Суффикс `<title>` и `og:title` (например, «(режим рукописи)»); по умолчанию пустой — не добавляется. */
 	documentTitleSuffix?: string;
 	faviconPrefix?: string;
 	fonts?: Iterable<string>;
@@ -31,6 +28,10 @@ type CreateRenderPageOptions = {
 	headExtras?: string;
 	htmlLang?: string;
 	htmlPrefix?: string;
+	/** Путь og-изображения сайта — `/images/og.webp` (1200×630); хост должен содержать файл; постранично — `renderPage({ ogImage })`. */
+	ogImage?: string;
+	ogImageHeight?: number;
+	ogImageWidth?: number;
 	/** Контент страницы внутри `<body>`; **без** `<body>`, Metrika и `<html>`. */
 	renderLayout: (data: LayoutData) => string;
 	renderPageAssetsFn?: RenderPageAssetsFn;

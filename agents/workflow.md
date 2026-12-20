@@ -173,12 +173,14 @@ jobs:
 
 ## Прод хоста (nginx)
 
-Конфиг сервера (`tools/prod/*.conf`) — в git **хоста**: core не знает ни имён доменов, ни путей VPS и не генерирует его (см. «site-core и consumer-проекты»). Пути указывают на `.../current/` — symlink, который [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml) перекидывает на каталог нового релиза.
+Конфиг сервера (`tools/prod/*.conf`) — в git **хоста**: core не знает ни имён доменов, ни путей VPS и не генерирует его (см. «site-core и consumer-проекты»). Переносится вручную из эталона [`config/nginx.host.example.conf`](../config/nginx.host.example.conf). Пути указывают на `.../current/` — symlink, который [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml) перекидывает на каталог нового релиза.
 
 - **`/sw.js` — без кеша.** Core пишет `sw.js` на статической сборке; обновление service worker браузер проверяет запросом по URL скрипта, поэтому `max-age` (в том числе из общего `location ~* \.(…|js|…)$`) откладывает вступление нового релиза на весь срок кеша. Нужен точный `location = /sw.js` с `expires -1;` — даёт `Cache-Control: no-cache` и сохраняет `ETag`, так что неизменившийся скрипт отвечает 304.
 - **`add_header` внутрь location не наследуется:** достаточно одного `add_header` в location, и заголовки уровня `server` (CSP, `X-Content-Type-Options`, `Referrer-Policy`, …) на таких ответах исчезают. Кеш-политику в location задавай через `expires`; `add_header` оставляй там, где headers уровня server осознанно не нужны, — и тогда повторяй нужные явно.
 - **Служебные страницы** — `location ^~ /__ { internal; }` с `root` на `…/current/app` (не `public`) и `error_page 404 /__/404/index.html; error_page 500 502 503 504 /__/update/index.html;`.
 - **Бандлы** (`/bundles/*`) перекачиваются сами: версия в query (`?v=N&core=X.Y.Z`) меняется при bump `version.CSS`/`version.JS`, поэтому долгий `expires` им безвреден. Для HTML тот же `expires` означает, что правка SSR-разметки доходит до вернувшихся посетителей с задержкой; stale-while-revalidate в `sw.js` сглаживает это только там, где worker уже установлен.
+
+**Деплой nginx не перезапускает** — он лишь кладёт релиз и переключает `current`; правку конфига применять вручную: `nginx -t && nginx -s reload`.
 
 **Хост:** после подключения core-ассета, которому нужен свежий ответ (`sw.js`), проверять `curl -I https://<host>/sw.js` — в ответе не должно быть `max-age`.
 
@@ -203,7 +205,7 @@ site-core **не знает** конкретных репозиториев-са
 
 ## Миграция consumer-проекта на site-core
 
-При переносе consumer-проекта на shared-пакет — по шагам (можно частями, `npm run lint-format` после каждого):
+При переносе consumer-проекта на shared-пакет — по шагам (можно частями, `npm run lint:fix` после каждого):
 
 | Шаг                  | Что сделать                                                                                                                                                                                             |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -216,7 +218,8 @@ site-core **не знает** конкретных репозиториев-са
 | package.json (legacy) | Удалить `"main"`, `"name"` (не в [`package.host.example.json`](config/package.host.example.json)); удалить `app/server/main.js` — обёртка для `node .`, site-core её не использует                         |
 | postinstall          | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + **pre-commit hook**; `.gitignore` — по [`config/gitignore.host.example`](config/gitignore.host.example), включая `tmp/` (`*tmp*`, `tmp`)                    |
 | Агентские конвенции  | `AGENTS.md` хоста — тонкий роутер на `agents/site-core/` (junction ставит postinstall, в gitignore хоста) + host-only правила в `agents/` хоста; shared-конвенции не дублируются                                |
-| pre-commit           | `"pre-commit": ["lint-format", "test"]` в `package.json` — эталон [`config/package.host.example.json`](config/package.host.example.json); `@fastify/pre-commit` в devDependencies хоста **не нужен** |
+| pre-commit           | `"pre-commit": ["lint:fix", "test"]` в `package.json` — эталон [`config/package.host.example.json`](config/package.host.example.json); `@fastify/pre-commit` в devDependencies хоста **не нужен** |
 | CI (шаг 3)           | Reusable `host-ci.yml` — [`config/ci.host.example.yml`](config/ci.host.example.yml); pin `"site-core": "github:<org>/site-core#X.Y.Z"`                                           |
+| Прод (nginx)         | `tools/prod/main.conf` хоста — по [`config/nginx.host.example.conf`](config/nginx.host.example.conf); деплой nginx не перезапускает, применять вручную (`nginx -t && nginx -s reload`)                                                                 |
 | Релиз site-core      | bump `version` в `package.json` + push в `main` — job `release` в [`ci.yml`](.github/workflows/ci.yml); см. раздел «Релиз site-core»                                                                        |
 | Документация (шаг 3) | В README consumer-проекта — одна ссылка на [README site-core](README.md) (GitHub URL после публикации); без дубля CLI/imports/postinstall                                                                       |

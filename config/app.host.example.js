@@ -17,9 +17,6 @@ function renderErrorPageForStatus(statusCode, message) {
 
 const renderPage = createRenderPage({
 	adminPathnamePrefix: '/admin',
-	defaultOgImage: '/images/og.webp',
-	defaultOgImageHeight: 408,
-	defaultOgImageWidth: 544,
 	renderLayout,
 	resolveRenderLayout: (pathname) => (pathname.startsWith('/admin') ? renderLayoutAdmin : renderLayout),
 	shouldRenderCookieConsent: (pathname) => !pathname.startsWith('/admin'),

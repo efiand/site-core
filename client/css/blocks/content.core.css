@@ -1,0 +1,112 @@
+/* Универсальный блок простого контента: внутренняя стилизация вложенных тегов
+   (типографика, маркеры списков, вертикальный ритм, отступы заголовков).
+   Внешняя геометрия (контейнер/карточка, flex-grow, позиционные margin) — на
+   хостах как БЭМ-микс, не в core. Кастомизация внутреннего — через контракт
+   css-переменных с дефолтами. */
+
+.content p,
+.content li {
+	font-family: var(--content-font-family, inherit);
+	font-size: var(--content-font-size, inherit);
+}
+
+/* Маркеры списков: reboot-слой core обнуляет list-style, поэтому маркер
+   восстанавливается через ::before вне текстового потока (right: calc(100% - …)),
+   а padding-left резервирует под него место в текстовой колонке. */
+.content ul li {
+	position: relative;
+	padding-left: 1rem;
+}
+
+.content ul li::before {
+	position: absolute;
+	top: 0;
+	right: calc(100% - 0.5rem);
+	content: "\2022";
+}
+
+.content ol {
+	counter-reset: list;
+}
+
+.content ol li {
+	position: relative;
+	padding-left: 1.25rem;
+	counter-increment: list;
+}
+
+.content ol li::before {
+	position: absolute;
+	top: 0;
+	right: calc(100% - 0.875rem);
+	content: counter(list) ". ";
+}
+
+/* Двухзначная нумерация: маркер шире — нужен запас под него. */
+.content ol:has(li:nth-child(10)) li {
+	padding-left: 1.75rem;
+}
+
+.content ol:has(li:nth-child(10)) li::before {
+	right: calc(100% - 1.375rem);
+}
+
+/* Вертикальный ритм: отступ между блочными элементами, кроме первого. */
+.content ol:not(:first-child),
+.content ul:not(:first-child),
+.content p:not(:first-child) {
+	margin-top: var(--content-spacing, 1rem);
+}
+
+.content h1,
+.content h2 {
+	margin-bottom: var(--content-heading-margin-bottom, 2rem);
+}
+
+.content h2:not(:first-child) {
+	margin-top: var(--content-heading-margin-top, 3rem);
+}
+
+/* Изображение в начале контента не даёт лишний отступ первому элементу. */
+.content picture:first-child + h2,
+.content picture:first-child + ol,
+.content picture:first-child + ul,
+.content picture:first-child + p {
+	margin-top: 0;
+}
+
+/* Модификаторы внутреннего поведения. Записаны ниже универсальных маркеров при
+   той же вложенности: равная специфичность, победу задаёт порядок источника. */
+
+/* --prose: выровненный текст с абзацным отступом; маркер списка — эм-тире
+   (инлайновый, а не поточный маркер универсального приёма). */
+.content--prose p,
+.content--prose li {
+	text-align: justify;
+	text-indent: 1.25em;
+}
+
+.content--prose ul li,
+.content--poem ul li {
+	padding-left: 0;
+}
+
+.content--prose ul li::before,
+.content--poem ul li::before {
+	position: static;
+	right: auto;
+	content: "—\0020";
+}
+
+/* --poem: стих с висячим отступом (первая строка выступает назад). */
+.content--poem p {
+	padding-left: var(--content-poem-indent, 2rem);
+	text-indent: calc(var(--content-poem-indent, 2rem) * -1);
+}
+
+/* --centered: центрирование без переносов и висячих союзов. */
+.content--centered {
+	text-align: center;
+	hyphens: none;
+	text-wrap: balance;
+}

@@ -2,9 +2,9 @@
 	"dependencies": {
 		"site-core": "github:efiand/site-core#1.1.8"
 	},
-	"pre-commit": ["lint-format", "test"],
+	"pre-commit": ["lint:fix", "test"],
 	"scripts": {
-		"lint-format": "site-core-lint --write",
+		"lint:fix": "site-core-lint --write",
 		"postinstall": "site-core-postinstall",
 		"test": "site-core-run node --import site-core/tools/register-vendors.js --test --test-isolation=process \"test/**/*.spec.js\""
 	}

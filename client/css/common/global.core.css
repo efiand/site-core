@@ -1,6 +1,92 @@
+/* Reboot-слой: единая нормализация во всех хостах (переменные движения,
+   body, обнуление отступов p/списков, сокрытие [hidden]). Хост добавляет своё в
+   common/global.css (поздний слой) — шрифты, цвета, размеры заголовков. */
+html {
+	--scroll-behavior: auto;
+	--transition: none;
+}
+
+body {
+	margin: 0;
+	text-wrap: pretty;
+}
+
+p {
+	margin: 0;
+}
+
+ul,
+ol {
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0;
+	text-wrap: balance;
+}
+
+a,
+button {
+	color: inherit;
+	text-decoration-thickness: from-font;
+	text-decoration-skip-ink: none;
+}
+
+button {
+	margin: 0;
+	font: inherit;
+	cursor: pointer;
+	user-select: none;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+picture,
+source {
+	display: contents;
+}
+
+/* Сокрытие: авторский display перебивает UA-[hidden]; !important гарантирует
+   сокрытие во всех хостах и заменяет поштучные guards вида .block[hidden]. */
+[hidden] {
+	/* biome-ignore lint/complexity/noImportantStyles: hiding must win over author display */
+	display: none !important;
+}
+
+._separated {
+	margin-top: var(--separated-margin, 1.5rem);
+}
+
+._separated-lg {
+	margin-top: var(--separated-margin-lg, 3rem);
+}
+
+._small {
+	font-size: var(--small-font-size, 0.85rem);
+	line-height: var(--small-line-height, 1.5294);
+}
+
 ._visually-hidden {
 	position: fixed;
 	transform: scale(0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		--scroll-behavior: smooth;
+		--transition: 0.3s ease-in-out;
+	}
 }
 
 @media print {

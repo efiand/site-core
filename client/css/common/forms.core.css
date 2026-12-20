@@ -1,0 +1,68 @@
+/* Нормализация форм (opt-in: подключается хостами, у которых есть формы).
+   Базовые ресеты кнопки (шрифт/маржины/курсор/выделение) — в global.core.css,
+   здесь не дублируются. Отличия по хостам (шрифт, паддинги, цвета обводки) —
+   через контракт css-переменных с дефолтами. */
+
+input,
+select,
+textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: var(--input-padding, 0.75rem 1rem);
+	margin: 0; /* Safari */
+	font: inherit;
+	font-family: var(--input-font-family, inherit);
+	color: inherit;
+	outline: 1px solid var(--input-outline-color, currentColor);
+	outline-offset: -1px;
+	background-color: transparent;
+	border: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	outline-width: 2px;
+	outline-color: var(--input-outline-focus-color, currentColor);
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+	outline-color: var(--input-outline-invalid-color, currentColor);
+}
+
+input::placeholder,
+textarea::placeholder {
+	color: inherit;
+	opacity: 0.5;
+}
+
+input[type="number"] {
+	appearance: textfield;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+	margin: 0;
+	appearance: none;
+}
+
+select {
+	appearance: none;
+	cursor: pointer;
+}
+
+textarea {
+	min-height: 3rem;
+	resize: vertical;
+}
+
+._error {
+	color: var(--color-red);
+}
+
+._required::after {
+	color: var(--color-red);
+	content: " *";
+}

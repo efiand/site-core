@@ -19,11 +19,8 @@ import { renderPageAssets } from '#core/common/templates/page-assets.js';
 /** @type {(options: CreateRenderPageOptions) => (data: LayoutData) => Promise<string>} */
 function createRenderPage({
 	adminPathnamePrefix = '',
-	defaultOgImage = '/web-app-manifest-512x512.png',
-	defaultOgImageHeight = 512,
-	defaultOgImageWidth = 512,
 	documentTitleSuffix = '',
-	faviconPrefix: defaultFaviconPrefix = '',
+	faviconPrefix: siteFaviconPrefix = '',
 	fonts: fontsOption,
 	getHtmlPrefix,
 	getPageAssetsOptions,
@@ -31,6 +28,9 @@ function createRenderPage({
 	headExtras = '',
 	htmlLang = 'ru',
 	htmlPrefix = DEFAULT_HTML_PREFIX,
+	ogImage: siteOgImage = '/images/og.webp',
+	ogImageHeight: siteOgImageHeight = 630,
+	ogImageWidth: siteOgImageWidth = 1200,
 	renderLayout,
 	renderPageAssetsFn,
 	resolveRenderLayout,
@@ -42,14 +42,14 @@ function createRenderPage({
 		author,
 		description = getSiteConfig().projectDescription,
 		documentTitle: documentTitleOverride = '',
-		faviconPrefix = defaultFaviconPrefix,
+		faviconPrefix = siteFaviconPrefix,
 		headTemplate = '',
 		heading = '',
 		articleSeries,
 		articleWork,
-		ogImage = defaultOgImage,
-		ogImageHeight = defaultOgImageHeight,
-		ogImageWidth = defaultOgImageWidth,
+		ogImage = siteOgImage,
+		ogImageHeight = siteOgImageHeight,
+		ogImageWidth = siteOgImageWidth,
 		ogPathname,
 		ogType = 'website',
 		pageTemplate = '',
@@ -62,6 +62,7 @@ function createRenderPage({
 		const { author: configAuthor, baseHost, baseUrl, projectTitle } = getSiteConfig();
 		const authorValue = author ?? configAuthor;
 		const siteName = baseHost || projectTitle;
+
 		const layoutData = {
 			articleSeries,
 			articleWork,
@@ -78,9 +79,9 @@ function createRenderPage({
 			webAppTitle,
 			...layoutRest,
 		};
-		const documentTitle =
-			(documentTitleOverride || renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean))) +
-			documentTitleSuffix;
+		const baseDocumentTitle =
+			documentTitleOverride || renderDocumentTitle([title, pathname === '/' ? '' : heading].filter(Boolean));
+		const documentTitle = documentTitleSuffix ? `${baseDocumentTitle}${documentTitleSuffix}` : baseDocumentTitle;
 		const htmlPrefixRaw = getHtmlPrefix ? getHtmlPrefix(layoutData) : htmlPrefix;
 		const htmlPrefixValue = ensureArticleHtmlPrefix(htmlPrefixRaw, ogType);
 		const pageAssetsOptions = getPageAssetsOptions
