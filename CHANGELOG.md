@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.12.1] - 2026-12-26
+
+### Fixed
+
+- [config/nginx.host.example.conf](config/nginx.host.example.conf): `Content-Security-Policy` уровня `server` дополнен `mc.yandex.ru` в `script-src`, `connect-src` и `img-src`. Без домена `script-src 'self'` блокировал `https://mc.yandex.ru/metrika/tag.js` — ошибка «Refused to execute script … (script-src-elem)»; тот же `default-src 'self'` не пропускал репорт hit'ов (XHR/beacon — `connect-src`) и image-фолбэк (`img-src`), поэтому ослабления одной директивы не хватало. Метрика грузится только клиентским init ([`client/lib/init-yandex-metrika.js`](client/lib/init-yandex-metrika.js) → [`client/lib/load-script.js`](client/lib/load-script.js)), поэтому `mc.yandex.ru` нужен на обычных страницах, а в `location ^~ /__` (`internal`) заголовок остаётся строгим. `frame-src`/`child-src` не добавлены: фреймы на сайт не встраиваются, `default-src 'self'` для них достаточно. **Хост:** прод-конфиг (`tools/prod/main.conf`) живёт в git хоста и эталон автоматически не подхватывается — добавить те же три директивы вручную, затем `nginx -t && nginx -s reload` (деплой конфиг не применяет); проверить `curl -I https://<host>/` и попадание визита в счётчик.
+
 ## [1.12.0] - 2026-12-26
 
 ### Added
