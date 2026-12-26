@@ -1,18 +1,11 @@
-type NpmPackageMeta = {
-	dependencies?: Record<string, string>;
-	dist: {
-		integrity: string;
-		tarball: string;
-	};
-	license?: string;
-};
-
-type PackageLockEntry = Record<string, unknown>;
-
-type PackageLockPackages = Record<string, PackageLockEntry>;
-
 type SiteCoreGitPin = {
 	owner: string;
 	repo: string;
 	tag: string;
+};
+
+/** Запись `packages` lockfileVersion 3 про wasm-обёрту rolldown и её подпакеты. */
+type WasmLockEntry = {
+	dependencies?: Record<string, string>;
+	version?: string;
 };

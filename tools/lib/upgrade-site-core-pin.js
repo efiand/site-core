@@ -3,7 +3,6 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js';
 import { resolveBinSpawn } from './resolve-bin.js';
-import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
 import { fetchLatestReleaseTag } from './upgrade-github-actions.js';
 
 const SITE_CORE_WORKFLOW_USES = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
@@ -22,8 +21,6 @@ function reinstallSiteCore(cwd, specifier) {
 	if (result.status !== 0) {
 		process.exit(result.status ?? 1);
 	}
-
-	restoreRolldownWasmLockfile(cwd);
 }
 
 /** @type {(content: string, tag: string) => { changed: boolean, content: string }} */
@@ -90,7 +87,7 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 	}
 
 	reinstallSiteCore(cwd, nextSpecifier);
-	console.info('site-core-upgrade: закоммитьте package-lock.json — npm ci на Linux требует @emnapi/* до postinstall');
+	console.info('site-core-upgrade: закоммитьте package.json и package-lock.json');
 }
 
 /** @type {(specifier: string, tag: string) => string} */

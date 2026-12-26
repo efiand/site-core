@@ -41,7 +41,7 @@ CodeGraph — MCP-сервер структурной навигации по к
 - **Исключение — порядок с `!`:** negation (`!…`) сразу **под** правилом, которое она снимает; без промежуточных строк.
 - **Исключение — зависимые группы:** если порядок важен не для `!`, сначала более широкое правило, затем уточнения (как `public/**/*.html` и `public/*.xml` — обе строки в алфавитном блоке `public/`).
 - **Import нет** — Git не подключает внешний `.gitignore`. Общий блок — эталон [`config/gitignore.host.example`](config/gitignore.host.example); хост держит свой `.gitignore` (синхронизация вручную) + **host-only** строки в конце, тоже по алфавиту.
-- **Junction/postinstall** ([`linkDevConfig`](tools/lib/link-dev-config.js)): `.editorconfig`, `.vscode/extensions.json` — symlink на `node_modules/site-core/`; `.vscode/settings.json` — **генерируется** из [`.vscode/settings.json`](.vscode/settings.json) с путями `biome.lsp.bin` под nested `node_modules/site-core`. **Не коммитить** (`.editorconfig`, `.vscode/*` в gitignore).
+- **Junction/postinstall** ([`linkDevConfig`](tools/lib/link-dev-config.js)): `.editorconfig`, `.vscode/extensions.json` — symlink на `node_modules/site-core/`; `.vscode/settings.json` — **генерируется** из [`.vscode/settings.json`](.vscode/settings.json) с путями `biome.lsp.bin`, `markdownlint.configFile` и `yaml.schemas` под nested `node_modules/site-core`. **Не коммитить** (`.editorconfig`, `.vscode/*` в gitignore).
 - `agents/site-core` — junction на shared-конвенции (из `node_modules/site-core/agents/`), в gitignore хоста; `AGENTS.md` хоста — коммитится: роутер на `agents/site-core/` + host-only правила в `agents/` хоста (и `.qoder/rules/`: `project.md`, `privacy.md`, `testing.md` и т.п.).
 
 ## EditorConfig
@@ -49,43 +49,53 @@ CodeGraph — MCP-сервер структурной навигации по к
 - Канон — [`.editorconfig`](.editorconfig) (`root = true`). Spec **не поддерживает** `include` / `extends`.
 - Хост: symlink `.editorconfig` → `node_modules/site-core/.editorconfig` через postinstall; файл в gitignore.
 
+## Markdownlint
+
+- Пресет — [`config/markdownlint.core.jsonc`](config/markdownlint.core.jsonc); правила и поправки под местные конвенции — [`code-style.md`](code-style.md) («Markdown»). Вход в `lint` / `lint:fix` — [`tools/lint-markdown.js`](tools/lint-markdown.js) (CLI) и [`tools/lib/lint-markdown.js`](tools/lib/lint-markdown.js) (логика).
+- **Доставка до хостов — без symlink.** `site-core-lint` ([`tools/lint.js`](tools/lint.js)) работает из зависимости `site-core`, а либа передаёт пресет абсолютным `--config`, поэтому хосту не нужен ни конфиг в корне, ни ссылка на него: набор правил приезжает вместе с пином. Symlink занял бы имя `.markdownlint-cli2.jsonc`, которым хост настраивается точечно, и перезаписывался бы `postinstall`.
+- Точечная настройка хоста — собственный `.markdownlint-cli2.jsonc` в корне: инструмент находит его сам и перекрывает правила по одному. В отличие от junction'ов из `node_modules`, такой файл **коммитится**.
+- Игнорирование — `gitignore: true`: список берётся из `.gitignore` проверяемого дерева, `tmp/`, `dist/`, `node_modules/` и `agents/site-core` в пресете не перечисляются.
+- Один раз после обновления пина — `npm run lint:fix` в хосте: `--fix` чинит стиль маркеров, пустые строки вокруг заголовков/списков и финальный перевод строки; остальное — правкой вручную.
+
 ## GitHub Actions
 
 **GitHub Actions выполняются только на раннерах GitHub** (`runs-on: ubuntu-latest`), не на сервере хостинга. На VPS нет runner'а, workflow-файлов и npm CI — только статика (nginx) и каталоги релизов.
 
-| Где                                  | Что происходит                                                                                                                        |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Где                                  | Что происходит                                                                                                                                                                             |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Раннер GitHub**                    | checkout, `npm ci`, lint, test, upload-artifact; deploy-job — download artifact, **scp** на хостинг, **ssh** с shell-скриптом; **GitHub Pages** — `upload-pages-artifact` → `deploy-pages` |
-| **Сервер хостинга (VPS)**            | приём файлов по scp; по ssh — `mv …/new → releases/<ts>`, **`ln -sfn … current`**, cleanup старых релизов. Без Actions                |
-| **Локальная машина (`postinstall`)** | junction/symlink dev-конфига (VS Code, EditorConfig) + генерация шрифтов + **git pre-commit hook** + [`restoreRolldownWasmLockfile`](tools/restore-rolldown-wasm-lockfile.js) в lockfile хоста — **не связано** с деплоем |
+| **Сервер хостинга (VPS)**            | приём файлов по scp; по ssh — `mv …/new → releases/<ts>`, **`ln -sfn … current`**, cleanup старых релизов. Без Actions                                                                     |
+| **Локальная машина (`postinstall`)** | junction/symlink dev-конфига (VS Code, EditorConfig) + генерация шрифтов + **git pre-commit hook** — **не связано** с деплоем                                                              |
 
 Symlink `current` на хостинге — обычный `ln -sfn` в shell по ssh, не junction из `site-core-postinstall`.
 
 Обновление `uses:` — [`tools/upgrade-github-actions.js`](tools/upgrade-github-actions.js) (cwd репозитория; только `owner/repo@tag`, не `./` и не reusable `org/repo/.github/workflows/…`).
 
-| Где запускать                     | Что обновляется                                                                                                    |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| **`npm run upgrade` в site-core** | `.github/workflows/` site-core (`ci.yml`, `host-ci.yml`, …) |
-| **`npm run upgrade` в consumer**  | bump git pin `site-core` + `@X.Y.Z` в reusable `uses:`; registry deps; browserslist; rolldown wasm lockfile; локальные `uses: actions/*` |
+| Где запускать                     | Что обновляется                                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`npm run upgrade` в site-core** | `.github/workflows/` site-core (`ci.yml`, `host-ci.yml`, …)                                                                                          |
+| **`npm run upgrade` в consumer**  | bump git pin `site-core` + `@X.Y.Z` в reusable `uses:`; registry deps; browserslist; проверка wasm-поддерева в lockfile; локальные `uses: actions/*` |
 
 - Официальные actions (`actions/*`) — major-тег последнего релиза (`@v6`, не `@v6.0.3`).
 - Сторонние actions — полный тег релиза (`@v1.2.5`).
 - JavaScript-actions должны быть на Node.js 24 (`actions/checkout` и `actions/setup-node` — `@v6+`); composite-actions (`appleboy/*` и т.п.) — последний релиз.
+- **Версия Node.js — в `.nvmrc`:** и в core ([`ci.yml`](../.github/workflows/ci.yml)), и в хосте ([`host-ci.yml`](../.github/workflows/host-ci.yml)) `actions/setup-node` читает её через `node-version-file: .nvmrc`; `node-version` в workflow не дублируется. `setup-node` в reusable workflow берёт файл из **вызывающего** репозитория, поэтому `.nvmrc` коммитит хост — до bump-а пина, иначе шаг упадёт на отсутствующем файле.
 - После обновления в логе CI не должно быть «Node.js 20 actions are deprecated».
 - Ручная правка workflow — только если action не на GitHub Releases или нужен pin ниже latest.
 - **После шага 3:** reusable workflows — pin `@X.Y.Z` в caller; **`npm run upgrade` в consumer** поднимает pin и `uses: …/site-core/…@` по latest GitHub Release.
-- Скрипты `tools/upgrade.js`, `tools/restore-rolldown-wasm-lockfile.js` и `tools/upgrade-github-actions.js` — по разделу «Порядок в модуле» в [`code-style.md`](code-style.md).
+- Скрипты `tools/upgrade.js`, `tools/check-rolldown-wasm-lockfile.js` и `tools/upgrade-github-actions.js` — по разделу «Порядок в модуле» в [`code-style.md`](code-style.md).
+- **Менеджер пакетов — только npm** (`package-lock.json`, `npm ci` во всех workflow). Чужой lock в корне (`pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, `bun.lockb`) уводит шаг browserslist в другой менеджер: `update-browserslist-db` выбирает его по факту наличия файла и проверяет pnpm/bun раньше npm, флага «принудить npm» нет. Предупреждение — `findForeignLockfiles` в [`tools/lib/upgrade.js`](tools/lib/upgrade.js); pnpm 12 на таком шаге падает с `ERR_PNPM_IGNORED_BUILDS` и обрывает `npm run upgrade`, успевая перевести `node_modules` на симлинки в `.pnpm`.
 - **YAML anchors / merge keys** (`<<: *ref`) в workflow **не поддерживаются** GitHub Actions — общую логику выносим в **reusable workflows** (`workflow_call`).
 
 ### Reusable workflows (site-core)
 
 Файлы в [`.github/workflows/`](.github/workflows/):
 
-| Workflow | Назначение |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| [`deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) | artifact → `configure-pages` → [опц. Jekyll] → `upload-pages-artifact` → `deploy-pages` |
+| Workflow                                                                     | Назначение                                                                                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml)       | artifact → `configure-pages` → [опц. Jekyll] → `upload-pages-artifact` → `deploy-pages`                                             |
 | [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml) | на **раннере**: artifact → scp → ssh; на **хостинге**: каталог релиза + `current`; `npm ci` только при `package-lock.json` в релизе |
-| [`host-ci.yml`](.github/workflows/host-ci.yml) | checkout → node → restore `@emnapi/*` в lockfile → `npm ci` → lint → test → upload-artifact |
+| [`host-ci.yml`](.github/workflows/host-ci.yml)                               | checkout → node → `npm ci` → lint → test → upload-artifact                                                                          |
 
 Хост после публикации site-core вызывает через `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. Шаблон caller — [`config/ci.host.example.yml`](config/ci.host.example.yml).
 
@@ -99,8 +109,8 @@ Symlink `current` на хостинге — обычный `ln -sfn` в shell п
 ### Порядок шагов host-ci
 
 1. **Checkout** — `actions/checkout`
-2. **Set up Node.js** — `actions/setup-node`
-3. **Install dependencies** — `pre-npm-ci-restore-lockfile` (git pin site-core) → `npm ci`
+2. **Set up Node.js** — `actions/setup-node` с `node-version-file: .nvmrc` (файл в корне хоста)
+3. **Install dependencies** — `npm ci`
 4. **Lint** — `npm run lint`
 5. **Build & Test** — input `test_command` (по умолчанию `npm test`)
 6. **Upload artifact** — `actions/upload-artifact` (paths — input `artifact_paths`)
@@ -113,12 +123,12 @@ Deploy-github-pages (раннер GitHub): download artifact → `configure-page
 
 Релиз site-core **не использует** deploy-keywords — только **ручной bump** `version` в `package.json`.
 
-| Шаг | Действие                                                                  |
-| --- | ------------------------------------------------------------------------- |
-| 1   | Поднять `"version"` в `package.json` (semver вручную)                   |
-| 2   | Синхронизировать `"version"` в `package-lock.json` (см. ниже)           |
+| Шаг | Действие                                                               |
+| --- | ---------------------------------------------------------------------- |
+| 1   | Поднять `"version"` в `package.json` (semver вручную)                  |
+| 2   | Синхронизировать `"version"` в `package-lock.json` (см. ниже)          |
 | 3   | Дописать секцию в [`CHANGELOG.md`](CHANGELOG.md) (см. ниже)            |
-| 4   | Push в `main`                                                             |
+| 4   | Push в `main`                                                          |
 | 5   | CI: lint + test → job `release` в [`ci.yml`](.github/workflows/ci.yml) |
 
 Job `release`: tag `X.Y.Z` (= `version`) + GitHub Release. Tag **уже есть** — skip, CI зелёный. Auto-bump нет.
@@ -129,6 +139,7 @@ Job `release`: tag `X.Y.Z` (= `version`) + GitHub Release. Tag **уже есть
 
 - Файл в **корне site-core**; формат [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — SemVer.
 - **Перед bump `version`** — `git status` и `git diff` (staged + unstaged): новая секция описывает только изменения, которые войдут в релизный коммит; не переносить в CHANGELOG то, что уже в предыдущем релизе на `main`.
+- **Заголовок секции — готовящийся релиз, новая не создаётся.** Признак: `"version"` в рабочем дереве отличается от `git show origin/main:package.json` (то есть bump в `package.json` / `package-lock.json` уже в дифе) либо секция этой версии уже появляется в `git diff HEAD -- CHANGELOG.md`. Тогда пункт **дописывается в существующую секцию** этой версии в подходящую категорию (`Added` → `Changed` → `Fixed` → `Removed`), заголовок и дата не меняются. `## [Unreleased]` не заводим — в истории site-core таких секций нет. Если готовящегося релиза нет (`version` равна версии на `origin/main`), версию не поднимай: уточни у пользователя, в какой релиз идёт правка.
 - При bump `version` — новая секция `## [X.Y.Z] - YYYY-MM-DD` **сразу под** вводным абзацем (сверху, новые версии выше старых).
 - Категории: `Added`, `Changed`, `Fixed`, `Removed` — только непустые; пункты для **потребителей** (хосты, bin, breaking, заметное поведение CLI), без перечисления каждого внутреннего рефакторинга.
 - **Пути к файлам site-core** — markdown-ссылка от корня репозитория: `[tools/foo.js](tools/foo.js)` (на GitHub ведёт в исходник). Импорт `#core/…` в тексте — ссылка на путь **без** префикса: `#core/common/lib/foo.js` → `[common/lib/foo.js](common/lib/foo.js)`. Файлы **вне** репозитория (шаблоны хоста вроде `app/…`, `src/types/view.d.ts`, `ci.yml` consumer-проекта) — inline-код без ссылки. Если пункт начинается с экспорта или bin без явного пути — дай ссылку на основной файл модуля (например `generateHostFonts` → `tools/generate-host-fonts.js`, `site-core-upgrade` → `tools/upgrade.js`).
@@ -144,12 +155,12 @@ Job `release`: tag `X.Y.Z` (= `version`) + GitHub Release. Tag **уже есть
 
 Deploy-job идёт **после успешного CI по умолчанию**. Маркеры в **commit message** (подстроки):
 
-| Маркер | CI (lint/test) | Deploy |
-| ------ | -------------- | ------ |
-| *(нет)* | ✅ | ✅ |
-| **`[no-deploy]`** | ✅ | ❌ |
-| **`[WIP]`** | ✅ | ❌ |
-| **`[skip`** (`[skip ci]`, `[skip lint]` …) | ❌ | ❌ |
+| Маркер                                     | CI (lint/test) | Deploy |
+| ------------------------------------------ | -------------- | ------ |
+| _(нет)_                                    | ✅             | ✅     |
+| **`[no-deploy]`**                          | ✅             | ❌     |
+| **`[WIP]`**                                | ✅             | ❌     |
+| **`[skip`** (`[skip ci]`, `[skip lint]` …) | ❌             | ❌     |
 
 ```yaml
 jobs:
@@ -160,10 +171,10 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[no-deploy]') && !contains(github.event.head_commit.message, '[WIP]') }}
 ```
 
-| Репозиторий | Деплой |
-| ----------- | ------ |
-| **site-core** | **не деплоится** — релиз по bump `version`, см. «Релиз site-core» |
-| **consumer** | по умолчанию после CI — [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml) (VPS) или [`deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) / self-contained steps в `ci.yml` |
+| Репозиторий   | Деплой                                                                                                                                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **site-core** | **не деплоится** — релиз по bump `version`, см. «Релиз site-core»                                                                                                                                                       |
+| **consumer**  | по умолчанию после CI — [`deploy-static-releases.yml`](.github/workflows/deploy-static-releases.yml) (VPS) или [`deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) / self-contained steps в `ci.yml` |
 
 - Встроенные `[skip ci]` / `[ci skip]` GitHub **отменяют весь workflow** на push — наш `[skip` на job `ci` даёт тот же эффект для caller с `needs: ci`.
 - `[no-deploy]` и `[WIP]` — **кастомные** opt-out **только deploy**; CI всё равно выполняется. `[WIP]` — черновик в `main`: проверить, не выкатывать.
@@ -188,16 +199,16 @@ jobs:
 
 **`site-core-postinstall` не трогает `.github/`** — это разные механизмы:
 
-|                                | postinstall (`linkDevConfig`)                                                                               | GitHub Actions                                                                                                             |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Где**                        | локальная машина разработчика                                                                               | раннеры GitHub + git-репозиторий                                                                                           |
-| **Зачем**                      | junction Cursor/VSCode + генерация шрифтов + **pre-commit hook**                                            | CI, test, deploy (scp/ssh)                                                                                                 |
-| **Почему не symlink workflow** | GitHub при `uses:` читает YAML из **git ref** опубликованного repo, не из `node_modules/site-core` на диске |
-| **Как обновлять**              | `npm run postinstall` после смены шрифтов или `file:../site-core`                                           | workflow в git хоста (шаг 3 — thin caller) + `npm run upgrade` для `uses: actions/*`; reusable — в site-core, pin `@X.Y.Z` |
+|                                | postinstall (`linkDevConfig`)                                                 | GitHub Actions                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| **Где**                        | локальная машина разработчика                                                 | раннеры GitHub + git-репозиторий                                                                                           |
+| **Зачем**                      | junction Cursor/VSCode + генерация шрифтов + **pre-commit hook**              | CI, test, deploy (scp/ssh)                                                                                                 |
+| **Почему не symlink workflow** | linkDevConfig создаёт ссылки в рабочем дереве хоста, и все они в `.gitignore` | GitHub при `uses:` читает YAML из **git ref** опубликованного repo: диск хоста runner не видит                             |
+| **Как обновлять**              | `npm run postinstall` после смены шрифтов или `file:../site-core`             | workflow в git хоста (шаг 3 — thin caller) + `npm run upgrade` для `uses: actions/*`; reusable — в site-core, pin `@X.Y.Z` |
 
 До шага 3 миграции хост **коммитит** self-contained `.github/workflows/ci.yml`. После — caller с `uses: <org>/site-core/.github/workflows/host-ci.yml@X.Y.Z`; junction на `node_modules` CI не заменит.
 
-**`restoreRolldownWasmLockfile` и `npm ci`:** postinstall/`npm run upgrade` дописывают top-level `@emnapi/*` в lockfile хоста (npm на Windows их вырезает). `npm ci` на Linux выполняется **до** postinstall — без этих записей в закоммиченном `package-lock.json` CI падает. После `npm run upgrade` или `postinstall` **закоммитьте** `package-lock.json`. В [`host-ci.yml`](.github/workflows/host-ci.yml) перед `npm ci` — [`pre-npm-ci-restore-lockfile.js`](tools/pre-npm-ci-restore-lockfile.js) (страховка, pin site-core на GitHub).
+**Wasm-поддерево rolldown в lockfile и `npm ci`:** npm на не-wasm ОС вырезает из lockfile optional wasm-поддерево rolldown. Ломающим является **частичный** вырез: запись `@rolldown/binding-wasm32-wasi` осталась, а заявленные в её `dependencies` подпакеты (`@emnapi/*`, `@napi-rs/wasm-runtime`, `@tybys/wasm-util` — набор зависит от версии rolldown) — нет → `npm ci` падает с `EUSAGE … Missing: @emnapi/core@… from lock file` **до** postinstall (проверено на npm 11.16: lock с обёртой без emnapi-записей падает, lock вообще без обёрты — проходит). Отсутствие всей обёрты безопасно. На `rolldown` ≥ 1.5 обёрта зависит только от `@oxc-project/types`, поэтому авто-восстановление (`restoreRolldownWasmLockfile`, `pre-npm-ci-restore-lockfile`) удалено; вместо него — самопроверка [`tools/check-rolldown-wasm-lockfile.js`](tools/check-rolldown-wasm-lockfile.js) в `lint` / `lint:fix` и в конце `npm run upgrade`: ничего не правит, только указывает починить lockfile установкой. Закоммиченный `package-lock.json` после `npm run upgrade` или `postinstall` обязателен и раньше, и сейчас.
 
 ## site-core и consumer-проекты
 
@@ -207,19 +218,19 @@ site-core **не знает** конкретных репозиториев-са
 
 При переносе consumer-проекта на shared-пакет — по шагам (можно частями, `npm run lint:fix` после каждого):
 
-| Шаг                  | Что сделать                                                                                                                                                                                             |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Зависимость          | `"site-core": "file:../site-core"`, `#core/*` imports, `site-core-lint` / `site-core-run` / `site-core-dev`                                                                                             |
-| Biome                | `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]`                                                                                                                         |
-| Экспорты             | Все модули — `export { … }` в конце, имена по алфавиту; см. [`code-style.md`](code-style.md) («Порядок в модуле»)                                                                                                |
-| site-config          | `configure-site.js` + `setSiteConfig({ port, routes })` в `app/server/lib/app.js`; client — `src/client/entries/main.js`                                                                                |
-| app factory          | Тонкий `app.js` через `#core/server/lib/http-server.js` и `route-dispatcher.js`                                                                                                                         |
-| dev                  | `"dev": "site-core-dev"`, `"preview": "site-core-dev --preview"`; `DEV_PORT` / `PORT` в `.env` или CI; Node стартует `tools/dev-server.js` (site-core), `createApp` — динамический import `app/server/lib/app.js` (`SITE_CORE_APP`); `app/server/main.js` / `src/server/main.js` не нужны |
-| package.json (legacy) | Удалить `"main"`, `"name"` (не в [`package.host.example.json`](config/package.host.example.json)); удалить `app/server/main.js` — обёртка для `node .`, site-core её не использует                         |
-| postinstall          | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + **pre-commit hook**; `.gitignore` — по [`config/gitignore.host.example`](config/gitignore.host.example), включая `tmp/` (`*tmp*`, `tmp`)                    |
-| Агентские конвенции  | `AGENTS.md` хоста — тонкий роутер на `agents/site-core/` (junction ставит postinstall, в gitignore хоста) + host-only правила в `agents/` хоста; shared-конвенции не дублируются                                |
-| pre-commit           | `"pre-commit": ["lint:fix", "test"]` в `package.json` — эталон [`config/package.host.example.json`](config/package.host.example.json); `@fastify/pre-commit` в devDependencies хоста **не нужен** |
-| CI (шаг 3)           | Reusable `host-ci.yml` — [`config/ci.host.example.yml`](config/ci.host.example.yml); pin `"site-core": "github:<org>/site-core#X.Y.Z"`                                           |
-| Прод (nginx)         | `tools/prod/main.conf` хоста — по [`config/nginx.host.example.conf`](config/nginx.host.example.conf); деплой nginx не перезапускает, применять вручную (`nginx -t && nginx -s reload`)                                                                 |
-| Релиз site-core      | bump `version` в `package.json` + push в `main` — job `release` в [`ci.yml`](.github/workflows/ci.yml); см. раздел «Релиз site-core»                                                                        |
-| Документация (шаг 3) | В README consumer-проекта — одна ссылка на [README site-core](README.md) (GitHub URL после публикации); без дубля CLI/imports/postinstall                                                                       |
+| Шаг                   | Что сделать                                                                                                                                                                                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Зависимость           | `"site-core": "file:../site-core"`, `#core/*` imports, `site-core-lint` / `site-core-run` / `site-core-dev`                                                                                                                                                                               |
+| Biome                 | `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]`                                                                                                                                                                                                           |
+| Экспорты              | Все модули — `export { … }` в конце, имена по алфавиту; см. [`code-style.md`](code-style.md) («Порядок в модуле»)                                                                                                                                                                         |
+| site-config           | `configure-site.js` + `setSiteConfig({ port, routes })` в `app/server/lib/app.js`; client — `src/client/entries/main.js`                                                                                                                                                                  |
+| app factory           | Тонкий `app.js` через `#core/server/lib/http-server.js` и `route-dispatcher.js`                                                                                                                                                                                                           |
+| dev                   | `"dev": "site-core-dev"`, `"preview": "site-core-dev --preview"`; `DEV_PORT` / `PORT` в `.env` или CI; Node стартует `tools/dev-server.js` (site-core), `createApp` — динамический import `app/server/lib/app.js` (`SITE_CORE_APP`); `app/server/main.js` / `src/server/main.js` не нужны |
+| package.json (legacy) | Удалить `"main"`, `"name"` (не в [`package.host.example.json`](config/package.host.example.json)); удалить `app/server/main.js` — обёртка для `node .`, site-core её не использует                                                                                                        |
+| postinstall           | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + **pre-commit hook**; `.gitignore` — по [`config/gitignore.host.example`](config/gitignore.host.example), включая `tmp/` (`*tmp*`, `tmp`)                                                                        |
+| Агентские конвенции   | `AGENTS.md` хоста — тонкий роутер на `agents/site-core/` (junction ставит postinstall, в gitignore хоста) + host-only правила в `agents/` хоста; shared-конвенции не дублируются                                                                                                          |
+| pre-commit            | `"pre-commit": ["lint:fix", "test"]` в `package.json` — эталон [`config/package.host.example.json`](config/package.host.example.json); `@fastify/pre-commit` в devDependencies хоста **не нужен**                                                                                         |
+| CI (шаг 3)            | Reusable `host-ci.yml` — [`config/ci.host.example.yml`](config/ci.host.example.yml); pin `"site-core": "github:<org>/site-core#X.Y.Z"`                                                                                                                                                    |
+| Прод (nginx)          | `tools/prod/main.conf` хоста — по [`config/nginx.host.example.conf`](config/nginx.host.example.conf); деплой nginx не перезапускает, применять вручную (`nginx -t && nginx -s reload`)                                                                                                    |
+| Релиз site-core       | bump `version` в `package.json` + push в `main` — job `release` в [`ci.yml`](.github/workflows/ci.yml); см. раздел «Релиз site-core»                                                                                                                                                      |
+| Документация (шаг 3)  | В README consumer-проекта — одна ссылка на [README site-core](README.md) (GitHub URL после публикации); без дубля CLI/imports/postinstall                                                                                                                                                 |

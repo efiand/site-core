@@ -4,6 +4,7 @@
 	},
 	"pre-commit": ["lint:fix", "test"],
 	"scripts": {
+		"lint": "site-core-lint",
 		"lint:fix": "site-core-lint --write",
 		"postinstall": "site-core-postinstall",
 		"test": "site-core-run node --import site-core/tools/register-vendors.js --test --test-isolation=process \"test/**/*.spec.js\""

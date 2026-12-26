@@ -7,7 +7,7 @@ import { resolvePackageDir } from './resolve-bin.js';
 const PKG_ENTRIES = {
 	'fast-xml-validator': 'src/fxv.js',
 	'html-validate': 'dist/esm/index.js',
-	'posthtml-bem-linter': 'index.js',
+	'posthtml-bem-linter': 'dist/index.js',
 	rolldown: 'dist/index.mjs',
 };
 
@@ -35,4 +35,4 @@ async function resolve(specifier, context, nextResolve) {
 	return nextResolve(pathToFileURL(entry).href, context);
 }
 
-export { resolve };
+export { PKG_ENTRIES, VENDORS, resolve };

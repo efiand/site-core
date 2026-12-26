@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PKG_ENTRIES, VENDORS } from '../../tools/lib/vendor-resolver.js';
 
 const coreRoot = fileURLToPath(new URL('../..', import.meta.url));
 const registerVendors = pathToFileURL(path.join(coreRoot, 'tools/register-vendors.js')).href;
@@ -57,6 +58,25 @@ describe('Инструменты/vendor-resolver', () => {
 			assert.match(result.stdout, /ok/);
 		} finally {
 			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
+
+	// PKG_ENTRIES переживает смену раскладки у вендора молча: в самом site-core голый импорт
+	// идёт через exports, а в хосте — по файлу из карты, и там расхождение всплывает только
+	// после релиза. Сверка с установленным деревом ловит это здесь.
+	test('PKG_ENTRIES указывает на существующие файлы установленных вендоров', () => {
+		for (const pkgName of VENDORS) {
+			const entry = PKG_ENTRIES[pkgName];
+			const pkgDir = path.join(coreRoot, 'node_modules', pkgName);
+
+			if (!fs.existsSync(pkgDir)) {
+				continue;
+			}
+
+			assert.ok(
+				fs.existsSync(path.join(pkgDir, entry)),
+				`${pkgName}: ${entry} отсутствует — обновите PKG_ENTRIES под новую раскладку пакета`,
+			);
 		}
 	});
 });

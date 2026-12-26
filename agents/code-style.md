@@ -41,7 +41,7 @@
 
 - JSDoc у экспортируемых функций — когда добавляет описание, именованный тип (`LayoutData`, `RouteMethod`) или неочевидный возврат.
 - Не дублируй типы, видимые из дефолтов и сигнатуры (пример: `renderInnerPage({ heading = '', pathname = '', template = '' } = {})`).
-- **Не добавляй `@type`**, если тип **очевиден из реализации** и `tsc`/IDE выводят его без JSDoc: `function buildQuery() { return \`…\`; }` — не `@type {() => string}`;`const heading = 'Заголовок'` — не `@type {string}`; параметры с простым телом и одним`return` литерала/шаблона. Оставляй `@type`, когда без него тип не выводится или нужен именованный тип из [`types/`](types/) (`RouteMethod`,`SitemapPage`, union сложнее веток,`processDb<T>`).
+- **Не добавляй `@type`**, если тип **очевиден из реализации** и `tsc`/IDE выводят его без JSDoc: ``function buildQuery() { return `…`; }`` — не `@type {() => string}`; `const heading = 'Заголовок'` — не `@type {string}`; параметры с простым телом и одним `return` литерала/шаблона. Оставляй `@type`, когда без него тип не выводится или нужен именованный тип из [`types/`](types/) (`RouteMethod`, `SitemapPage`, union сложнее веток, `processDb<T>`).
 - Именованные типы для `.js` — **`/// <reference />` + `type` / `interface` в [`types/`](types/)** (тематический `.d.ts`, подключённый через [`types/index.d.ts`](types/index.d.ts)) или colocated `.d.ts` у export-модуля. **`@typedef` в `.js` не используй** — вынеси тип в `.d.ts`.
 - Типизацию функций — одним `@type` с сигнатурой `(params) => Return`, не отдельными `@param` / `@returns`; строка `@type` не длиннее `lineWidth` из [`config/biome.core.json`](config/biome.core.json) (120). Не влезает — именованный тип в [`types/`](types/) и короткий `@type {(…) => TypeName}`; крайний случай — `@param` / `@returns`. Объектный тип в одной сигнатуре — inline в `@type`, без `@typedef`.
 - `@type` оставляй, когда без него тип не выводится: `.d.ts`-тип, `typeof` от константы, union сложнее дефолтов, generic-вызов (`processDb<SitemapPage[]>(…)`).
@@ -76,7 +76,8 @@
 ## CSS (BEM)
 
 - Блоки хоста — `src/client/css/blocks/{block}.css`; общие слои — `common/` (`global.css`, `helpers.css`, `keyframes.css`, `fonts.generated.css`); CSS из core — `blocks/*.core.css` (БЭМ-блоки: `content`, `cookie-consent`, `editor`) и `common/*.core.css` (не-блоки: `global.core.css`, `forms.core.css`) — на хосте через symlink postinstall.
-- **База тегов — `common/global.core.css`** (symlink postinstall, `@import` в `main.css` **перед** `common/global.css` — первым слоем): reboot-слой ([`global.core.css`](client/css/common/global.core.css)) — `--scroll-behavior`/`--transition` + `prefers-reduced-motion`, `body { margin: 0; text-wrap: pretty }`, `p`/`ul, ol` с обнулёнными отступами, `h1`–`h6` с обнулёнными отступами и `text-wrap: balance`, `[hidden] { display: none !important }`; база — `a, button { color: inherit; text-decoration-thickness: from-font; text-decoration-skip-ink: none }`, `button { margin: 0; font: inherit; cursor: pointer; user-select: none }` (фон/паддинги/бордеры со скруглением хосты назначают сами), `img { display: block; max-width: 100%; height: auto }`, `picture, source { display: contents }`; слой хелперов `._visually-hidden`/`._separated`/`._separated-lg`/`._small` (отличия по хостам — переменные `--separated-margin`/`--separated-margin-lg`/`--small-font-size`/`--small-line-height`); `._separated`/`._separated-lg` — с `!important`, иначе внутренний ритм блока (`p:not(:first-child)`) перебивает микс. В `common/global.css` хоста (поздний слой) — только хостовое: шрифты, цвета, кегли, заголовки, формы; нормализация и `thickness`/`skip-ink` в хостовых слоях и классовых стилях не дублируются.
+- **База тегов — `common/global.core.css`** (symlink postinstall, `@import` в `main.css` **перед** `common/global.css` — первым слоем): reboot-слой ([`global.core.css`](client/css/common/global.core.css)) — `--scroll-behavior`/`--transition` + `prefers-reduced-motion`, `body { margin: 0; text-wrap: pretty }`, `p`/`ul, ol` с обнулёнными отступами, `h1`–`h6` с обнулёнными отступами и `text-wrap: balance`, `[hidden] { display: none !important }`; база — `a, button { color: inherit; text-decoration-thickness: from-font; text-decoration-skip-ink: none }`, `button { margin: 0; font: inherit; cursor: pointer; user-select: none }` (фон/паддинги/бордеры со скруглением хосты назначают сами), `img { display: block; max-width: 100%; height: auto }`, `picture, source { display: contents }`; слой хелперов `._visually-hidden`/`._separated`/`._separated-lg`/`._small` (отличия по хостам — переменные `--separated-margin`/`--separated-margin-lg`/`--small-font-size`/`--small-line-height`); `._separated`/`._separated-lg` — с `!important`, иначе внутренний ритм блока (`p:not(:first-child)`) перебивает микс. В `common/global.css` хоста (поздний слой) — только хостовое: шрифты, цвета, кегли, заголовки и вид кнопки; нормализация и `thickness`/`skip-ink` в хостовых слоях и классовых стилях не дублируются.
+- **База полей ввода — `common/forms.core.css`** (opt-in: `@import` только хостами с формами, перед `common/global.css`): `input`/`select`/`textarea` — box-sizing, ширина, паддинги, обводки focus/`user-invalid`, placeholder, appearance-ресеты — и хелперы `._error`/`._required::after`. Отличия хоста — контракт `--input-font-family`/`--input-padding`/`--input-outline-color`/`--input-outline-focus-color`/`--input-outline-invalid-color` в `common/global.css` (локальные значения — на блоке, напр. `--input-padding` на `.select`); селекторы по полям в хостовых слоях не дублируются. `button` остаётся хостовым: `global.core.css` даёт нейтральную базу, `font-family`/фон/бордер назначает хост.
 - **Блок `.content` — `blocks/content.core.css`**: только внутренняя стилизация (ритм, маркеры списков, отступы заголовков) и модификаторы внутреннего поведения `--prose`/`--poem`/`--centered`; отличия хоста — контракт переменных `--content-font-family`/`--content-font-size`/`--content-spacing`/`--content-heading-margin-bottom`/`--content-heading-margin-top`/`--content-poem-indent`/`--content-prose-text-align`. Свой файл `blocks/content.css` хосту не нужен; позиционирование узла в потоке — не атомарный хелпер, а **БЭМ-микс роли**: элемент родительского блока (`.layout__text`, `.layout__verse`, `class="content layout__text"`), правила живут в файле родителя. Карточка/обёртка — самостоятельный блок-микс (`card`). У `.content` внешних `margin` быть не может. См. также «Запрещено задавать у BEM-блока внешние отступы».
 - **Порядок селекторов в файле:** сначала селекторы по тегам, затем классовые хелперы (`._*`), в конце — `@media`-блоки. Модификаторы блока, переопределяющие универсальные маркеры (например, эм-тире `--prose`/`--poem` поверх маркеров `ul li::before`), пишутся **ниже** при той же вложенности — равная специфичность, победу задаёт порядок источника.
 - В `blocks/{block}.css` — **только классы своего блока**: `.block`, `.block__element`, `.block--modifier`. Скрытие — атрибут `hidden`: core- `[hidden] { display: none !important }` (global.core.css) перебивает авторский `display`, поштучные guards вида `.block[hidden]` не нужны.
@@ -127,6 +128,7 @@
 
 - Единый Biome-пресет: [`config/biome.core.json`](config/biome.core.json) — и site-core, и хосты (`extends` только его). Хост: `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]`.
 - Пиши код по этому пресету; при конфликте соглашений — **сначала Biome**, затем правила проекта.
+- `suspicious.noUntrustedLicenses` — **off** (на Biome 2.6 включилось само через `domains.project: "all"`): правило ругается на зависимости без поля `license` — на каждом хосте это git-зависимость `site-core`; `allow` матчит только разбираемые SPDX-идентификаторы, поэтому строка `tinymce` `SEE LICENSE IN license.md` не заглушается ни одним вариантом. Гигиену лицензий закрывают поля `license` в наших пакетах (`site-core` — `UNLICENSED`, `posthtml-bem-linter` — `MIT`); не включай правило обратно, пока не появится способ точечного исключения.
 - Biome дополнительно к `preset: recommended`: `useArrowFunction: off` (объявления через `function`), `useFilenamingConvention` (kebab-case), `useNodejsImportProtocol`, `useImportType`, `useTemplate`, `noUselessStringConcat`, `useExponentiationOperator` (`**`), `useDestructuring`, `noVar`, `useConst`, `useBlockStatements`, `noConsole`, `useExportsLast`, `noDefaultExport`, `noUnusedImports`, `noUnusedVariables` и др. — см. [`biome.core.json`](config/biome.core.json).
 - Именование (`is*` / `has*`, `on*`, `*Element`, `render*`, UPPER_SNAKE vs camelCase у `export const`, запрет `btn`, `*Handler`, однобуквенных имён вне `i`/`j`/`k`, `_` для discard) Biome **не** покрывает — следи вручную по разделу «Именование».
 - **Assist** (`biome check --write`, `npm run lint:fix`): `organizeImports` — алфавит specifiers в `import { … }`; `useSortedKeys` — алфавит ключей в объектных литералах и **JSON-конфигах** (`tsconfig.json`, `package.json`, `biome.json` и т.п.); `useSortedProperties` — порядок CSS-свойств (recess-order; **`**/vendors/**` исключены**). После правок — прогоняй `lint:fix`, иначе pre-commit/CI поймает расхождение (например, порядок ключей в `tsconfig.json`).
@@ -137,21 +139,29 @@
 - **Порядок типов** — `types/**/*.d.ts`, `src/types/**/*.d.ts`: объявления и поля object type / interface — по алфавиту (UTF-16 code unit, как Sort Lines в IDE); `types/index.d.ts` — reference path по алфавиту; проверка — [`tools/check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
 - Логирование — через [`log`](common/lib/log.js), не `console.*` (кроме тестов, реализации `log`, CLI в `tools/*`; [`tools/upgrade-github-actions.js`](tools/upgrade-github-actions.js) — `console.info` при обновлении actions).
 
+### Markdown
+
+- Единый пресет — [`config/markdownlint.core.jsonc`](config/markdownlint.core.jsonc) (`markdownlint-cli2`): его передаёт `--config` из [`tools/lib/lint-markdown.js`](tools/lib/lint-markdown.js), поэтому хосту не нужны ни symlink, ни своя копия — линтер живёт в зависимости `site-core`. Хост точечно настраивается собственным `.markdownlint-cli2.jsonc` в корне: инструмент находит его сам и перекрывает правила по одному (правка в core не нужна).
+- Правила: `default: true`; `MD004` — dash; `MD007` — indent 2; **`MD010` с `code_blocks: false`** — пример кода в документации живёт по конвенции языка-образца (JS — табы, `indentStyle: "tab"` в `biome.core.json`), чтобы скопированный в `app/*.js` блок не требовал переформатирования; проза и списки от табов по-прежнему чистятся. `MD012` — максимум 1 пустая строка; `MD013` — off (длинные строки в прозе и широкие таблицы — норма); `MD022` — 1/1; `MD024` — `siblings_only` (`### Added` повторяется в каждом релизе Keep a Changelog); `MD029` — ordered.
+- Игнорирование — `gitignore: true`: чего Git не следит, то линтер не читает (`dist/`, `node_modules/`, `tmp/`, symlink `agents/site-core` в хосте). Отдельный `ignores` в пресете пуст — список выводится из `.gitignore` проверяемого дерева.
+- **Biome тоже форматирует markdown** — выравнивание колонок в таблицах: ширину ячейкам вручную не подгоняй, это работа `npm run lint:fix`. Code-fence Biome не трогает, поэтому табы в примерах доживают до `lint` и не ломают его (см. `MD010` выше); `.editorconfig` `[*.{md,yml}] indent_style = space, indent_size = 2` — соглашение редактора для прозы и списков, а не проверочный механизм.
+- Редактор и CLI должны видеть один набор правил: `.vscode/settings.json` → `markdownlint.configFile`, рекомендация расширения `davidanson.vscode-markdownlint` в `.vscode/extensions.json`. В хосте путь подставляется вложенный (`node_modules/site-core/config/…`) — см. `writeHostVscodeSettings`.
+
 ### Скрипты
 
-| | **site-core** | **хост** |
-| -- | --------------- | ---------- |
+|            | **site-core**                                                              | **хост**                                                                                                   |
+| ---------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | type-check | `npm run type-check` (`ensure-generated-fonts` + `tsc -p ./tsconfig.json`) | `npm run type-check` → `site-core-type-check` ([`tools/type-check.js`](tools/type-check.js), `resolveBin`) |
-| lint | `npm run lint` | `npm run lint` → `site-core-lint` |
-| lint:fix | `npm run lint:fix` | `npm run lint:fix` → `site-core-lint --write` |
+| lint       | `npm run lint` (markdown и типографика — проверка)                         | `npm run lint` → `site-core-lint`                                                                          |
+| lint:fix   | `npm run lint:fix`                                                         | `npm run lint:fix` → `site-core-lint --write`                                                              |
 
-Оба `lint*` = `lint-static-check` + `biome check` (у `lint:fix` — с `--write`). `lint-static-check` = `npm run type-check` + `check-function-order` + `check-const-order` + `check-type-order` + `check-css-hex`; на хосте — [`tools/lint-static-check.js`](tools/lint-static-check.js) через `site-core-lint`. `lint:fix` дополнительно запускает [`tools/check-typography.js`](tools/check-typography.js): тексты `app/` хоста сверяются с typograf (те же правила, что у `prepareText`) — «висячие» союзы/предлоги без неразрывного пробела, дефисы, кавычки; в site-core проверка пропускается (нет `app/`).
+Оба `lint*` = `lint-static-check` + `biome check` + markdown + типографика (у `lint:fix` — `biome check --write`, `tools/lint-markdown.js --write` и типографика с `--write`). `lint-static-check` = `npm run type-check` + `check-function-order` + `check-const-order` + `check-type-order` + `check-rolldown-wasm-lockfile` (частично вырезанное npm wasm-поддерево rolldown в `package-lock.json`) + `check-css-hex`; на хосте — [`tools/lint-static-check.js`](tools/lint-static-check.js) через `site-core-lint`. Markdown — [`tools/lib/lint-markdown.js`](tools/lib/lint-markdown.js) по пресету [`config/markdownlint.core.jsonc`](config/markdownlint.core.jsonc) (см. раздел «Markdown» выше). Типографика — [`tools/lib/check-typography.js`](tools/lib/check-typography.js): тексты `app/` хоста сверяются с typograf (те же правила, что у `prepareText`) — «висячие» союзы/предлоги без неразрывного пробела, дефисы, кавычки; проверка работает в обеих ветках, в site-core пропускается (нет `app/`). `--write` пишет в исходник только замены равной длины с восстановимой позицией (обычный пробел → неразрывный, дефис → тире, `"..."` → «…»); остальное остаётся в репорте с пометкой `— только вручную`.
 
 ### Workflow
 
-- **После правок** — `npm run lint:fix` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order, check-const-order, check-type-order) + `biome check --write` + `check-typography` (тексты `app/`). Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
+- **После правок** — `npm run lint:fix` в затронутом репозитории (site-core или хост): `lint-static-check` (type-check, check-function-order, check-const-order, check-type-order, check-rolldown-wasm-lockfile) + `biome check --write` + markdownlint с `--fix` + `check-typography --write` (тексты `app/`). Менялся узкий набор файлов — можно начать с `biome check --write` по этим путям, но **перед завершением задачи** всё равно полный `npm run lint` без ошибок.
 - **Не завершай задачу с правками кода**, пока не прогнал `lint:fix` / `lint` — порядок функций, JSDoc, алфавит ключей в JSON и `organizeImports` легко пропустить при написании; pre-commit и CI поймают то же самое.
-- **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Подробнее — [`workflow.md`](workflow.md) («Релиз site-core» → `package-lock.json`).
+- **При изменении `"version"` в `package.json`** — в том же коммите выровнять корневое `"version"` и `packages[""].version` в `package-lock.json` (site-core и хосты, если поле есть); достаточно `npm install` без смены зависимостей или правка двух полей вручную. Если `"version"` уже поднята в рабочем дифе — релиз собирается, и пункт CHANGELOG **дописывается в секцию этой версии**, а не заводится заново (`## [Unreleased]` не создаём). Подробнее — [`workflow.md`](workflow.md) («Релиз site-core» → `CHANGELOG.md`, `package-lock.json`).
 - CI и pre-commit — `npm run lint` / `npm run lint:fix` + `npm test` (см. [`workflow.md`](workflow.md)).
 
 ### Pre-commit
@@ -173,11 +183,12 @@
 
 ```typescript
 declare global {
- interface LayoutData {
-  /** Пример host-only поля; у raskatov — `isManuscript`, у efiand — свои при необходимости */
-  isFeatureEnabled?: boolean;
- }
+	interface LayoutData {
+		/** Пример host-only поля; у raskatov — `isManuscript`, у efiand — свои при необходимости */
+		isFeatureEnabled?: boolean;
+	}
 }
+
 export {};
 ```
 
@@ -199,18 +210,18 @@ TypeScript смержит декларации с core. То же для `RouteP
 
 Хост: side-effect `app/common/configure-site.js` — скаляры; `app/server/lib/app.js` — `setSiteConfig({ routes })`. Порт: `DEV_PORT` в dev (`site-core-dev`), `PORT` в preview (`site-core-dev --preview`) и prod/systemd; `host` = `http://localhost:{port}`. `createHttpServer({ renderPage, renderErrorPage, port?, middleware? })` — dispatch из конфига.
 
-[`renderDocumentTitle`](common/templates/document-title.js) — `parts.filter(Boolean)` + `projectTitle` из `getSiteConfig()`, разделитель ` | `; пустой `parts` → только project title.
+[`renderDocumentTitle`](common/templates/document-title.js) — `parts.filter(Boolean)` + `projectTitle` из `getSiteConfig()`, разделитель `|`; пустой `parts` → только project title.
 
 ### Colocated `.d.ts` (subpath-импорты)
 
 Для **каждого export-модуля** в `common/`, `server/`, `client/`, `test-helpers/`, который хост импортирует как `#core/…` или `site-core/…`, — **`.d.ts` рядом с `.js`** (не в `types/`). Global-типы (`LogLevel`, `RouteParams`, …) — в `types/` + `/// <reference />` в colocated-файле.
 
-| Элемент | Правило |
-| --------- | --------- |
-| Именование | то же имя, что у `.js`: `cookie-consent.js` → `cookie-consent.d.ts` |
-| Global-типы | `/// <reference path="…/types/index.d.ts" />` в начале, если нужны типы из `types/` |
-| Функции | `declare function fn(params): Return;` — по алфавиту; если набор совпадает с `export { … }` в `.js`, порядок declare = export. Проверка — [`check-function-order.js`](tools/check-function-order.js) |
-| Константы | `declare const NAME: Type;` — **по алфавиту**; проверка — [`check-const-order.js`](tools/check-const-order.js) |
-| Экспорт | `export { … }` в конце — как в colocated `.js`; имена **по алфавиту**; без inline `export function` / `export declare const` |
-| Global-типы в `types/` | без `export` — только `/// <reference />`; см. [`types/index.d.ts`](types/index.d.ts) |
-| Примеры | [`tools/build-static-pages.d.ts`](tools/build-static-pages.d.ts), [`common/templates/yandex-metrika.d.ts`](common/templates/yandex-metrika.d.ts), [`common/templates/mailto-privacy.d.ts`](common/templates/mailto-privacy.d.ts) |
+| Элемент                | Правило                                                                                                                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Именование             | то же имя, что у `.js`: `cookie-consent.js` → `cookie-consent.d.ts`                                                                                                                                                              |
+| Global-типы            | `/// <reference path="…/types/index.d.ts" />` в начале, если нужны типы из `types/`                                                                                                                                              |
+| Функции                | `declare function fn(params): Return;` — по алфавиту; если набор совпадает с `export { … }` в `.js`, порядок declare = export. Проверка — [`check-function-order.js`](tools/check-function-order.js)                             |
+| Константы              | `declare const NAME: Type;` — **по алфавиту**; проверка — [`check-const-order.js`](tools/check-const-order.js)                                                                                                                   |
+| Экспорт                | `export { … }` в конце — как в colocated `.js`; имена **по алфавиту**; без inline `export function` / `export declare const`                                                                                                     |
+| Global-типы в `types/` | без `export` — только `/// <reference />`; см. [`types/index.d.ts`](types/index.d.ts)                                                                                                                                            |
+| Примеры                | [`tools/build-static-pages.d.ts`](tools/build-static-pages.d.ts), [`common/templates/yandex-metrika.d.ts`](common/templates/yandex-metrika.d.ts), [`common/templates/mailto-privacy.d.ts`](common/templates/mailto-privacy.d.ts) |

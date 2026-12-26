@@ -1,6 +1,7 @@
 # Шаблон `.github/workflows/ci.yml` хоста — шаг 3 миграции на site-core.
 # Требует опубликованный site-core на GitHub (`uses:` читает YAML из git ref, не из node_modules).
 # Заменить <org> и X.Y.Z на репозиторий и тег site-core.
+# В корне хоста нужен `.nvmrc` с версией Node.js: host-ci.yml ставит её через `node-version-file: .nvmrc`.
 #
 # До шага 3 — self-contained `ci.yml` в репозитории consumer-проекта.
 # После шага 3 — thin caller ниже (lint/test/deploy через reusable workflows site-core).

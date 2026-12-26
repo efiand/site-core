@@ -8,11 +8,6 @@ on:
         required: false
         type: string
         default: npm test
-      node_version:
-        description: Версия Node.js
-        required: false
-        type: string
-        default: '24'
       artifact_name:
         description: Имя artifact для deploy-job
         required: false
@@ -59,24 +54,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: ${{ inputs.node_version }}
-
-      - name: Restore rolldown wasm lockfile entries
-        run: |
-          PIN=$(node -pe "const specifier=require('./package.json').dependencies?.['site-core']||''; (specifier.match(/#([^\\s#/]+)$/)||[])[1]||''")
-          REPO=$(node -pe "const specifier=require('./package.json').dependencies?.['site-core']||''; const match=specifier.match(/^github:([^#]+)/)||specifier.match(/github\\.com\\/([^/]+\\/[^/.]+)/); match?match[1].replace(/\\.git$/,''):''")
-          if [ -z "$PIN" ] || [ -z "$REPO" ]; then
-            echo "site-core не git pin — skip restore"
-            exit 0
-          fi
-          SITE_CORE_TMP=$(mktemp -d)
-          BASE="https://raw.githubusercontent.com/${REPO}/${PIN}"
-          mkdir -p "$SITE_CORE_TMP/tools/lib" "$SITE_CORE_TMP/common/lib"
-          curl -fsSL "$BASE/tools/pre-npm-ci-restore-lockfile.js" -o "$SITE_CORE_TMP/tools/pre-npm-ci-restore-lockfile.js"
-          if curl -fsSL "$BASE/tools/lib/pre-npm-ci-restore-lockfile.js" -o "$SITE_CORE_TMP/tools/lib/pre-npm-ci-restore-lockfile.js"; then
-            curl -fsSL "$BASE/common/lib/parse-site-core-git-pin.js" -o "$SITE_CORE_TMP/common/lib/parse-site-core-git-pin.js"
-          fi
-          node "$SITE_CORE_TMP/tools/pre-npm-ci-restore-lockfile.js"
+          node-version-file: .nvmrc
 
       - name: Install dependencies
         run: npm ci

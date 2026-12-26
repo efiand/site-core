@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { runTypographyCheck } from './lib/check-typography.js';
+import { runMarkdownLint } from './lib/lint-markdown.js';
 import { runLintStaticCheck } from './lib/lint-static-check.js';
 import { resolveBinSpawn } from './lib/resolve-bin.js';
 
 const hostCwd = process.cwd();
 const cliArgs = process.argv.slice(2);
 const isWrite = cliArgs.includes('--write');
-const biomeArgs = ['check', ...cliArgs.filter((arg) => arg !== '--write')];
 
 /** @type {(name: string, args: string[]) => void} */
 function runBin(name, args) {
@@ -19,18 +19,14 @@ function runBin(name, args) {
 	}
 }
 
-/** @type {(cwd: string) => void} */
-function runTypographyCheck(cwd) {
-	const script = fileURLToPath(new URL('./check-typography.js', import.meta.url));
-	const result = spawnSync(process.execPath, [script], { cwd, stdio: 'inherit' });
-
-	process.exit(result.status ?? 0);
-}
-
 runLintStaticCheck(hostCwd);
-runBin('biome', biomeArgs);
+runBin('biome', ['check', ...cliArgs]);
 
-// Типографическая проверка — часть lint:fix (--write): тексты app/ сверяются с typograf.
-if (isWrite) {
-	runTypographyCheck(hostCwd);
-}
+// Markdown: проверка в обеих ветках, `--write` прогоняет markdownlint-cli2 с `--fix`.
+const markdownStatus = await runMarkdownLint(hostCwd, { isWrite });
+
+// Типографика app/ хоста: проверка в обеих ветках, --write дополнительно применяет
+// безопасные замены (см. tools/lib/check-typography.js).
+const typographyStatus = runTypographyCheck(hostCwd, { isWrite });
+
+process.exit(markdownStatus === 0 && typographyStatus === 0 ? 0 : 1);

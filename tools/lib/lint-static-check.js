@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { runConstOrderCheck } from './check-const-order.js';
 import { runCssHexCheck } from './check-css-hex.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
+import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
 import { runTypeOrderCheck } from './check-type-order.js';
 import { runTypeCheck } from './type-check.js';
 
@@ -19,6 +20,10 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 	runFunctionOrderCheck(cwd);
 	runConstOrderCheck(cwd);
 	runTypeOrderCheck(cwd);
+
+	if (runRolldownWasmLockfileCheck(cwd) !== 0) {
+		process.exit(1);
+	}
 
 	if (runCssHexCheck(cwd) !== 0) {
 		process.exit(1);

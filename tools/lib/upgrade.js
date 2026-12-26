@@ -1,15 +1,28 @@
 /// <reference path="../../types/index.d.ts" />
 
 import { execSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
+import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
 import { runHostPostinstall } from './postinstall.js';
-import { restoreRolldownWasmLockfile } from './restore-rolldown-wasm-lockfile.js';
 import { syncBiomeCoreSchema } from './upgrade-biome-schema.js';
 import { upgradeGitHubActions } from './upgrade-github-actions.js';
 import { upgradeSiteCorePin } from './upgrade-site-core-pin.js';
 
+// update-browserslist-db выбирает пакетный менеджер по факту lock-файла и проверяет
+// pnpm/bun раньше npm, флага «принудить npm» у него нет: чужой lock в корне уводит
+// обновление caniuse-lite в другой менеджер (pnpm падает на ERR_PNPM_IGNORED_BUILDS
+// и обрывает `npm run upgrade` до wasm-самопроверки и upgrades GitHub Actions).
+const FOREIGN_LOCKFILE_NAMES = ['bun.lock', 'bun.lockb', 'pnpm-lock.yaml', 'yarn.lock'];
+
 const NON_REGISTRY_SPECIFIER = /^(?:git\+|git:|github:|file:|link:|workspace:|npm:|https?:)/u;
+
+/** @type {(cwd: string) => string[]} */
+function findForeignLockfiles(cwd) {
+	const entryNames = new Set(readdirSync(cwd));
+
+	return FOREIGN_LOCKFILE_NAMES.filter((fileName) => entryNames.has(fileName));
+}
 
 /** @type {(packages: Record<string, string>) => string[]} */
 function getRegistryPackageNames(packages) {
@@ -28,12 +41,22 @@ async function runUpgrade(cwd = process.cwd()) {
 	await upgradeSiteCorePin(cwd);
 	upgradeRegistryDependencies(cwd);
 	syncBiomeCoreSchema(cwd);
+	const foreignLockfiles = findForeignLockfiles(cwd);
+
+	if (foreignLockfiles.length) {
+		console.warn(
+			`site-core-upgrade: рядом с package-lock.json лежат ${foreignLockfiles.join(', ')} — update-browserslist-db обновит caniuse-lite через них, а не через npm. Удалите чужой lock.`,
+		);
+	}
+
 	execSync('npx update-browserslist-db@latest --yes', {
 		cwd,
 		env: { ...process.env, BROWSERSLIST_IGNORE_OLD_DATA: 'true' },
 		stdio: 'inherit',
 	});
-	restoreRolldownWasmLockfile(cwd);
+	// Диагностика после установки: частично вырезанное wasm-поддерево ломает `npm ci`
+	// на Linux ещё до postinstall, а чинится оно повторной установкой.
+	runRolldownWasmLockfileCheck(cwd);
 	runHostPostinstall(cwd);
 	await upgradeGitHubActions();
 }
@@ -56,4 +79,4 @@ function upgradeRegistryDependencies(cwd) {
 	}
 }
 
-export { getRegistryPackageNames, isRegistryDependency, runUpgrade };
+export { findForeignLockfiles, getRegistryPackageNames, isRegistryDependency, runUpgrade };

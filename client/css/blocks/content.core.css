@@ -4,10 +4,41 @@
    хостах как БЭМ-микс, не в core. Кастомизация внутреннего — через контракт
    css-переменных с дефолтами. */
 
+.content--prose {
+	--content-spacing: 0;
+}
+
+/* --centered: центрирование без переносов и висячих союзов. */
+.content--centered {
+	text-align: center;
+	hyphens: none;
+	text-wrap: balance;
+}
+
 .content p,
 .content li {
 	font-family: var(--content-font-family, inherit);
 	font-size: var(--content-font-size, inherit);
+}
+
+/* Модификаторы внутреннего поведения стоят сразу после правил, которые они
+   переопределяют: при равной специфичности победу задаёт порядок источника, а
+   до структурных правил (.content ol:has(…), .content picture:first-child + …)
+   специфичность не понижается — иначе noDescendingSpecificity. */
+
+/* --prose: выровненный текст с абзацным отступом — отступ и есть разделитель
+   абзацев, межэлементный ритм внутри --prose гасится; маркер списка — эм-тире
+   (инлайновый, а не поточный маркер универсального приёма). */
+.content--prose p,
+.content--prose li {
+	text-align: var(--content-prose-text-align, justify);
+	text-indent: 1.25em;
+}
+
+/* --poem: стих с висячим отступом (первая строка выступает назад). */
+.content--poem p {
+	padding-left: var(--content-poem-indent, 2rem);
+	text-indent: calc(var(--content-poem-indent, 2rem) * -1);
 }
 
 /* Маркеры списков: reboot-слой core обнуляет list-style, поэтому маркер
@@ -18,11 +49,23 @@
 	padding-left: 1rem;
 }
 
+.content--prose ul li,
+.content--poem ul li {
+	padding-left: 0;
+}
+
 .content ul li::before {
 	position: absolute;
 	top: 0;
 	right: calc(100% - 0.5rem);
 	content: "\2022";
+}
+
+.content--prose ul li::before,
+.content--poem ul li::before {
+	position: static;
+	right: auto;
+	content: "—\0020";
 }
 
 .content ol {
@@ -40,15 +83,6 @@
 	top: 0;
 	right: calc(100% - 0.875rem);
 	content: counter(list) ". ";
-}
-
-/* Двухзначная нумерация: маркер шире — нужен запас под него. */
-.content ol:has(li:nth-child(10)) li {
-	padding-left: 1.75rem;
-}
-
-.content ol:has(li:nth-child(10)) li::before {
-	right: calc(100% - 1.375rem);
 }
 
 /* Вертикальный ритм: отступ между блочными элементами, кроме первого. */
@@ -75,43 +109,11 @@
 	margin-top: 0;
 }
 
-/* Модификаторы внутреннего поведения. Записаны ниже универсальных маркеров при
-   той же вложенности: равная специфичность, победу задаёт порядок источника. */
-
-/* --prose: выровненный текст с абзацным отступом — отступ и есть разделитель
-   абзацев, межэлементный ритм внутри --prose гасится; маркер списка — эм-тире
-   (инлайновый, а не поточный маркер универсального приёма). */
-.content--prose {
-	--content-spacing: 0;
+/* Двухзначная нумерация: маркер шире — нужен запас под него. */
+.content ol:has(li:nth-child(10)) li {
+	padding-left: 1.75rem;
 }
 
-.content--prose p,
-.content--prose li {
-	text-align: var(--content-prose-text-align, justify);
-	text-indent: 1.25em;
-}
-
-.content--prose ul li,
-.content--poem ul li {
-	padding-left: 0;
-}
-
-.content--prose ul li::before,
-.content--poem ul li::before {
-	position: static;
-	right: auto;
-	content: "—\0020";
-}
-
-/* --poem: стих с висячим отступом (первая строка выступает назад). */
-.content--poem p {
-	padding-left: var(--content-poem-indent, 2rem);
-	text-indent: calc(var(--content-poem-indent, 2rem) * -1);
-}
-
-/* --centered: центрирование без переносов и висячих союзов. */
-.content--centered {
-	text-align: center;
-	hyphens: none;
-	text-wrap: balance;
+.content ol:has(li:nth-child(10)) li::before {
+	right: calc(100% - 1.375rem);
 }

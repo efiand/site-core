@@ -16,6 +16,15 @@ declare module 'html-validate' {
 	}
 }
 
+declare module 'markdownlint-cli2' {
+	export function main(options: {
+		argv: string[];
+		directory: string;
+		logError?: (message: string) => void;
+		logMessage?: (message: string) => void;
+	}): Promise<number>;
+}
+
 declare module 'posthtml-bem-linter' {
 	export function lintBem(options: { content: string; log?: (...args: unknown[]) => void; name?: string }): {
 		warningCount: number;

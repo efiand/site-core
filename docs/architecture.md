@@ -29,13 +29,13 @@ flowchart TB
 
 ## Слои пакета
 
-| Каталог | Назначение | Импорт в хосте |
-| --- | --- | --- |
-| `common/` | утилиты без Node-only deps, SSR-шаблоны | `#core/common/*` |
-| `server/` | HTTP, DB, typograf, … | `#core/server/*` |
-| `client/` | browser JS (Metrika, forms, …) | `#core/client/*` |
-| `types/` | global JSDoc-типы | `node_modules/site-core/types/index.d.ts` в `tsconfig` |
-| `test-helpers/` | shared fixture для тестов хоста | `#core/test-helpers/*` |
+| Каталог         | Назначение                              | Импорт в хосте                                         |
+| --------------- | --------------------------------------- | ------------------------------------------------------ |
+| `common/`       | утилиты без Node-only deps, SSR-шаблоны | `#core/common/*`                                       |
+| `server/`       | HTTP, DB, typograf, …                   | `#core/server/*`                                       |
+| `client/`       | browser JS (Metrika, forms, …)          | `#core/client/*`                                       |
+| `types/`        | global JSDoc-типы                       | `node_modules/site-core/types/index.d.ts` в `tsconfig` |
+| `test-helpers/` | shared fixture для тестов хоста         | `#core/test-helpers/*`                                 |
 
 Код хоста: `app/common/`, `app/server/`, `src/client/` с импортами `#common/*`, `#server/*`, `#client/*`.
 
@@ -58,10 +58,10 @@ export const renderPage = createRenderPage({ renderLayout });
 
 ## Client
 
-| Режим | JS entry | CSS |
-| --- | --- | --- |
-| dev | importmap + `/client/entries/main.js` | PostCSS dev middleware |
-| prod | [`renderClientEntryScript`](../common/templates/client-entry-script.js) → `/bundles/main.js` | `<link href="/bundles/main.css">` |
+| Режим | JS entry                                                                                     | CSS                               |
+| ----- | -------------------------------------------------------------------------------------------- | --------------------------------- |
+| dev   | importmap + `/client/entries/main.js`                                                        | PostCSS dev middleware            |
+| prod  | [`renderClientEntryScript`](../common/templates/client-entry-script.js) → `/bundles/main.js` | `<link href="/bundles/main.css">` |
 
 `src/client/entries/main.js` хоста: `import '#common/configure-site.js'` (внутри — `setSiteConfig` + [`initSiteClient`](../client/lib/init-site-client.js)).
 

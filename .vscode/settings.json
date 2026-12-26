@@ -23,6 +23,7 @@
 	"emmet.preferences": {
 		"output.reverseAttributes": true
 	},
+	"markdownlint.configFile": "./config/markdownlint.core.jsonc",
 	"prettier.enable": false,
 	"yaml.schemas": {
 		"./config/github-workflow.schema.json": ".github/workflows/*.{yml,yaml}"

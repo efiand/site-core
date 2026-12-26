@@ -58,3 +58,34 @@ type TypeOrderViolation = {
 	file: string;
 	names: string[];
 };
+
+type TypographyEdit = {
+	from: string;
+	sourceIndex: number;
+	to: string;
+};
+
+type TypographyFixResult = {
+	appliedEdits: number;
+	files: string[];
+};
+
+type TypographyLiteral = {
+	body: string;
+	contentStart: number;
+};
+
+type TypographyUnit = {
+	/** Абсолютный offset символа в исходнике; -1 — позиция не восстановима. */
+	offsets: number[];
+	text: string;
+};
+
+type TypographyViolation = {
+	/** Позиционные замены, готовые к записи в исходник; пусто — правка только ручная. */
+	edits: TypographyEdit[];
+	file: string;
+	fixed: string;
+	line: number;
+	text: string;
+};

@@ -1,0 +1,24 @@
+{
+	// Общий пресет markdownlint-cli2 для site-core и его хостов: его передаёт `--config`
+	// из tools/lib/lint-markdown.js. Собственный `.markdownlint-cli2.jsonc` в корне хоста
+	// находит сам инструмент и перекрывает правила по одному — правки в core не требует.
+	"config": {
+		"default": true,
+		"MD004": { "style": "dash" },
+		"MD007": { "indent": 2 },
+		// Пример кода в документации живёт по конвенции языка-образца: JS — на табах
+		// (`indentStyle: "tab"` в biome.core.json), и скопированный в `app/*.js` блок не
+		// требует переформатирования. Проза и списки от табов по-прежнему чистятся.
+		"MD010": { "code_blocks": false },
+		"MD012": { "maximum": 1 },
+		"MD013": false,
+		"MD022": { "lines_above": 1, "lines_below": 1 },
+		// Keep a Changelog повторяет `### Added` в каждом релизе — соседи внутри одного релиза.
+		"MD024": { "siblings_only": true },
+		"MD029": { "style": "ordered" }
+	},
+	// `.gitignore` — источник игнорирования для всего стека: чего Git не следит, то линтер не читает.
+	"gitignore": true,
+	"ignores": [],
+	"noBanner": true
+}

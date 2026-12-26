@@ -7,11 +7,11 @@ Shared-библиотека для vanilla JS MPA/fullstack consumer-проек�
 
 ## Документация
 
-| Раздел | Описание |
-| --- | --- |
-| [Миграция consumer-проекта](docs/migration.md) | пошаговый перенос сайта на site-core |
-| [Архитектура](docs/architecture.md) | слои пакета, SSR, client, Metrika, статика |
-| [Changelog](CHANGELOG.md) | история версий |
+| Раздел                                         | Описание                                   |
+| ---------------------------------------------- | ------------------------------------------ |
+| [Миграция consumer-проекта](docs/migration.md) | пошаговый перенос сайта на site-core       |
+| [Архитектура](docs/architecture.md)            | слои пакета, SSR, client, Metrika, статика |
+| [Changelog](CHANGELOG.md)                      | история версий                             |
 
 На [GitHub Pages](https://efiand.github.io/site-core): `/docs/migration`, `/docs/architecture`, `/CHANGELOG`.
 
@@ -120,12 +120,12 @@ Shared-конвенции агентов — каталог [`agents/`](agents/)
 
 Git **не** импортирует внешние файлы — эталоны лежат в [`config/`](config/), в репозиторий хоста переносятся **вручную** (синхронизация при обновлении site-core).
 
-| Эталон в core                                                          | На хосте                   | Что сделать                                                                                                                                                                                                          |
-| ---------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`config/gitignore.host.example`](config/gitignore.host.example)       | `.gitignore`               | Скопировать общий блок (строки по алфавиту). Host-only паттерны — **в конце** файла, тоже по алфавиту. Уже в примере: `.editorconfig`, `.vscode/*`, `agents/site-core` (junction/postinstall — не коммитить). |
-| [`config/env.example`](config/env.example)                             | `.env.example` + `.env`    | В git — `.env.example` (можно взять за основу core + переменные деплоя хоста). `.env` — локально, **не коммитить**. `DEV_PORT` / `PORT` — для `site-core-dev` и prod.                                                |
-| [`config/ci.host.example.yml`](config/ci.host.example.yml)             | `.github/workflows/ci.yml` | **Шаг 3** миграции: заменить self-contained `ci.yml` на thin caller с `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. До релиза core — свой локальный workflow.                                               |
-| [`config/package.host.example.json`](config/package.host.example.json) | `package.json`             | Поле `"pre-commit": ["lint:fix", "test"]` + скрипты `lint:fix` / `test` / `postinstall`. Отдельная зависимость `@fastify/pre-commit` **не нужна** — hook ставит `site-core-postinstall`.                       |
+| Эталон в core                                                          | На хосте                   | Что сделать                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`config/gitignore.host.example`](config/gitignore.host.example)       | `.gitignore`               | Скопировать общий блок (строки по алфавиту). Host-only паттерны — **в конце** файла, тоже по алфавиту. Уже в примере: `.editorconfig`, `.vscode/*`, `agents/site-core` (junction/postinstall — не коммитить).                                                                                              |
+| [`config/env.example`](config/env.example)                             | `.env.example` + `.env`    | В git — `.env.example` (можно взять за основу core + переменные деплоя хоста). `.env` — локально, **не коммитить**. `DEV_PORT` / `PORT` — для `site-core-dev` и prod.                                                                                                                                      |
+| [`config/ci.host.example.yml`](config/ci.host.example.yml)             | `.github/workflows/ci.yml` | **Шаг 3** миграции: заменить self-contained `ci.yml` на thin caller с `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`. До релиза core — свой локальный workflow.                                                                                                                                     |
+| [`config/package.host.example.json`](config/package.host.example.json) | `package.json`             | Поле `"pre-commit": ["lint:fix", "test"]` + скрипты `lint` / `lint:fix` / `test` / `postinstall`. Отдельная зависимость `@fastify/pre-commit` **не нужна** — hook ставит `site-core-postinstall`.                                                                                                          |
 | [`config/nginx.host.example.conf`](config/nginx.host.example.conf)     | `tools/prod/main.conf`     | Эталон static-деплоя за nginx: `location ^~ /__` + `error_page`, `location = /sw.js` без кеша (иначе `max-age` из общего JS-location задерживает релиз), явное повторение заголовков безопасности внутри location. Деплой nginx **не** перезапускает — после правки вручную `nginx -t && nginx -s reload`. |
 
 Дополнительно (по необходимости): [`configure-site.host.example.js`](config/configure-site.host.example.js), [`view.host.example.d.ts`](config/view.host.example.d.ts) — стартовые заготовки для `configure-site` и `src/types/`.
@@ -136,11 +136,11 @@ Git **не** импортирует внешние файлы — эталоны
 
 Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/). **Запуск только на раннерах GitHub**; сервер хостинга получает готовый artifact (scp) и переключает `current` по ssh — см. [`AGENTS.md`](AGENTS.md).
 
-| Workflow                     | Назначение                              |
-| ---------------------------- | --------------------------------------- |
-| `host-ci.yml`                | lint + test + upload-artifact           |
+| Workflow                     | Назначение                                    |
+| ---------------------------- | --------------------------------------------- |
+| `host-ci.yml`                | lint + test + upload-artifact                 |
 | `deploy-github-pages.yml`    | artifact → GitHub Pages (официальные actions) |
-| `deploy-static-releases.yml` | artifact → scp → ssh (`current` на VPS) |
+| `deploy-static-releases.yml` | artifact → scp → ssh (`current` на VPS)       |
 
 Шаблон caller для хоста — [`config/ci.host.example.yml`](config/ci.host.example.yml).
 
@@ -156,15 +156,15 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 
 ## Yandex Metrika и cookie-баннер
 
-| Слой   | Модуль                                                                                      | Назначение                                                                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SSR    | [`renderCookieConsent`](common/templates/cookie-consent.js)                                | cookie-баннер; excluded paths — [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js); Metrika guard — [`shouldIncludeYandexMetrika`](common/lib/yandex-metrika-guard.js) |
-| SSR    | [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js) | опционально: кнопка «Настройки cookie» с `data-cookie-consent-settings` (хост может разметить сам) |
-| SSR    | [`renderClientEntryScript`](common/templates/client-entry-script.js)                        | prod `<script type="module" src="…/main.js">`; dev — `/client/entries/main.js`; без `/__*`            |
+| Слой   | Модуль                                                                                                        | Назначение                                                                                                                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SSR    | [`renderCookieConsent`](common/templates/cookie-consent.js)                                                   | cookie-баннер; excluded paths — [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js); Metrika guard — [`shouldIncludeYandexMetrika`](common/lib/yandex-metrika-guard.js)       |
+| SSR    | [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js)                   | опционально: кнопка «Настройки cookie» с `data-cookie-consent-settings` (хост может разметить сам)                                                                                                        |
+| SSR    | [`renderClientEntryScript`](common/templates/client-entry-script.js)                                          | prod `<script type="module" src="…/main.js">`; dev — `/client/entries/main.js`; без `/__*`                                                                                                                |
 | Client | [`initSiteClient`](client/lib/init-site-client.js) → [`initCookieConsent`](client/lib/init-cookie-consent.js) | баннер, first-party cookie согласия, [`initYandexMetrika`](client/lib/init-yandex-metrika.js) (basic через 3 с; full после «Принять»; downgrade после «Отклонить»); bind `[data-cookie-consent-settings]` |
-| Client | [`loadScript`](client/lib/load-script.js)                                                   | однократная загрузка внешнего `<script>` по URL                                                                                                  |
-| CSS    | [`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css)                      | symlink в хост `src/client/css/blocks/cookie-consent.core.css` через postinstall; `@import` в `main.css`                                                                 |
-| Config | [`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js) | `yandexMetrikaId` обнуляется в dev; `initSiteClient()` в `configure-site.js` после `setSiteConfig`                                               |
+| Client | [`loadScript`](client/lib/load-script.js)                                                                     | однократная загрузка внешнего `<script>` по URL                                                                                                                                                           |
+| CSS    | [`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css)                                        | symlink в хост `src/client/css/blocks/cookie-consent.core.css` через postinstall; `@import` в `main.css`                                                                                                  |
+| Config | [`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js)                   | `yandexMetrikaId` обнуляется в dev; `initSiteClient()` в `configure-site.js` после `setSiteConfig`                                                                                                        |
 
 На `/__*` — без баннера и без client entry. SSR noscript Metrika **не используем**.
 
@@ -180,9 +180,9 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 
 Программно: `import { buildStaticPages } from 'site-core/tools/build-static-pages.js'` + `{ createApp }`.
 
-| Опция          | Назначение                                                                                                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `createApp`    | app-фабрика хоста                                                                                                                                              |
+| Опция          | Назначение                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createApp`    | app-фабрика хоста                                                                                                                                             |
 | `onPageBuilt?` | Колбэк после каждой страницы. **По умолчанию** — `console.info(\`Страница ${url} сгенерирована.\`)`. Итог`✅ Всего сгенерировано страниц: N` — всегда из core |
 
 `host`, `pages` (`getSiteConfig().buildPages`), `waitForApp`, `closeApp` — из site-core.
@@ -195,16 +195,16 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 
 ## Scripts (bin)
 
-| Bin                            | Назначение                                                                                              |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `site-core-dev`                | dev/preview: dotenvx + nodemon + dev-middleware; `createApp` из `app/server/lib/app.js`                 |
-| `site-core-run`                | toolchain CLI (rolldown, postcss, dotenvx, node…) в cwd хоста                                           |
-| `site-core-lint`               | `lint-static-check` + biome в cwd хоста                                                                 |
-| `site-core-type-check`         | tsc в cwd хоста                                                                                         |
-| `site-core-postinstall`        | symlink dev-конфига + генерация шрифтов хоста                                                           |
-| `site-core-build-static-pages` | HTML из `getSiteConfig().buildPages` через running app (`SITE_CORE_APP`, cwd хоста)                     |
-| `site-core-build-vendors`      | tinymce vendors (Tier 2)                                                                                |
-| `site-core-dump`               | DB dump CLI (Tier 2)                                                                                    |
+| Bin                            | Назначение                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `site-core-dev`                | dev/preview: dotenvx + nodemon + dev-middleware; `createApp` из `app/server/lib/app.js`                                                  |
+| `site-core-run`                | toolchain CLI (rolldown, postcss, dotenvx, node…) в cwd хоста                                                                            |
+| `site-core-lint`               | `lint-static-check` + biome + типографика `app/` в cwd хоста (`--write` — автофикс безопасных замен)                                     |
+| `site-core-type-check`         | tsc в cwd хоста                                                                                                                          |
+| `site-core-postinstall`        | symlink dev-конфига + генерация шрифтов хоста                                                                                            |
+| `site-core-build-static-pages` | HTML из `getSiteConfig().buildPages` через running app (`SITE_CORE_APP`, cwd хоста)                                                      |
+| `site-core-build-vendors`      | tinymce vendors (Tier 2)                                                                                                                 |
+| `site-core-dump`               | DB dump CLI (Tier 2)                                                                                                                     |
 | `site-core-upgrade`            | `npm run upgrade` — bump git pin `site-core` + reusable `uses:@tag`, registry deps, browserslist, rolldown wasm lockfile, GitHub Actions |
 
 При `"site-core": "file:../site-core"` toolchain-пакеты не hoisting-ятся в хост — в тестах хоста: `site-core-run node --import site-core/tools/register-vendors.js --test …`.

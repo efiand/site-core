@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.5.8/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"assist": {
 		"actions": {
 			"source": {
@@ -73,6 +73,7 @@
 					"options": { "allow": ["assert", "error", "info", "warn"] }
 				},
 				"noGlobalIsNan": "error",
+				"noUntrustedLicenses": "off",
 				"noVar": "error"
 			}
 		}

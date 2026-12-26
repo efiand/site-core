@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, test } from 'node:test';
 import { resolveBinSpawn } from '../../tools/lib/resolve-bin.js';
-import { getRegistryPackageNames, isRegistryDependency } from '../../tools/lib/upgrade.js';
+import { findForeignLockfiles, getRegistryPackageNames, isRegistryDependency } from '../../tools/lib/upgrade.js';
 import { buildBiomeSchemaUrl, replaceBiomeCoreSchema } from '../../tools/lib/upgrade-biome-schema.js';
 import { replaceSiteCoreWorkflowPins, withSiteCoreTag } from '../../tools/lib/upgrade-site-core-pin.js';
 
@@ -22,6 +25,36 @@ describe('Инструменты/upgrade', () => {
 			}),
 			['@biomejs/biome'],
 		);
+	});
+
+	test('findForeignLockfiles находит чужой lock рядом с package-lock.json', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-upgrade-'));
+
+		try {
+			for (const fileName of ['bun.lockb', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock']) {
+				fs.writeFileSync(path.join(tempRoot, fileName), '');
+			}
+
+			assert.deepEqual(findForeignLockfiles(tempRoot), ['bun.lockb', 'pnpm-lock.yaml', 'yarn.lock']);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('findForeignLockfiles пуст для npm-дерева', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-upgrade-'));
+
+		try {
+			fs.writeFileSync(path.join(tempRoot, 'package-lock.json'), '');
+
+			assert.deepEqual(findForeignLockfiles(tempRoot), []);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('findForeignLockfiles пуст в корне site-core', () => {
+		assert.deepEqual(findForeignLockfiles(process.cwd()), []);
 	});
 
 	test('resolveBinSpawn вызывает npm через npm-cli.js без shell', () => {
