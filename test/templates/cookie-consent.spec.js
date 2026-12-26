@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
+import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent/script.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderCookieConsent } from '#core/common/templates/cookie-consent.js';
 

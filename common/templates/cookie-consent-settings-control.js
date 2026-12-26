@@ -1,7 +1,7 @@
 /// <reference path="../../types/index.d.ts" />
 
-import { COOKIE_CONSENT_SETTINGS_ATTR } from '#core/common/lib/cookie-consent-constants.js';
-import { getCookieConsentTexts } from '#core/common/lib/cookie-consent-texts.js';
+import { COOKIE_CONSENT_SETTINGS_ATTR } from '#core/common/constants/cookie-consent.js';
+import { getCookieConsentTexts } from '#core/common/lib/cookie-consent/texts.js';
 import { shouldIncludeYandexMetrika } from '#core/common/lib/yandex-metrika-guard.js';
 
 /** @type {(options?: CookieConsentSettingsControlOptions) => string} */

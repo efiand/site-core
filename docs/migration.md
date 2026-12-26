@@ -10,7 +10,7 @@
 | Git-атрибуты          | `.gitattributes` в корне хоста — копия `.gitattributes` из `node_modules/site-core` (`* text=auto eol=lf`); коммитится, затем разовый `git add --renormalize .`                                                                            |
 | Экспорты              | Все модули — `export { … }` в конце файла, имена по алфавиту                                                                                                                                                                               |
 | site-config           | `configure-site.js` + `setSiteConfig({ routes })` в `app/server/lib/app.js`; client — `src/client/entries/main.js`                                                                                                                         |
-| app factory           | Тонкий `app.js` через [`createHostApp`](server/lib/create-host-app.js) + [`createRenderPage`](common/templates/page.js); эталон — [`config/app.host.example.js`](../config/app.host.example.js)                                            |
+| app factory           | Тонкий `app.js` через [`createHostApp`](../server/lib/create-host-app.js) + [`createRenderPage`](../common/templates/page.js); эталон — [`config/app.host.example.js`](../config/app.host.example.js)                                      |
 | dev                   | `"dev": "site-core-dev"`, `"preview": "site-core-dev --preview"`; `DEV_PORT` / `PORT` в `.env` или CI; `createApp` — динамический import `app/server/lib/app.js` (`SITE_CORE_APP`); `app/server/main.js` / `src/server/main.js` не нужны   |
 | package.json (legacy) | Удалить `"main"`, `"name"` (см. [`config/package.host.example.json`](../config/package.host.example.json)); удалить `app/server/main.js`                                                                                                   |
 | postinstall           | `"postinstall": "site-core-postinstall"` — symlink dev-конфига + шрифты + pre-commit hook; `.gitignore` — по [`config/gitignore.host.example`](../config/gitignore.host.example)                                                           |
@@ -129,7 +129,7 @@ Postinstall создаёт symlinks на `editor.core.css` и `cookie-consent.co
 
 Блок `.content` — полностью на хосте (`src/client/css/blocks/content.css`); типографика и отступы списков/абзацев — доменные.
 
-**Petite-vue** и [`hydrate`](src/client/lib/hydrate.js) — только на хосте (например комментарии); в core нет зависимости `petite-vue`.
+**Petite-vue** и `hydrate` — только на хосте (`src/client/lib/hydrate.js`, например комментарии); в core нет зависимости `petite-vue`.
 
 Client-компоненты core (`filePicker`, `passwordInput`, `modal`, …) **не привязаны к BEM-классам в JS** — состояние и обработчики через `data-*` / `aria-*`; в SSR/разметке компонента — **и** `data-*`, **и** BEM-классы блока хоста. Стили на хосте — по BEM (`.modal__close`), состояние — селектором «блок + data» (`.modal[data-modal-open]`), не голым `[data-modal-close]`.
 

@@ -1,15 +1,12 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import {
-	COOKIE_CONSENT_COOKIE_NAME,
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-} from '#core/common/lib/cookie-consent-constants.js';
-import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
+import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
+import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent/script.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderCookieConsent } from '#core/common/templates/cookie-consent.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
-describe('Клиент/cookie-consent-reveal', () => {
+describe('Клиент/cookie-consent/reveal', () => {
 	beforeEach(() => {
 		setupDomFixture({
 			settings: {

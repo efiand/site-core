@@ -1,6 +1,6 @@
-import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/lib/cookie-consent-constants.js';
-import { renderHasConsentCookieInlineHelper } from '#core/common/lib/cookie-consent-parse.js';
-import { renderCookieConsentReserveInlineHelper } from '#core/common/lib/cookie-consent-reserve-inline.js';
+import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/constants/cookie-consent.js';
+import { renderHasConsentCookieInlineHelper } from '#core/common/lib/cookie-consent/parse.js';
+import { renderCookieConsentReserveInlineHelper } from '#core/common/lib/cookie-consent/reserve-inline.js';
 
 /**
  * Источник reveal-скрипта cookie-consent — внешний `/cookie-consent.js` на сборке хоста,

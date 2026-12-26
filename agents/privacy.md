@@ -14,7 +14,7 @@
 4. **Правовые основания** — 152-ФЗ; cookies/Metrika → **согласие субъекта через cookie-баннер**; server logs → работоспособность и безопасность.
 5. **Способы обработки** — сбор, запись/хранение (хостинг, Metrika), использование, удаление.
 6. **Сроки хранения** — server logs (ограниченное время, без фиксированного срока); Metrika → по политике Яндекса.
-7. **Cookies и Metrika** — cookie-баннер (принять/отклонить, «Настройки cookie»); Яндекс.Метрика **не блокируется**: базовая аналитика (pageview, trackLinks, accurateTrackBounce) через ~3 с после загрузки; **расширенный** сбор (карта кликов и запись сессий) — после «Принять»; после «Отклонить» — снова базовый режим; выбор сохраняется в first-party cookie до смены в «Настройки cookie». Формулировки **совпадают с конфигом** [`initYandexMetrika`](client/lib/init-yandex-metrika.js): full — `clickmap: true`, `webvisor: true`; basic — оба `false`. Отключение cookies в браузере. SSR — [`renderCookieConsent`](common/templates/cookie-consent.js); client — `app/common/configure-site.js` (`setSiteConfig` + [`initSiteClient`](client/lib/init-site-client.js)) → `src/client/entries/main.js` импортирует только `configure-site` → `/bundles/main.js`.
+7. **Cookies и Metrika** — cookie-баннер (принять/отклонить, «Настройки cookie»); Яндекс.Метрика **не блокируется**: базовая аналитика (pageview, trackLinks, accurateTrackBounce) через ~3 с после загрузки; **расширенный** сбор (карта кликов и запись сессий) — после «Принять»; после «Отклонить» — снова базовый режим; выбор сохраняется в first-party cookie до смены в «Настройки cookie». Формулировки **совпадают с конфигом** [`initYandexMetrika`](../client/lib/init-yandex-metrika.js): full — `clickmap: true`, `webvisor: true`; basic — оба `false`. Отключение cookies в браузере. SSR — [`renderCookieConsent`](../common/templates/cookie-consent.js); client — `app/common/configure-site.js` (`setSiteConfig` + [`initSiteClient`](../client/lib/init-site-client.js)) → `src/client/entries/main.js` импортирует только `configure-site` → `/bundles/main.js`.
 8. **Передача третьим лицам** — Metrika; иное — только по закону.
 9. **Права пользователя** — информация, уточнение/удаление, отзыв согласия; контакт `EMAIL`.
 10. **Заключительные** — ссылки на сторонние ресурсы (если есть внешние ссылки); право менять политику; URL `/privacy`.
@@ -22,7 +22,7 @@
 ## Оформление
 
 - Заголовок страницы: «Политика обработки персональных данных».
-- Дата редакции политики — `privacyRevisionDate` в `app/common/configure-site.js` (тот же формат, что `date` в [`renderTimeTag`](common/templates/time.js): `SiteDatetimeInput` — `YYYY-MM-DD`, ISO с временем или MySQL `YYYY-MM-DD HH:mm:ss`); в разметке — `renderTimeTag({ date: privacyRevisionDate })`. При существенных правках текста обновляй **одну** дату в конфиге — она же попадёт в `<time>` и в `lastmod` для `/privacy` в sitemap через [`normalizeDatetime`](common/lib/normalize-datetime.js), если хост не передал свой `lastmod`.
+- Дата редакции политики — `privacyRevisionDate` в `app/common/configure-site.js` (тот же формат, что `date` в [`renderTimeTag`](../common/templates/time.js): `SiteDatetimeInput` — `YYYY-MM-DD`, ISO с временем или MySQL `YYYY-MM-DD HH:mm:ss`); в разметке — `renderTimeTag({ date: privacyRevisionDate })`. При существенных правках текста обновляй **одну** дату в конфиге — она же попадёт в `<time>` и в `lastmod` для `/privacy` в sitemap через [`normalizeDatetime`](../common/lib/normalize-datetime.js), если хост не передал свой `lastmod`.
 - Неразрывные пробелы — литерал в шаблонах (см. раздел «Шаблонные литералы разметки» выше).
 - Разметка в `<section class="content">`, как у других content-страниц.
 
@@ -32,7 +32,7 @@
 
 ## Дополнение: сайт с отправкой email
 
-Применяется, если на сайте есть `mailto:`-ссылки ([`getEmailLink`](common/lib/get-email-link.js)), прямой email оператора или иные каналы, через которые пользователь добровольно передаёт ПДн.
+Применяется, если на сайте есть `mailto:`-ссылки ([`getEmailLink`](../common/lib/get-email-link.js)), прямой email оператора или иные каналы, через которые пользователь добровольно передаёт ПДн.
 
 ### Политика (email)
 
@@ -53,7 +53,7 @@
 ### UI-согласие (email)
 
 - Страницы с кнопкой перехода к mailto — в футере: «Нажимая на кнопку, вы соглашаетесь с Политикой обработки персональных данных».
-- Страницы ошибок с mailto — [`renderMailtoContactWithPrivacy({ subject })`](common/templates/mailto-privacy.js) (`getEmailLink` и дефолтный label внутри) или `PRIVACY_MAILTO_CONSENT` в кастомной разметке.
+- Страницы ошибок с mailto — [`renderMailtoContactWithPrivacy({ subject })`](../common/templates/mailto-privacy.js) (`getEmailLink` и дефолтный label внутри) или `PRIVACY_MAILTO_CONSENT` в кастомной разметке.
 - Новая точка входа через mailto → та же схема: политика + UI-согласие.
 
 ## Дополнение: сайт с формами на сайте (комментарии и т.п.)
@@ -76,14 +76,14 @@
 
 ## Тесты
 
-`registerPrivacyRouteTests(privacyRoute, { hasCookieConsent?, hasEmail?, patterns? })` из [`test-helpers/privacy-route-tests.js`](test-helpers/privacy-route-tests.js) — базовый набор; при cookie-баннере — `hasCookieConsent: true`; хост передаёт project-specific `patterns` в `test/routes/privacy.spec.js`, без дублирования в integration.
+`registerPrivacyRouteTests(privacyRoute, { hasCookieConsent?, hasEmail?, patterns? })` из [`test-helpers/privacy-route-tests.js`](../test-helpers/privacy-route-tests.js) — базовый набор; при cookie-баннере — `hasCookieConsent: true`; хост передаёт project-specific `patterns` в `test/routes/privacy.spec.js`, без дублирования в integration.
 
 ## Чеклист при новом проекте
 
 1. Скопировать структуру `privacy.js`, подставить оператора и проектные цели; задать `privacyRevisionDate` в `configure-site.js`.
 2. Сверить §7 с фактическим `ym(..., "init", { ... })` и cookie-баннером.
 3. Подключить `@import url("blocks/cookie-consent.core.css")` в `main.css`; symlink создаёт `site-core-postinstall`.
-4. Разметить кнопку «Настройки cookie» с `data-cookie-consent-settings` (или [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js)) в футере/другом месте; `hidden` по умолчанию — client покажет после выбора.
+4. Разметить кнопку «Настройки cookie» с `data-cookie-consent-settings` (или [`renderCookieConsentSettingsControl`](../common/templates/cookie-consent-settings-control.js)) в футере/другом месте; `hidden` по умолчанию — client покажет после выбора.
 5. В `configure-site.js` после `setSiteConfig` — `initSiteClient()`.
 6. Если есть mailto — §2–§6 по блоку «email», UI-согласие на соответствующих страницах.
 7. Если есть формы — §2–§6 по блоку «формы», UI-согласие у форм.

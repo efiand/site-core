@@ -5,11 +5,8 @@ import {
 	parseConsentCookie,
 	readConsent,
 	writeConsent,
-} from '#core/client/lib/cookie-consent-storage.js';
-import {
-	COOKIE_CONSENT_COOKIE_NAME,
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-} from '#core/common/lib/cookie-consent-constants.js';
+} from '#core/client/lib/cookie-consent/storage.js';
+import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 /** @type {Map<string, string>} */
@@ -38,7 +35,7 @@ function installCookieMock() {
 	});
 }
 
-describe('Клиент/cookie-consent-storage', () => {
+describe('Клиент/cookie-consent/storage', () => {
 	beforeEach(() => {
 		cookies = new Map();
 		setupDomFixture();

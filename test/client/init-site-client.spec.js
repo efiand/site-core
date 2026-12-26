@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { initSiteClient } from '#core/client/lib/init-site-client.js';
-import {
-	COOKIE_CONSENT_COOKIE_NAME,
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-} from '#core/common/lib/cookie-consent-constants.js';
+import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 

@@ -1,4 +1,4 @@
-import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent-excluded-path.js';
+import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent/excluded-path.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
 /** @type {(counterId?: number) => number} */

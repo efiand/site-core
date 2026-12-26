@@ -1,4 +1,4 @@
-/// <reference path="../../types/index.d.ts" />
+/// <reference path="../../../types/index.d.ts" />
 
 import {
 	bindCookieConsentReserve,
@@ -7,8 +7,8 @@ import {
 	scheduleLayoutFrame,
 	unbindCookieConsentReserveObserver,
 	wasLayoutScrolledToBottom,
-} from '#core/client/lib/cookie-consent-reserve.js';
-import { clearConsent, readConsent, writeConsent } from '#core/client/lib/cookie-consent-storage.js';
+} from '#core/client/lib/cookie-consent/reserve.js';
+import { clearConsent, readConsent, writeConsent } from '#core/client/lib/cookie-consent/storage.js';
 import {
 	YANDEX_METRIKA_MODE_BASIC,
 	YANDEX_METRIKA_MODE_FULL,
@@ -21,8 +21,8 @@ import {
 	COOKIE_CONSENT_SETTINGS_SELECTOR,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 	COOKIE_CONSENT_VALUE_REJECTED,
-} from '#core/common/lib/cookie-consent-constants.js';
-import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent-excluded-path.js';
+} from '#core/common/constants/cookie-consent.js';
+import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent/excluded-path.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
 /** @type {(banner: ParentNode) => void} */

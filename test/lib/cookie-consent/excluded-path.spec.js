@@ -3,10 +3,10 @@ import { afterEach, describe, test } from 'node:test';
 import {
 	getCookieConsentPathCandidates,
 	isExcludedCookieConsentPath,
-} from '#core/common/lib/cookie-consent-excluded-path.js';
+} from '#core/common/lib/cookie-consent/excluded-path.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 
-describe('Общее/Cookie-consent-excluded-path', () => {
+describe('Общее/cookie-consent/excluded-path', () => {
 	afterEach(() => {
 		setSiteConfig({ cookieConsent: {} });
 	});

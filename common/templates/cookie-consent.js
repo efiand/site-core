@@ -1,7 +1,7 @@
+import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/constants/cookie-consent.js';
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
-import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/lib/cookie-consent-constants.js';
-import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent-show-delay.js';
-import { getCookieConsentTexts } from '#core/common/lib/cookie-consent-texts.js';
+import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent/show-delay.js';
+import { getCookieConsentTexts } from '#core/common/lib/cookie-consent/texts.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { shouldIncludeYandexMetrika } from '#core/common/lib/yandex-metrika-guard.js';
 

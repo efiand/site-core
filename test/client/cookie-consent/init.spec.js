@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { readConsent } from '#core/client/lib/cookie-consent-storage.js';
-import { initCookieConsent } from '#core/client/lib/init-cookie-consent.js';
-import {
-	COOKIE_CONSENT_COOKIE_NAME,
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-} from '#core/common/lib/cookie-consent-constants.js';
+import { initCookieConsent } from '#core/client/lib/cookie-consent/init.js';
+import { readConsent } from '#core/client/lib/cookie-consent/storage.js';
+import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
@@ -97,7 +94,7 @@ function installYmRecorder() {
 	globalThis.window.ym = ymRecorder;
 }
 
-describe('Клиент/init-cookie-consent', () => {
+describe('Клиент/cookie-consent/init', () => {
 	beforeEach(() => {
 		cookies = new Map();
 		const window = setupDomFixture({

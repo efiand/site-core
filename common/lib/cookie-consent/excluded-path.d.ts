@@ -1,4 +1,4 @@
-/// <reference path="../../types/index.d.ts" />
+/// <reference path="../../../types/index.d.ts" />
 
 declare function getCookieConsentPathCandidates(pathname?: string, requestPathname?: string): string[];
 

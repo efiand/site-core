@@ -2,6 +2,20 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.14.0] - 2026-12-27
+
+### Added
+
+- [tools/check-changelog-release.js](tools/check-changelog-release.js) (логика — [tools/lib/check-changelog-release.js](tools/lib/check-changelog-release.js)): самопроверка CHANGELOG — правка не должна попадать в уже вышедшую секцию. Признак берётся из git самого core: `git show origin/main:CHANGELOG.md` (есть заголовок `## [X.Y.Z]` — релиз вышел, запись едет в том же коммите, что и bump `version`) и `git diff origin/main -- CHANGELOG.md` (какие строки добавлены правкой). Нарушения двух видов: дописывание в вышедшую секцию и новый заголовок, не равный `version` в `package.json` (секция готовящегося релиза без bump). Хенк, где удалено не меньше строк, чем добавлено, — правка текста, а не новая запись: исправить опечатку или битую ссылку в вышедшей секции можно в том же коммите. Проверка добавлена в `lint-static-check`, её гоняют и `npm run lint`, и pre-commit, и CI. [test/tools/check-changelog-release.spec.js](test/tools/check-changelog-release.spec.js) — десять кейсов на временном репозитории с подставленным `refs/remotes/origin/main`.
+- [common/constants/cookie-consent.d.ts](common/constants/cookie-consent.d.ts): sidecar-декларации констант (`CookieConsentValue` — из [types/index.d.ts](types/index.d.ts)). `tsconfig.json` хоста мапит `#core/*` в `node_modules/site-core/**`, но `node_modules` исключён из программы, поэтому типы подпутей core приходят только из colocated `.d.ts`; без файла импорт констант из хост-спека падал с `TS7016` (тот же механизм, что у [common/constants/host-runtime-css.d.ts](common/constants/host-runtime-css.d.ts)).
+
+### Changed
+
+- Семейство cookie-consent разложено папками по имени фичи: `common/lib/cookie-consent-*.js` → [common/lib/cookie-consent/](common/lib/cookie-consent/) (`parse.js`, `script.js`, `storage-config.js`, `show-delay.js`, `reserve-inline.js`, `excluded-path.js`, `texts.js`), `client/lib/cookie-consent-storage.js` / `client/lib/cookie-consent-reserve.js` / `client/lib/init-cookie-consent.js` → [client/lib/cookie-consent/](client/lib/cookie-consent/) (`storage.js`, `reserve.js`, `init.js`). Модуль только с константами остаётся в `common/constants/` (конвенция 1.13.0), но слово из имени каталога в файле не повторяется: `common/constants/cookie-consent-constants.js` → [common/constants/cookie-consent.js](common/constants/cookie-consent.js). Sidecar-типы переехали вместе, у файлов на уровень глубже пересчитан `/// <reference path`; спеки зеркалят новые пути (`test/lib/cookie-consent/*.spec.js`, `test/client/cookie-consent/*.spec.js`) и suite-имена. Содержимое модулей то же, кроме спецификаторов импорта; шаблоны `common/templates/cookie-consent*.js` не переименованы — это лицо API для хостов. Конвенция — [agents/code-style.md](agents/code-style.md) («Архитектура site-core»), зеркало путей спеков — [agents/testing.md](agents/testing.md).
+- [agents/workflow.md](agents/workflow.md) («CHANGELOG.md»): признак готовящегося релиза определён через git самого site-core — `git show origin/main:CHANGELOG.md` и сравнение `version` в рабочем дереве с версией на `origin/main`; локальные `git tag -l` / `git describe` отстают от origin и ничего не доказывают, состояние хоста сигналом не считается (пока правки хоста не закончены, core может уйти вперёд на несколько релизов). Плюс жёсткая остановка: готовящегося релиза нет — в CHANGELOG не писать и версию не поднимать, спросить пользователя, и ссылка на гейт. В [AGENTS.md](AGENTS.md) строка раздела дополнена.
+
+**Хост:** правки в одном файле — `test/client/cookie-consent-reload.spec.js`: `#core/client/lib/init-cookie-consent.js` → `#core/client/lib/cookie-consent/init.js` и `#core/common/constants/cookie-consent-constants.js` → `#core/common/constants/cookie-consent.js`. Перепин на `1.14.0`; `version.CSS`/`version.JS` не двигать: содержимое модулей то же, а `?core=X.Y.Z` в query бандла ([common/lib/asset-version.js](common/lib/asset-version.js)) меняется вместе с пином.
+
 ## [1.13.0] - 2026-12-27
 
 ### Added
@@ -71,8 +85,7 @@
 
 ### Removed
 
-- Костыль восстановления rolldown wasm-поддерева в lockfile: [`tools/lib/restore-rolldown-wasm-lockfile.js`](tools/lib/restore-rolldown-wasm-lockfile.js) и CLI [`tools/restore-rolldown-wasm-lockfile.js`](tools/restore-rolldown-wasm-lockfile.js), вызовы в `runHostPostinstall`, `runUpgrade` и `reinstallSiteCore`, npm-скрипт `postinstall` в `package.json` core, пред-`npm ci` шаг [`tools/pre-npm-ci-restore-lockfile.js`](tools/pre-npm-ci-restore-lockfile.js) в [`host-ci.yml`](.github/workflows/host-ci.yml). Причина: `@rolldown/binding-wasm32-wasi` начиная с `rolldown` 1.5 объявляет только `@oxc-project/types` — поддерева `@emnapi/*`, которое вырезал npm, больше нет; а `npm ci` ломает только **частичный** вырез (проверено на npm 11.16: lock с обёртой без emnapi-записей падает, lock вообще без обёрты — проходит). Заменяется самопроверкой (см. `Added`). **Хост:** шаг `Restore rolldown wasm lockfile entries` исчезает из CI вместе с пином reusable workflow; в self-contained `ci.yml` (хосты до шага 3 миграции) такой шаг удалить вручную; собственных `rolldown` / `@emnapi/*` в `package.json` хостов нет, `site-core-postinstall` продолжает ставиться.
-- [`common/lib/compare-semver.js`](common/lib/compare-semver.js) (`isNewerVersion`) — единственный потребитель был восстановитель lockfile; в core, хостах и шаблонах `config/*.example.*` не используется.
+- Костыль восстановления rolldown wasm-поддерева в lockfile: модуль логики, CLI и вызовы в `runHostPostinstall`, `runUpgrade` и `reinstallSiteCore`, npm-скрипт `postinstall` в `package.json` core, пред-`npm ci` шаг в [`host-ci.yml`](.github/workflows/host-ci.yml). Причина: `@rolldown/binding-wasm32-wasi` начиная с `rolldown` 1.5 объявляет только `@oxc-project/types` — поддерева `@emnapi/*`, которое вырезал npm, больше нет; а `npm ci` ломает только **частичный** вырез (проверено на npm 11.16: lock с обёртой без emnapi-записей падает, lock вообще без обёрты — проходит). Заменяется самопроверкой (см. `Added`). **Хост:** шаг `Restore rolldown wasm lockfile entries` исчезает из CI вместе с пином reusable workflow; в self-contained `ci.yml` (хосты до шага 3 миграции) такой шаг удалить вручную; собственных `rolldown` / `@emnapi/*` в `package.json` хостов нет, `site-core-postinstall` продолжает ставиться.
 
 ## [1.10.3] - 2026-12-20
 
@@ -148,7 +161,7 @@
 
 - [`common/templates/page.js`](common/templates/page.js): опция `documentTitleSuffix` у `createRenderPage` — суффикс `<title>`/`og:title` (например, «(режим рукописи)» на рукописных хостах).
 - [`common/lib/service-worker-script.js`](common/lib/service-worker-script.js): источник `/sw.js` хоста — cache-first для статики, stale-while-revalidate для HTML; записывается на статической сборке; регистрация — [`client/lib/init-site-client.js`](client/lib/init-site-client.js) (только `https:`).
-- [`common/lib/cookie-consent-script.js`](common/lib/cookie-consent-script.js): reveal-скрипт cookie-consent вынесен во внешний `/cookie-consent.js` (записывается на сборке) — `script-src 'self'` работает без `'unsafe-inline'`; имя cookie передаётся data-атрибутом баннера.
+- [`common/lib/cookie-consent/script.js`](common/lib/cookie-consent/script.js): reveal-скрипт cookie-consent вынесен во внешний `/cookie-consent.js` (записывается на сборке) — `script-src 'self'` работает без `'unsafe-inline'`; имя cookie передаётся data-атрибутом баннера.
 - [`client/css/common/global.core.css`](client/css/common/global.core.css): общий глобал-файл — хелпер `._visually-hidden` и печать URL у `a[href]`; линкуется в хосты через `linkHostCoreCss` (`src/client/css/common/global.core.css`).
 
 ## [1.7.13] - 2026-08-11
@@ -186,7 +199,7 @@
 
 - Dev picture proxy: [`static-mime-types.js`](common/lib/static-mime-types.js) — `.avif` в `staticExtensions`; `<picture><source type="image/avif">` снова отдаётся из `pictures/` в dev.
 - Cookie-баннер: ссылка на политику (`.cookie-consent__link`) с `text-decoration: underline` — не наследует сброс подчёркивания у хоста.
-- Cookie-баннер: резерв места через `[data-layout]::after` + `--cookie-consent-reserve-height` (высота баннера; [`cookie-consent-reserve.js`](client/lib/cookie-consent-reserve.js), `ResizeObserver` + `resize` + inline reveal) — без `padding-bottom` на layout, чтобы не сжимать `clientHeight` при `border-box`; restore scroll при hide/resize у дна.
+- Cookie-баннер: резерв места через `[data-layout]::after` + `--cookie-consent-reserve-height` (высота баннера; [`cookie-consent/reserve.js`](client/lib/cookie-consent/reserve.js), `ResizeObserver` + `resize` + inline reveal) — без `padding-bottom` на layout, чтобы не сжимать `clientHeight` при `border-box`; restore scroll при hide/resize у дна.
 - Metrika: upgrade/downgrade full/basic через runtime `clickmap`/`webvisor` без `destruct`, где счётчик уже инициализирован ([`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js)).
 
 ## [1.7.8] - 2026-07-22
@@ -264,7 +277,7 @@
 
 - HTTP: [`pages-cache.js`](server/lib/pages-cache.js), [`auth.js`](server/lib/auth.js); расширения [`route-dispatcher.js`](server/lib/route-dispatcher.js) — admin routeKey, JWT (`isJwtAuth`), pages cache (`hasPagesCache`), redirect.
 - SSR: [`page.js`](common/templates/page.js) — `resolveRenderLayout`, `shouldRenderCookieConsent`.
-- Common: [`capitalize.js`](common/lib/capitalize.js), [`highlight.js`](common/lib/highlight.js), [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js); form templates [`select.js`](common/templates/select.js), [`textarea.js`](common/templates/textarea.js), [`form-errors.js`](common/templates/form-errors.js).
+- Common: [`capitalize.js`](common/lib/capitalize.js), [`highlight.js`](common/lib/highlight.js), [`cookie-consent/excluded-path.js`](common/lib/cookie-consent/excluded-path.js); form templates [`select.js`](common/templates/select.js), [`textarea.js`](common/templates/textarea.js), [`form-errors.js`](common/templates/form-errors.js).
 - Client: debounce, render-from-template, css, modal, password-input, select-menu, submitter, file-picker, [`async-fragment-nav.js`](client/components/async-fragment-nav.js), [`editor.js`](client/components/editor.js) (`createEditorInit`).
 - CSS: [`editor.core.css`](client/css/blocks/editor.core.css); oxide skin для TinyMCE.
 - Tier 2: [`yandex-disk.js`](server/lib/yandex-disk.js), [`db-dump.js`](server/lib/db-dump.js), [`process-image.js`](server/lib/process-image.js) + helpers; CLI `site-core-dump`, `site-core-images`, `site-core-build-vendors`; [`rolldown-minify-html-plugin.js`](config/rolldown-minify-html-plugin.js).
@@ -274,7 +287,7 @@
 ### Changed
 
 - [`site-config.js`](common/lib/site-config.js): поля `yandexDiskAppName`, `editorContentCssDev`, `editorContentCssProd`.
-- [`yandex-metrika-guard.js`](common/lib/yandex-metrika-guard.js): только Metrika guard; path helpers — [`cookie-consent-excluded-path.js`](common/lib/cookie-consent-excluded-path.js).
+- [`yandex-metrika-guard.js`](common/lib/yandex-metrika-guard.js): только Metrika guard; path helpers — [`cookie-consent/excluded-path.js`](common/lib/cookie-consent/excluded-path.js).
 - Admin layout — host-only; `resolveRenderLayout` + хостовый `renderLayoutAdmin` (см. [migration.md](docs/migration.md)).
 - [`host-runtime-css.js`](common/constants/host-runtime-css.js): symlinks editor/cookie-consent CSS в postinstall.
 - [`config/biome.core.json`](config/biome.core.json): assist `useSortedProperties` (recess-order; `**/vendors/**` исключены).
@@ -300,11 +313,11 @@
 
 ### Changed
 
-- Yandex Metrika: **гибридная** схема вместо strict opt-in — basic (pageview, trackLinks, accurateTrackBounce) через ~3 с после загрузки; full (clickmap, webvisor) после «Принять»; downgrade после «Отклонить»; reopen «Настройки cookie» не меняет режим до нового клика ([`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js), [`init-cookie-consent.js`](client/lib/init-cookie-consent.js)).
+- Yandex Metrika: **гибридная** схема вместо strict opt-in — basic (pageview, trackLinks, accurateTrackBounce) через ~3 с после загрузки; full (clickmap, webvisor) после «Принять»; downgrade после «Отклонить»; reopen «Настройки cookie» не меняет режим до нового клика ([`init-yandex-metrika.js`](client/lib/init-yandex-metrika.js), [`cookie-consent/init.js`](client/lib/cookie-consent/init.js)).
 - [`initYandexMetrika`](client/lib/init-yandex-metrika.js): init по `mode` (`basic` | `full`); переключение — `ym(id, 'destruct')` + reinit; публичные флаги `clickmap` / `webvisor` / … в options убраны (пресеты в `resolveMetrikaInitOptions`).
-- [README.md](README.md), [docs/architecture.md](docs/architecture.md), [`.cursor/rules/privacy-core.mdc`](.cursor/rules/privacy-core.mdc) §7, [`.cursor/rules/code-style-core.mdc`](.cursor/rules/code-style-core.mdc) — гибридная Metrika.
+- [README.md](README.md), [docs/architecture.md](docs/architecture.md) — гибридная Metrika.
 - [`privacy-route-tests.js`](test-helpers/privacy-route-tests.js): `hasCookieConsent` — базовый/расширенный сбор вместо «только после согласия».
-- **Хост:** обновить §7 в `app/server/routes/privacy.js` (убрать «Метрика только после согласия»; базовый сбор с задержкой; расширенный — после «Принять»), `privacyRevisionDate` в `configure-site.js`, `patterns` в `test/routes/privacy.spec.js` — см. [`.cursor/rules/privacy-core.mdc`](.cursor/rules/privacy-core.mdc) §7.
+- **Хост:** обновить §7 в `app/server/routes/privacy.js` (убрать «Метрика только после согласия»; базовый сбор с задержкой; расширенный — после «Принять»), `privacyRevisionDate` в `configure-site.js`, `patterns` в `test/routes/privacy.spec.js`.
 
 ### Fixed
 
@@ -314,7 +327,7 @@
 
 ### Changed
 
-- Cookie-баннер: убрано дублирование consent в `localStorage` — только first-party cookie ([`cookie-consent-storage.js`](client/lib/cookie-consent-storage.js), inline `hasSiteCoreConsentCookie`).
+- Cookie-баннер: убрано дублирование consent в `localStorage` — только first-party cookie ([`cookie-consent/storage.js`](client/lib/cookie-consent/storage.js), inline `hasSiteCoreConsentCookie`).
 
 ## [1.5.3] - 2026-07-05
 
@@ -324,19 +337,19 @@
 
 ### Fixed
 
-- Cookie-баннер на repeat-visit: reveal-скрипт явно скрывает баннер при consent (`hideBanner`), проверяет `localStorage`; [`initSiteClient`](client/lib/init-site-client.js) откладывает `initCookieConsent` до `DOMContentLoaded`, если баннер ещё не в DOM; [`parseConsentCookie`](common/lib/cookie-consent-parse.js) нормализует quoted value; [`writeConsent`](client/lib/cookie-consent-storage.js) дублирует consent в `localStorage`; [`initCookieConsent`](client/lib/init-cookie-consent.js) — `pageshow` при bfcache.
+- Cookie-баннер на repeat-visit: reveal-скрипт явно скрывает баннер при consent (`hideBanner`), проверяет `localStorage`; [`initSiteClient`](client/lib/init-site-client.js) откладывает `initCookieConsent` до `DOMContentLoaded`, если баннер ещё не в DOM; [`parseConsentCookie`](common/lib/cookie-consent/parse.js) нормализует quoted value; [`writeConsent`](client/lib/cookie-consent/storage.js) дублирует consent в `localStorage`; [`initCookieConsent`](client/lib/cookie-consent/init.js) — `pageshow` при bfcache.
 
 ## [1.5.2] - 2026-07-05
 
 ### Fixed
 
-- Cookie-баннер на repeat-visit (static hosts, inline bundle): [`renderCookieConsent`](common/templates/cookie-consent.js) — баннер перед reveal-`<script>`, проверка consent через [`hasConsentCookie`](common/lib/cookie-consent-parse.js) / inline `hasSiteCoreConsentCookie` (robust `split(';')`, не `split('; ')`).
+- Cookie-баннер на repeat-visit (static hosts, inline bundle): [`renderCookieConsent`](common/templates/cookie-consent.js) — баннер перед reveal-`<script>`, проверка consent через [`hasConsentCookie`](common/lib/cookie-consent/parse.js) / inline `hasSiteCoreConsentCookie` (robust `split(';')`, не `split('; ')`).
 
 ## [1.5.1] - 2026-07-05
 
 ### Fixed
 
-- [`host-ci.yml`](.github/workflows/host-ci.yml) и [`tools/lib/pre-npm-ci-restore-lockfile.js`](tools/lib/pre-npm-ci-restore-lockfile.js): curl перед `npm ci` скачивает дерево скриптов (`tools/lib/…`, `common/lib/…`), а не один entry point — после выноса логики в `tools/lib/` CI не падал с `ERR_MODULE_NOT_FOUND` на `/tmp/lib/pre-npm-ci-restore-lockfile.js`.
+- [`host-ci.yml`](.github/workflows/host-ci.yml): curl перед `npm ci` скачивает дерево скриптов (`tools/lib/…`, `common/lib/…`), а не один entry point — после выноса логики в `tools/lib/` CI не падал с `ERR_MODULE_NOT_FOUND` на импорте скрипта.
 
 ## [1.5.0] - 2026-07-05
 
@@ -347,14 +360,14 @@
 ### Changed
 
 - `tools/`: bin и npm-скрипты — тонкие entry points в корне; переиспользуемая логика — [`tools/lib/`](tools/lib/). Пути bin (`site-core-postinstall`, `pre-npm-ci-restore-lockfile` в CI) без изменений.
-- Runtime CSS хоста: `*.generated.css` — [`fonts.generated.css`](common/constants/host-runtime-css.js) (генерация из `public/fonts`); `*.core.css` — symlink [`cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css) на core (константы путей — [`host-runtime-css.js`](common/constants/host-runtime-css.js)). **Хост:** обновить `@import` в `main.css` (`blocks/cookie-consent.core.css`, `common/fonts.generated.css`), `.gitignore` (`**/*.core.css`, `**/*.generated.css`), удалить legacy `cookie-consent.css` / `fonts.css` / `common/generated/fonts.css` вручную; `npm run postinstall`.
-- Парсинг шрифтов, semver и git pin site-core вынесены в [`common/lib/parse-font-filename.js`](common/lib/parse-font-filename.js), [`common/lib/compare-semver.js`](common/lib/compare-semver.js), [`common/lib/parse-site-core-git-pin.js`](common/lib/parse-site-core-git-pin.js).
+- Runtime CSS хоста: `*.generated.css` и `*.core.css` — константы путей в [`common/constants/host-runtime-css.js`](common/constants/host-runtime-css.js): генерация `fonts.generated.css` из `public/fonts` и symlink `cookie-consent.core.css` на core. **Хост:** обновить `@import` в `main.css` (`blocks/cookie-consent.core.css`, `common/fonts.generated.css`), `.gitignore` (`**/*.core.css`, `**/*.generated.css`), удалить legacy `cookie-consent.css` / `fonts.css` / `common/generated/fonts.css` вручную; `npm run postinstall`.
+- Парсинг шрифтов и git pin site-core вынесены в [`common/lib/parse-font-filename.js`](common/lib/parse-font-filename.js), [`common/lib/parse-site-core-git-pin.js`](common/lib/parse-site-core-git-pin.js).
 
 ## [1.4.12] - 2026-07-05
 
 ### Fixed
 
-- [`tools/restore-rolldown-wasm-lockfile.js`](tools/restore-rolldown-wasm-lockfile.js): дописывает nested `@emnapi/*` под `@rolldown/binding-wasm32-wasi` по exact pin из lockfile — после `npm run upgrade` на Windows top-level `@emnapi/*` больше не остаётся единственной записью, и `npm ci` не падает с `Missing: @emnapi/core@1.11.1`.
+- Восстановление rolldown wasm-поддерева: дописывает nested `@emnapi/*` под `@rolldown/binding-wasm32-wasi` по exact pin из lockfile — после `npm run upgrade` на Windows top-level `@emnapi/*` больше не остаётся единственной записью, и `npm ci` не падает с `Missing: @emnapi/core@1.11.1`.
 
 ## [1.4.11] - 2026-07-05
 
@@ -364,7 +377,7 @@
 
 ### Fixed
 
-- [`tools/postinstall.js`](tools/postinstall.js) (`ensureHostRuntimeDeps`): symlink `cookie-consent.css` и `common/generated/fonts.js` вынесены в отдельную функцию; вызывается из [`load-create-app.js`](tools/load-create-app.js) перед import app — `site-core-dev` и `site-core-build-static-pages` не зависят от lifecycle postinstall хоста (CI на чистом checkout).
+- [`tools/postinstall.js`](tools/postinstall.js) (`ensureHostRuntimeDeps`): symlink `cookie-consent.css` и `common/generated/fonts.js` вынесены в отдельную функцию; вызывается из [`load-create-app.js`](tools/lib/load-create-app.js) перед import app — `site-core-dev` и `site-core-build-static-pages` не зависят от lifecycle postinstall хоста (CI на чистом checkout).
 - [`tools/ensure-generated-fonts.js`](tools/ensure-generated-fonts.js): делегирует в `ensureHostRuntimeDeps` (полный `generateHostFonts`, не только пустой реестр).
 
 ## [1.4.10] - 2026-07-05
@@ -389,26 +402,26 @@
 
 ### Fixed
 
-- [`tools/resolve-bin.js`](tools/resolve-bin.js), [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): `npm`/`npx` через `npm-cli.js`/`npx-cli.js` и `process.execPath` — без `shell: true` на Windows (libuv `UV_HANDLE_CLOSING` в Node 23+/24 при `spawnSync('npm', …, { shell: true })` после `fetch`).
+- [`tools/lib/resolve-bin.js`](tools/lib/resolve-bin.js), [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js): `npm`/`npx` через `npm-cli.js`/`npx-cli.js` и `process.execPath` — без `shell: true` на Windows (libuv `UV_HANDLE_CLOSING` в Node 23+/24 при `spawnSync('npm', …, { shell: true })` после `fetch`).
 
 ## [1.4.6] - 2026-07-02
 
 ### Fixed
 
-- [`.github/workflows/host-ci.yml`](.github/workflows/host-ci.yml): перед `npm ci` — [`tools/pre-npm-ci-restore-lockfile.js`](tools/pre-npm-ci-restore-lockfile.js) дописывает top-level `@emnapi/*` в lockfile хоста (на Linux `npm ci` идёт до postinstall; без записей CI падал с `Missing: @emnapi/core` / `@emnapi/runtime`).
-- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): напоминание закоммитить `package-lock.json` после `npm run upgrade`.
+- [`.github/workflows/host-ci.yml`](.github/workflows/host-ci.yml): перед `npm ci` — шаг дописывает top-level `@emnapi/*` в lockfile хоста (на Linux `npm ci` идёт до postinstall; без записей CI падал с `Missing: @emnapi/core` / `@emnapi/runtime`).
+- [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js): напоминание закоммитить `package-lock.json` после `npm run upgrade`.
 
 ## [1.4.5] - 2026-07-02
 
 ### Fixed
 
-- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): `reinstallSiteCore` — `spawnSync('npm', …)` с `shell: true` на Windows (без shell — `ENOENT` / `EINVAL`, переустановка site-core не выполнялась).
+- [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js): `reinstallSiteCore` — `spawnSync('npm', …)` с `shell: true` на Windows (без shell — `ENOENT` / `EINVAL`, переустановка site-core не выполнялась).
 
 ## [1.4.4] - 2026-07-02
 
 ### Fixed
 
-- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): при `npm run upgrade` в consumer явная переустановка `site-core@<pin>` — транзитивные зависимости (Biome и др.) обновляются в lockfile даже если git-тег уже актуален; вместо общего `npm install`.
+- [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js): при `npm run upgrade` в consumer явная переустановка `site-core@<pin>` — транзитивные зависимости (Biome и др.) обновляются в lockfile даже если git-тег уже актуален; вместо общего `npm install`.
 - [`.github/workflows/ci.yml`](.github/workflows/ci.yml), [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml): `concurrency` на job deploy (`pages-deploy`, `cancel-in-progress: true`) — без гонки `deploy-pages` при нескольких push подряд.
 
 ## [1.4.3] - 2026-07-02
@@ -424,12 +437,12 @@
 
 - [`cookieConsent.excludePathnamePrefixes`](types/cookie-consent.d.ts) — исключение cookie-баннера и «Настройки cookie» для префиксов URL (например `/manuscript` при dispatch с обрезанным `pathname`).
 - [`requestPathname`](types/metrika.d.ts) в guard и шаблонах — учёт канонического URL (`ogPathname`) вместе с `pathname` маршрута.
-- [`isExcludedCookieConsentPath`](common/lib/cookie-consent-excluded-path.js) — общая проверка для SSR и клиента; на excluded-путях Metrika всё ещё загружается при уже данном согласии.
+- [`isExcludedCookieConsentPath`](common/lib/cookie-consent/excluded-path.js) — общая проверка для SSR и клиента; на excluded-путях Metrika всё ещё загружается при уже данном согласии.
 
 ### Changed
 
 - [`common/templates/page.js`](common/templates/page.js) (`renderBody`): `renderCookieConsent({ pathname, requestPathname: ogPathname })`.
-- [`initCookieConsent`](client/lib/init-cookie-consent.js): early return на excluded-путях без UI баннера/настроек.
+- [`initCookieConsent`](client/lib/cookie-consent/init.js): early return на excluded-путях без UI баннера/настроек.
 
 ## [1.4.1] - 2026-06-25
 
@@ -441,11 +454,11 @@
 
 ### Added
 
-- Cookie-баннер и gated Yandex Metrika: [`renderCookieConsent`](common/templates/cookie-consent.js), [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js), [`initCookieConsent`](client/lib/init-cookie-consent.js), [`initSiteClient`](client/lib/init-site-client.js), [`cookie-consent-storage.js`](client/lib/cookie-consent-storage.js), [`client/css/blocks/cookie-consent.css`](client/css/blocks/cookie-consent.css).
-- [`common/lib/cookie-consent-constants.js`](common/lib/cookie-consent-constants.js), [`cookie-consent-texts.js`](common/lib/cookie-consent-texts.js) (`getCookieConsentTexts`), [`cookie-consent-storage-config.js`](common/lib/cookie-consent-storage-config.js) (`getCookieConsentStorageConfig`).
-- [`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js): `cookieConsent` — имя cookie, `domain`, `maxAgeSeconds`, `showDelayMs` / `showDelayMsByPathname` / `showDelayMsReducedMotionByPathname`, тексты баннера (`types/cookie-consent.d.ts`); [`resolveCookieConsentShowDelay`](common/lib/cookie-consent-show-delay.js).
+- Cookie-баннер и gated Yandex Metrika: [`renderCookieConsent`](common/templates/cookie-consent.js), [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js), [`initCookieConsent`](client/lib/cookie-consent/init.js), [`initSiteClient`](client/lib/init-site-client.js), [`cookie-consent/storage.js`](client/lib/cookie-consent/storage.js), [`client/css/blocks/cookie-consent.core.css`](client/css/blocks/cookie-consent.core.css).
+- [`common/constants/cookie-consent.js`](common/constants/cookie-consent.js), [`cookie-consent/texts.js`](common/lib/cookie-consent/texts.js) (`getCookieConsentTexts`), [`cookie-consent/storage-config.js`](common/lib/cookie-consent/storage-config.js) (`getCookieConsentStorageConfig`).
+- [`getSiteConfig`](common/lib/site-config.js) / [`setSiteConfig`](common/lib/site-config.js): `cookieConsent` — имя cookie, `domain`, `maxAgeSeconds`, `showDelayMs` / `showDelayMsByPathname` / `showDelayMsReducedMotionByPathname`, тексты баннера (`types/cookie-consent.d.ts`); [`resolveCookieConsentShowDelay`](common/lib/cookie-consent/show-delay.js).
 - Отложенный показ баннера: inline-скрипт в [`renderCookieConsent`](common/templates/cookie-consent.js) (`data-cookie-consent-show-delay`, учёт `prefers-reduced-motion`); [`types/global.d.ts`](types/global.d.ts) — `window.__siteCoreCookieConsentRevealTimeout`.
-- [`tools/link-dev-config.js`](tools/link-dev-config.js) (`linkHostCoreCss`); [`tools/postinstall.js`](tools/postinstall.js) — symlink `cookie-consent.css` на хосте.
+- [`tools/lib/link-dev-config.js`](tools/lib/link-dev-config.js) (`linkHostCoreCss`); [`tools/postinstall.js`](tools/postinstall.js) — symlink `cookie-consent.css` на хосте.
 - `registerPrivacyRouteTests`: опция `hasCookieConsent`.
 
 ### Changed
@@ -453,12 +466,12 @@
 - [`common/templates/page.js`](common/templates/page.js) (`renderBody`): `renderCookieConsent` вместо SSR Metrika.
 - Preview (`site-core-dev --preview`): [`tools/dev.js`](tools/dev.js) выставляет `PREVIEW=true` и снимает `DEV`; [`setSiteConfig`](common/lib/site-config.js) — `isDev` false при `PREVIEW` (даже если `DEV` в окружении), порт из `PORT`, `yandexMetrikaId` не обнуляется — баннер и gated Metrika как в prod.
 - [README.md](README.md), [docs/architecture.md](docs/architecture.md) — cookie-баннер и gated Metrika.
-- [`config/configure-site.host.example.js`](config/configure-site.host.example.js) — `initSiteClient()`; [`config/gitignore.host.example`](config/gitignore.host.example) — gitignore symlink `cookie-consent.css`.
-- Хост: `initSiteClient()` в `configure-site.js` после `setSiteConfig`; `main.js` — только `import '#common/configure-site.js'`; `@import` `blocks/cookie-consent.css` в `main.css`; кнопка «Настройки cookie» — SSR с `data-cookie-consent-settings` (или [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js)); обновить §4/§7 политики (`hasCookieConsent: true` в тестах).
+- [`config/configure-site.host.example.js`](config/configure-site.host.example.js) — `initSiteClient()`; [`config/gitignore.host.example`](config/gitignore.host.example) — gitignore symlink `cookie-consent.core.css`.
+- Хост: `initSiteClient()` в `configure-site.js` после `setSiteConfig`; `main.js` — только `import '#common/configure-site.js'`; `@import` `blocks/cookie-consent.core.css` в `main.css`; кнопка «Настройки cookie» — SSR с `data-cookie-consent-settings` (или [`renderCookieConsentSettingsControl`](common/templates/cookie-consent-settings-control.js)); обновить §4/§7 политики (`hasCookieConsent: true` в тестах).
 
 ### Removed
 
-- [`common/templates/yandex-metrika.js`](common/templates/yandex-metrika.js) (`renderYandexMetrika`) — SSR noscript Metrika; аналитика только client-side после согласия.
+- `renderYandexMetrika` — SSR noscript Metrika; аналитика только client-side после согласия.
 
 ## [1.3.0] - 2026-06-24
 
@@ -479,9 +492,9 @@
 
 ### Removed
 
-- [`common/lib/yandex-metrika-script-url.js`](common/lib/yandex-metrika-script-url.js) (`buildYandexMetrikaScriptUrl`) — вместо него `renderClientEntryScript`.
-- [`common/templates/yandex-metrika-script.js`](common/templates/yandex-metrika-script.js) (`renderYandexMetrikaScript`) — вместо него `renderClientEntryScript`.
-- [`common/templates/yandex-metrika-inline.js`](common/templates/yandex-metrika-inline.js) (`renderYandexMetrikaInline`, `renderYandexMetrikaInlineHead`, `renderYandexMetrikaInlineScript`).
+- `buildYandexMetrikaScriptUrl` — вместо него `renderClientEntryScript`.
+- `renderYandexMetrikaScript` — вместо него `renderClientEntryScript`.
+- `renderYandexMetrikaInline`, `renderYandexMetrikaInlineHead`, `renderYandexMetrikaInlineScript`.
 - [`common/templates/render-inline-page-assets.js`](common/templates/render-inline-page-assets.js): опция `includeInlineMetrika`.
 - Хост: убрать отдельный `src/client/entries/metrika.js` и импорты `renderYandexMetrikaScript` / `buildYandexMetrikaScriptUrl` / `renderYandexMetrikaInline*`; client init Metrika — в `main.js` (`configure-site` + `initYandexMetrika`).
 
@@ -489,13 +502,13 @@
 
 ### Fixed
 
-- [`tools/restore-rolldown-wasm-lockfile.js`](tools/restore-rolldown-wasm-lockfile.js) (`restoreRolldownWasmLockfile`): при установке site-core из git в `node_modules` читает `package-lock.json` хоста (`INIT_CWD`), а не несуществующий lock внутри пакета.
+- `restoreRolldownWasmLockfile`: при установке site-core из git в `node_modules` читает `package-lock.json` хоста (`INIT_CWD`), а не несуществующий lock внутри пакета.
 
 ## [1.2.1] - 2026-06-15
 
 ### Changed
 
-- [`tools/generate-host-fonts.js`](tools/generate-host-fonts.js) (`generateHostFonts`): без `public/fonts` или без `.woff2` в каталоге — не создаёт `fonts.css` и не создаёт пустой `public/fonts`; удаляет устаревший `fonts.css`, если был.
+- [`tools/lib/generate-host-fonts.js`](tools/lib/generate-host-fonts.js) (`generateHostFonts`): без `public/fonts` или без `.woff2` в каталоге — не создаёт `fonts.css` и не создаёт пустой `public/fonts`; удаляет устаревший `fonts.css`, если был.
 - [`tools/check-function-order.js`](tools/check-function-order.js): явнее оформлены сообщения об ошибках (❌, позиция первого расхождения).
 
 ## [1.2.0] - 2026-06-15
@@ -505,14 +518,13 @@
 - [`common/lib/shuffle-array.js`](common/lib/shuffle-array.js) (`shuffleArray`) — Fisher–Yates.
 - [`server/lib/inline-bundle.js`](server/lib/inline-bundle.js) (`getCss` / `getJs`) — inline SSR-бандлинг (PostCSS + Rolldown).
 - [`common/templates/render-inline-page-assets.js`](common/templates/render-inline-page-assets.js) (`createRenderInlinePageAssets`) — prod: inline `<style>` / `<script type="module">`; dev: `renderPageAssets`.
-- [`common/templates/yandex-metrika-inline.js`](common/templates/yandex-metrika-inline.js) (`renderYandexMetrikaInline`, `renderYandexMetrikaInlineHead`) — inline Metrika для single-page хостов.
 - [`common/templates/page.js`](common/templates/page.js) (`createRenderPage({ renderPageAssetsFn })`) — кастомная подстановка ассетов вместо `renderPageAssets`.
-- [`tools/vendor-resolver.js`](tools/vendor-resolver.js) (`register-vendors`): entry для `rolldown` → `dist/index.mjs`.
+- [`tools/lib/vendor-resolver.js`](tools/lib/vendor-resolver.js) (`register-vendors`): entry для `rolldown` → `dist/index.mjs`.
 - [`.github/workflows/deploy-github-pages.yml`](.github/workflows/deploy-github-pages.yml) — reusable workflow для GitHub Pages (`configure-pages`, опц. `jekyll-build-pages`, `upload-pages-artifact`, `deploy-pages`) вместо peaceiris и ветки `gh-pages`.
 
 ### Changed
 
-- [`config/ci.host.example.yml`](config/ci.host.example.yml), [`.cursor/rules/workflow-core.mdc`](.cursor/rules/workflow-core.mdc), [README.md](README.md): GitHub Pages — официальные actions; в Settings репозитория **Source: GitHub Actions**.
+- [`config/ci.host.example.yml`](config/ci.host.example.yml), [README.md](README.md): GitHub Pages — официальные actions; в Settings репозитория **Source: GitHub Actions**.
 
 ## [1.1.8] - 2026-06-14
 
@@ -565,14 +577,14 @@
 
 ### Fixed
 
-- [`tools/resolve-bin.js`](tools/resolve-bin.js) (`resolvePackageDir`): fallback на `${pkgName}/package.json` для CLI-only пакетов без `main`/`exports` (например `@biomejs/biome`); pre-commit `lint-format` на Windows больше не падает с «Cannot resolve biome without shell».
+- [`tools/lib/resolve-bin.js`](tools/lib/resolve-bin.js) (`resolvePackageDir`): fallback на `${pkgName}/package.json` для CLI-only пакетов без `main`/`exports` (например `@biomejs/biome`); pre-commit `lint-format` на Windows больше не падает с «Cannot resolve biome without shell».
 
 ## [1.1.4] - 2026-06-14
 
 ### Fixed
 
 - [`tools/upgrade.js`](tools/upgrade.js) (`site-core-upgrade`): распознаёт git pin в формате `github:owner/repo#tag` — не пытается ставить `site-core@latest` из npm registry.
-- [`tools/postinstall.js`](tools/postinstall.js), [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js): `restoreRolldownWasmLockfile` после `npm install` — optional `@emnapi/*` для rolldown wasm не выпадают из lockfile на Windows.
+- [`tools/postinstall.js`](tools/postinstall.js), [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js): `restoreRolldownWasmLockfile` после `npm install` — optional `@emnapi/*` для rolldown wasm не выпадают из lockfile на Windows.
 
 ## [1.1.3] - 2026-06-14
 
@@ -584,20 +596,20 @@
 
 ### Fixed
 
-- [`tools/vendor-resolver.js`](tools/vendor-resolver.js), [`tools/install-pre-commit.js`](tools/install-pre-commit.js): резолв toolchain-пакетов и `@fastify/pre-commit` через `resolvePackageDir` — работает и при nested `node_modules/site-core`, и при hoisting зависимостей в корень хоста (git pin).
-- [`tools/resolve-bin.js`](tools/resolve-bin.js): `resolvePackageDir` ищет корень пакета через `require.resolve(name)`, без subpath `package.json` (у части deps он не экспортируется).
+- [`tools/lib/vendor-resolver.js`](tools/lib/vendor-resolver.js), [`tools/lib/install-pre-commit.js`](tools/lib/install-pre-commit.js): резолв toolchain-пакетов и `@fastify/pre-commit` через `resolvePackageDir` — работает и при nested `node_modules/site-core`, и при hoisting зависимостей в корень хоста (git pin).
+- [`tools/lib/resolve-bin.js`](tools/lib/resolve-bin.js): `resolvePackageDir` ищет корень пакета через `require.resolve(name)`, без subpath `package.json` (у части deps он не экспортируется).
 
 ## [1.1.1] - 2026-06-14
 
 ### Added
 
-- [`tools/upgrade-site-core-pin.js`](tools/upgrade-site-core-pin.js) — [`tools/upgrade.js`](tools/upgrade.js) (`site-core-upgrade`) поднимает git pin `site-core` и `uses: …/site-core/.github/workflows/…@tag` до latest GitHub Release.
+- [`tools/lib/upgrade-site-core-pin.js`](tools/lib/upgrade-site-core-pin.js) — [`tools/upgrade.js`](tools/upgrade.js) (`site-core-upgrade`) поднимает git pin `site-core` и `uses: …/site-core/.github/workflows/…@tag` до latest GitHub Release.
 
 ## [1.1.0] - 2026-06-14
 
 ### Changed
 
-- **Breaking (CI):** deploy consumer-проекта **по умолчанию** после успешного CI; opt-out — `[no-deploy]` или `[WIP]` в commit message (вместо opt-in `[deploy]`). Обновите `ci.yml` и README хоста по [`config/ci.host.example.yml`](config/ci.host.example.yml) и [`.cursor/rules/workflow-core.mdc`](.cursor/rules/workflow-core.mdc).
+- **Breaking (CI):** deploy consumer-проекта **по умолчанию** после успешного CI; opt-out — `[no-deploy]` или `[WIP]` в commit message (вместо opt-in `[deploy]`). Обновите `ci.yml` и README хоста по [`config/ci.host.example.yml`](config/ci.host.example.yml).
 - [`config/ci.host.example.yml`](config/ci.host.example.yml): GitHub Pages — deploy через artifact из `host-ci` (`download-artifact` → peaceiris), без повторного `npm ci`/`test`.
 - [`config/biome.core.json`](config/biome.core.json): отдельный override для `types/**/*.d.ts` (`noUnusedVariables` и др. off); типы lint-tools — в [`types/tools.d.ts`](types/tools.d.ts), не `@typedef` в `.js`.
 - Документация и rules: нейтральные формулировки «consumer-проект» вместо имён конкретных хостов.
@@ -626,20 +638,19 @@
 ### Added
 
 - [`tools/check-function-order.js`](tools/check-function-order.js) — проверка алфавитного порядка top-level функций, пустых строк между объявлениями и форматирования JSDoc `@type`.
-- [`tools/lint-static-check.js`](tools/lint-static-check.js) — общий шаг `type-check` + `check-function-order` для `site-core-lint` и `npm run lint-static-check`.
+- [`tools/lib/lint-static-check.js`](tools/lib/lint-static-check.js) — общий шаг `type-check` + `check-function-order` для `site-core-lint` и `npm run lint-static-check`.
 - [`test/tools/check-function-order.spec.js`](test/tools/check-function-order.spec.js).
 - [`config/htmlvalidate.d.ts`](config/htmlvalidate.d.ts), [`tmp/README.md`](tmp/README.md).
 
 ### Changed
 
 - `npm run lint` / `lint-format` в site-core: `lint-static-check` перед Biome.
-- [`.cursor/rules/code-style-core.mdc`](.cursor/rules/code-style-core.mdc): уточнения про пустые строки (только между объявлениями функций), JSDoc `@type` vs inline-cast, `@typedef` только при переиспользовании типа.
 - Рефакторинг порядка функций и JSDoc в `tools/*`, `server/lib/*`, [`common/templates/page.js`](common/templates/page.js).
 
 ### Fixed
 
-- Ложные правки линтера: разрыв шаблонных строк и JSDoc в [`server/lib/db.js`](server/lib/db.js), [`server/lib/dev-middleware.js`](server/lib/dev-middleware.js), [`server/lib/route-dispatcher.js`](server/lib/route-dispatcher.js), [`tools/restore-rolldown-wasm-lockfile.js`](tools/restore-rolldown-wasm-lockfile.js), [`tools/upgrade-github-actions.js`](tools/upgrade-github-actions.js); лишняя пустая строка в [`tools/generate-host-fonts.js`](tools/generate-host-fonts.js).
-- [`tools/install-pre-commit.js`](tools/install-pre-commit.js): порядок модуля (CLI после функций), `@type` вместо `@param`/`@returns`.
+- Ложные правки линтера: разрыв шаблонных строк и JSDoc в [`server/lib/db.js`](server/lib/db.js), [`server/lib/dev-middleware.js`](server/lib/dev-middleware.js), [`server/lib/route-dispatcher.js`](server/lib/route-dispatcher.js), [`tools/lib/upgrade-github-actions.js`](tools/lib/upgrade-github-actions.js); лишняя пустая строка в [`tools/lib/generate-host-fonts.js`](tools/lib/generate-host-fonts.js).
+- [`tools/lib/install-pre-commit.js`](tools/lib/install-pre-commit.js): порядок модуля (CLI после функций), `@type` вместо `@param`/`@returns`.
 
 ## [1.0.0] - 2026-06-13
 

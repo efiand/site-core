@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent-show-delay.js';
+import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent/show-delay.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 
-describe('Общее/cookie-consent-show-delay', () => {
+describe('Общее/cookie-consent/show-delay', () => {
 	afterEach(() => {
 		setSiteConfig({ cookieConsent: {} });
 	});

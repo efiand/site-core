@@ -4,10 +4,10 @@ import {
 	COOKIE_CONSENT_RESERVE_HEIGHT_VAR,
 	syncCookieConsentReserveHeight,
 	unbindCookieConsentReserveObserver,
-} from '#core/client/lib/cookie-consent-reserve.js';
+} from '#core/client/lib/cookie-consent/reserve.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
-describe('Клиент/cookie-consent-reserve', () => {
+describe('Клиент/cookie-consent/reserve', () => {
 	beforeEach(() => {
 		setupDomFixture();
 	});

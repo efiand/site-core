@@ -1,12 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import {
-	COOKIE_CONSENT_COOKIE_NAME,
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-} from '#core/common/lib/cookie-consent-constants.js';
-import { hasConsentCookie, normalizeConsentValue, parseConsentCookie } from '#core/common/lib/cookie-consent-parse.js';
+import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
+import { hasConsentCookie, normalizeConsentValue, parseConsentCookie } from '#core/common/lib/cookie-consent/parse.js';
 
-describe('Общее/cookie-consent-parse', () => {
+describe('Общее/cookie-consent/parse', () => {
 	test('parseConsentCookie читает accepted и rejected', () => {
 		const cookieHeader = `${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}; other=1`;
 

@@ -1,4 +1,4 @@
-/// <reference path="../../types/index.d.ts" />
+/// <reference path="../../../types/index.d.ts" />
 
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 

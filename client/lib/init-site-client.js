@@ -1,7 +1,7 @@
 /// <reference path="../../types/index.d.ts" />
 
-import { initCookieConsent } from '#core/client/lib/init-cookie-consent.js';
-import { COOKIE_CONSENT_BANNER_CLASS } from '#core/common/lib/cookie-consent-constants.js';
+import { initCookieConsent } from '#core/client/lib/cookie-consent/init.js';
+import { COOKIE_CONSENT_BANNER_CLASS } from '#core/common/constants/cookie-consent.js';
 
 const BANNER_SELECTOR = `.${COOKIE_CONSENT_BANNER_CLASS}`;
 

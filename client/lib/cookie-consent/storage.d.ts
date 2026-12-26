@@ -1,4 +1,4 @@
-/// <reference path="../../types/index.d.ts" />
+/// <reference path="../../../types/index.d.ts" />
 
 declare function clearConsent(): void;
 declare function parseConsentCookie(cookieHeader: string, cookieName: string): CookieConsentValue | undefined;

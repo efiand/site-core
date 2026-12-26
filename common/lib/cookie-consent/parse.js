@@ -1,7 +1,4 @@
-import {
-	COOKIE_CONSENT_VALUE_ACCEPTED,
-	COOKIE_CONSENT_VALUE_REJECTED,
-} from '#core/common/lib/cookie-consent-constants.js';
+import { COOKIE_CONSENT_VALUE_ACCEPTED, COOKIE_CONSENT_VALUE_REJECTED } from '#core/common/constants/cookie-consent.js';
 
 /** @type {(cookieHeader: string, cookieName: string) => boolean} */
 function hasConsentCookie(cookieHeader, cookieName) {

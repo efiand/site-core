@@ -1,7 +1,7 @@
-/// <reference path="../../types/index.d.ts" />
+/// <reference path="../../../types/index.d.ts" />
 
-import { parseConsentCookie } from '#core/common/lib/cookie-consent-parse.js';
-import { getCookieConsentStorageConfig } from '#core/common/lib/cookie-consent-storage-config.js';
+import { parseConsentCookie } from '#core/common/lib/cookie-consent/parse.js';
+import { getCookieConsentStorageConfig } from '#core/common/lib/cookie-consent/storage-config.js';
 
 /** @type {() => void} */
 function clearConsent() {
