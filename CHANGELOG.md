@@ -2,6 +2,12 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.12.2] - 2026-12-26
+
+### Fixed
+
+- [config/nginx.host.example.conf](config/nginx.host.example.conf): в CSP уровня `server` добавлены `frame-src 'self' mc.yandex.ru` и `wss://mc.yandex.ru` в `connect-src`. Правка 1.12.1 была неполной: помимо `tag.js`, Метрика встраивает iframe `https://mc.yandex.ru/metrika/match.html` (кросс-домен матчинг) — он глушился `default-src 'self'` как `frame-src` (ошибка «blocked loading resource (frame-src) … match.html»), и открывает WebSocket `wss://mc.yandex.ru/solid.ws` — его не пропускал `connect-src`, потому что scheme-less host `mc.yandex.ru` на `https`-странице разворачивается только в `https://` и не покрывает `wss://` (ошибка «blocked loading resource (connect-src) … wss://mc.yandex.ru/solid.ws»). Утверждение 1.12.1 «`frame-src` не нужен, фреймы не встраиваются» неверно — Метрика сама создаёт вложенный frame. **Хост:** в `tools/prod/main.conf` статик-хостов в server-level CSP дополнить `connect-src` значением `wss://mc.yandex.ru` и добавить `frame-src 'self' mc.yandex.ru`; `location ^~ /__` остаётся строгим. Применить вручную (`nginx -t && nginx -s reload`) и проверить консоль без ошибок CSP на живом домене.
+
 ## [1.12.1] - 2026-12-26
 
 ### Fixed
