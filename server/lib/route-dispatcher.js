@@ -1,3 +1,4 @@
+import { PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
 import { log } from '#core/common/lib/log.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { verifyAuthToken } from '#core/server/lib/auth.js';
@@ -65,6 +66,7 @@ function createStandardRouteDispatcher({
 		let statusCode = 200;
 		let redirect = '';
 		let isAuthorized = false;
+		const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 
 		try {
 			if (isJwtAuth) {
@@ -74,6 +76,7 @@ function createStandardRouteDispatcher({
 					redirect = getAuthRedirect(pathname);
 					statusCode = 302;
 					res.statusCode = statusCode;
+					res.setHeader('Cache-Control', PRIVATE_NO_STORE);
 					res.setHeader('Location', redirect);
 					res.end();
 					return;
@@ -93,7 +96,6 @@ function createStandardRouteDispatcher({
 			}
 
 			const body = await getRequestBody(req);
-			const isAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 			const isCanonical = Object.keys(body).length === 0;
 			const isFragment = Object.keys(body).length === 1 && body.fragment !== undefined;
 			const needCache = hasPagesCache && !isAuthorized && !isAdmin && (isCanonical || isFragment);
@@ -120,6 +122,12 @@ function createStandardRouteDispatcher({
 			}
 		} catch (error) {
 			({ statusCode, template } = await handleError(error, url, pathname, { ...context, isAuthorized }));
+		}
+
+		// Персональный HTML (админка, авторизованный рендер, ?preview) — тот же признак,
+		// что у needCache выше: по нему и nginx, и /sw.js понимают, что ответ несъёмный.
+		if (isAdmin || isAuthorized) {
+			res.setHeader('Cache-Control', PRIVATE_NO_STORE);
 		}
 
 		if (redirect) {

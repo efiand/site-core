@@ -1,4 +1,3 @@
-// @ts-nocheck
 import '#common/configure-site.js';
 import { renderErrorPage } from '#common/templates/error-page.js';
 import { renderLayout } from '#common/templates/layout.js';

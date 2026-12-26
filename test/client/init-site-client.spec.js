@@ -1,43 +1,38 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initSiteClient } from '#core/client/lib/init-site-client.js';
 import {
 	COOKIE_CONSENT_COOKIE_NAME,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 } from '#core/common/lib/cookie-consent-constants.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/init-site-client', () => {
 	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
+		teardownDomFixture();
 		setSiteConfig({ yandexMetrikaId: 0 });
 	});
 
 	test('initSiteClient без window — no-op', () => {
-		const previousWindow = globalThis.window;
+		/** @type {Partial<typeof globalThis>} */
+		const scope = globalThis;
 
-		// @ts-expect-error тестовое окружение
-		delete globalThis.window;
+		// Глобаль в Node нет по умолчанию, но тесты-соседи могли его оставить.
+		delete scope.window;
 
 		assert.doesNotThrow(() => {
 			initSiteClient();
 		});
-
-		globalThis.window = previousWindow;
 	});
 
 	test('initSiteClient откладывает initCookieConsent до DOMContentLoaded без баннера в DOM', async () => {
-		const window = new Window({
+		const window = setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: true,
 			},
 		});
-		globalThis.window = window;
-		globalThis.document = window.document;
 		setSiteConfig({ yandexMetrikaId: 99938263 });
 
 		Object.defineProperty(document, 'readyState', {

@@ -1,25 +1,19 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { loadScript } from '#core/client/lib/load-script.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/load-script', () => {
 	beforeEach(() => {
-		const window = new Window({
+		setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: true,
 			},
 		});
-		globalThis.window = window;
-		globalThis.document = window.document;
 	});
 
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('Добавляет script в head и резолвится по load', async () => {
 		const src = 'https://example.com/script.js';
@@ -42,14 +36,12 @@ describe('Клиент/load-script', () => {
 	});
 
 	test('Отклоняет promise при ошибке загрузки скрипта', async () => {
-		const window = new Window({
+		setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: false,
 			},
 		});
-		globalThis.window = window;
-		globalThis.document = window.document;
 
 		const src = 'https://example.com/missing.js';
 		const promise = loadScript(src);

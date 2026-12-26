@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initFilePicker } from '#core/client/components/file-picker.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/file-picker', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('initFilePicker выставляет data-has-preview и --preview-image', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
 		globalThis.URL.createObjectURL = () => 'blob:test';
 
@@ -25,6 +19,8 @@ describe('Клиент/file-picker', () => {
 
 		const labelElement = window.document.querySelector('[data-component="filePicker"]');
 		const inputElement = window.document.querySelector('input');
+		assert.ok(labelElement instanceof window.HTMLElement);
+		assert.ok(inputElement instanceof window.HTMLInputElement);
 		initFilePicker(labelElement);
 
 		const file = new window.Blob(['data'], { type: 'image/png' });

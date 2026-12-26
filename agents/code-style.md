@@ -98,6 +98,7 @@
 ## Архитектура site-core
 
 - `common/` — код без Node-only зависимостей + SSR-шаблоны.
+- `common/constants/` — модули только с константами (контракты вроде [`host-runtime-css.js`](common/constants/host-runtime-css.js), [`cache-control.js`](common/constants/cache-control.js)); появляется хотя бы одна функция — модуль в `common/lib/`.
 - `server/` — серверная логика, npm runtime (mysql, typograf, …).
 - `client/` — browser JS и CSS blocks.
 - `types/` — JSDoc `.d.ts`.
@@ -172,6 +173,7 @@
 
 ### TypeScript
 
+- **`@ts-nocheck` — не ставить** (в том числе в тестах): подавление — точечный `// @ts-expect-error` с указанием причины над проблемной строкой; `@ts-ignore` не применять (он молчит, когда ошибка уже исчезла). Сначала — убрать саму причину: тип-привод через `unknown`, `assert.ok` для сужения `… | null`, аннотация параметра.
 - [`types/index.d.ts`](types/index.d.ts) — **entrypoint** типов: только `/// <reference path="…" />` на доменные `.d.ts`, **по алфавиту path**; в global-файлах без `export {}` и `import type`. Именованные типы для JS-модулей — здесь, не через `@typedef` в `.js`. В [`biome.core.json`](config/biome.core.json) для `types/**/*.d.ts` отключён `noUnusedVariables`: LSP Biome (`domains.project`) не связывает global-типы с JSDoc в `.js`, CLI и `tsc` — ок.
 - **`types/**/*.d.ts` (site-core) и `src/types/**/*.d.ts` (хост):** top-level `type` / `interface` / `namespace` / `declare const` — **по алфавиту** идентификаторов; поля object type / interface — **по алфавиту** (лексикографически по UTF-16 code unit, как Sort Lines в IDE; **не** `localeCompare`); имена параметров во вложенных function type не считаются. Проверка — [`check-type-order.js`](tools/check-type-order.js) в `lint-static-check`.
 - Хост в `tsconfig.json`: `extends` — [`config/tsconfig.base.json`](config/tsconfig.base.json) + [`config/tsconfig.host.json`](config/tsconfig.host.json); `include` — [README](README.md); **не дублируй** `exclude` из `tsconfig.host.json`.

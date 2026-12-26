@@ -1,26 +1,23 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { createEditorInit } from '#core/client/components/editor.js';
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/editor', () => {
 	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-		setSiteConfig({ editorContentCssDev: '', editorContentCssProd: '', isDev: false, version: { CSS: 0, JS: 0 } });
+		teardownDomFixture();
+		setSiteConfig({ editorContentCssDev: '', editorContentCssProd: '', version: { CSS: 0, JS: 0 } });
 	});
 
 	test('createEditorInit добавляет h2 для data-article и резолвит prod content_css', async () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
+		// `isDev` setSiteConfig считает сам из окружения — прод-ветка без DEV.
+		delete process.env.DEV;
 		setSiteConfig({
 			editorContentCssProd: '/bundles/main.css',
-			isDev: false,
 			version: { CSS: 5, JS: 1 },
 		});
 

@@ -1,7 +1,5 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import {
 	YANDEX_METRIKA_MODE_BASIC,
 	YANDEX_METRIKA_MODE_FULL,
@@ -11,6 +9,7 @@ import {
 	upgradeMetrikaToFull,
 } from '#core/client/lib/init-yandex-metrika.js';
 import { getSiteConfig, setSiteConfig } from '#core/common/lib/site-config.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 const COUNTER_ID = 99938263;
 
@@ -30,26 +29,32 @@ function getYmCallsByMethod(method) {
 /** @type {() => void} */
 function installYmRecorder() {
 	ymCalls = [];
+
+	// Повторяет контракт заглушки Metrika: вызовы дублируются в `ym.a` (см. initYandexMetrika).
 	/** @type {NonNullable<Window['ym']>} */
-	const ymRecorder = function (...args) {
-		ymCalls.push(args);
-		const queue = ymRecorder.a || [];
-		queue.push(args);
-		ymRecorder.a = queue;
-	};
+	const ymRecorder = Object.assign(
+		/**
+		 * @param {...unknown} args `ym(id, method, ...rest)`
+		 * @returns {void}
+		 */
+		(...args) => {
+			ymCalls.push(args);
+			ymRecorder.a?.push(args);
+		},
+		{ a: /** @type {unknown[][]} */ ([]), l: 0 },
+	);
+
 	globalThis.window.ym = ymRecorder;
 }
 
 describe('Клиент/init-yandex-metrika', () => {
 	beforeEach(() => {
-		const window = new Window({
+		setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: true,
 			},
 		});
-		globalThis.window = window;
-		globalThis.document = window.document;
 		setSiteConfig({ yandexMetrikaId: COUNTER_ID });
 		installYmRecorder();
 	});
@@ -60,8 +65,7 @@ describe('Клиент/init-yandex-metrika', () => {
 		}
 
 		delete process.env.DEV;
-		delete globalThis.window;
-		delete globalThis.document;
+		teardownDomFixture();
 		setSiteConfig({ yandexMetrikaId: 0 });
 	});
 

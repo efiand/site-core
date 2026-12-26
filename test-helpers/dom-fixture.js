@@ -1,16 +1,35 @@
-// @ts-nocheck
 import { Window } from 'happy-dom';
 
-/** @type {unknown} */
-let previousDocument;
+/**
+ * Глобальные имена, которые фикстура копирует с окна: клиентские компоненты
+ * обращаются к части из них напрямую (`new MouseEvent(…)`), а не через `window.`.
+ *
+ * @type {(keyof typeof globalThis)[]} */
+const DOM_GLOBAL_KEYS = [
+	'document',
+	'HTMLElement',
+	'history',
+	'location',
+	'MouseEvent',
+	'PointerEvent',
+	'TouchEvent',
+	'window',
+];
 
-/** @type {unknown} */
-let previousWindow;
+/** @type {Record<string, unknown>} */
+let previousGlobals = {};
 
 /** @type {Window | undefined} */
 let windowInstance;
 
-/** @type {(options?: { height?: number, html?: string, url?: string, width?: number }) => Window} */
+/**
+ * Окно `happy-dom` с присвоенными глобальными DOM-именами и телом страницы.
+ *
+ * Тип возвращается из `lib.dom`, а не из `happy-dom`: классы библиотеки
+ * структурно отстают от браузерных (`Document`, `Window`), а проверяемым спекам
+ * нужен именно браузерный контракт — расхождение покрывается здесь, в одном месте.
+ *
+ * @type {(options?: DomFixtureOptions) => Window & typeof globalThis} */
 function setupDomFixture(options = {}) {
 	if (windowInstance) {
 		windowInstance.close();
@@ -18,41 +37,60 @@ function setupDomFixture(options = {}) {
 
 	windowInstance = new Window({
 		height: options.height ?? 768,
+		settings: options.settings,
 		url: options.url ?? 'http://localhost/',
 		width: options.width ?? 1024,
 	});
 
-	previousWindow = globalThis.window;
-	previousDocument = globalThis.document;
+	const domWindow = /** @type {Window & typeof globalThis} */ (/** @type {unknown} */ (windowInstance));
+	const globals = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis));
 
-	globalThis.window = windowInstance;
-	globalThis.document = windowInstance.document;
-	globalThis.HTMLElement = windowInstance.HTMLElement;
-	globalThis.MouseEvent = windowInstance.MouseEvent;
-	globalThis.TouchEvent = windowInstance.TouchEvent;
-	globalThis.PointerEvent = windowInstance.PointerEvent;
-	globalThis.history = windowInstance.history;
-	globalThis.location = windowInstance.location;
+	/** @type {Record<string, unknown>} */
+	const snapshot = {};
+	for (const key of DOM_GLOBAL_KEYS) {
+		snapshot[key] = globals[key];
+	}
 
-	windowInstance.document.body.innerHTML = options.html ?? '';
+	previousGlobals = snapshot;
 
-	return windowInstance;
+	globalThis.window = domWindow;
+	globalThis.document = domWindow.document;
+	globalThis.HTMLElement = domWindow.HTMLElement;
+	globalThis.MouseEvent = domWindow.MouseEvent;
+	globalThis.TouchEvent = domWindow.TouchEvent;
+	globalThis.PointerEvent = domWindow.PointerEvent;
+	globalThis.history = domWindow.history;
+	globalThis.location = domWindow.location;
+
+	domWindow.document.body.innerHTML = options.html ?? '';
+
+	return domWindow;
 }
 
+/**
+ * Возвращает глобали в состояние до фикстуры: в Node их не было — удаляем,
+ * иначе следующий тест увидит закрытое окно предыдущего.
+ *
+ * @type {() => void} */
 function teardownDomFixture() {
-	if (!windowInstance) {
-		return;
+	if (windowInstance) {
+		windowInstance.close();
+		windowInstance = undefined;
 	}
 
-	windowInstance.close();
-	windowInstance = undefined;
+	const globals = /** @type {Record<string, unknown>} */ (/** @type {unknown} */ (globalThis));
 
-	if (previousWindow) {
-		globalThis.window = previousWindow;
+	for (const key of DOM_GLOBAL_KEYS) {
+		const previous = previousGlobals[key];
+
+		if (previous === undefined) {
+			delete globals[key];
+		} else {
+			globals[key] = previous;
+		}
 	}
-	if (previousDocument) {
-		globalThis.document = previousDocument;
-	}
+
+	previousGlobals = {};
 }
 
 export { setupDomFixture, teardownDomFixture };

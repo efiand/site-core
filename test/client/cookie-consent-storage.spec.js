@@ -1,7 +1,5 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import {
 	clearConsent,
 	parseConsentCookie,
@@ -12,6 +10,7 @@ import {
 	COOKIE_CONSENT_COOKIE_NAME,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
 } from '#core/common/lib/cookie-consent-constants.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 /** @type {Map<string, string>} */
 let cookies = new Map();
@@ -23,7 +22,7 @@ function installCookieMock() {
 		get() {
 			return [...cookies.entries()].map(([name, value]) => `${name}=${value}`).join('; ');
 		},
-		set(value) {
+		set(/** @type {string} */ value) {
 			const [pair, ...attributes] = value.split(';');
 			const [name, cookieValue = ''] = pair.trim().split('=');
 			const maxAgeAttribute = attributes.find((attribute) => attribute.trim().startsWith('max-age='));
@@ -42,16 +41,11 @@ function installCookieMock() {
 describe('Клиент/cookie-consent-storage', () => {
 	beforeEach(() => {
 		cookies = new Map();
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		setupDomFixture();
 		installCookieMock();
 	});
 
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('parseConsentCookie читает accepted и rejected', () => {
 		const cookieHeader = `${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}; other=1`;

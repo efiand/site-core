@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
+import { PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
+import { jwt } from '#core/server/lib/jwt.js';
 import { resetPageCache } from '#core/server/lib/pages-cache.js';
 import {
 	createStandardRouteDispatcher,
@@ -123,6 +125,65 @@ describe('Сервер/Маршрутизация', () => {
 
 		assert.equal(res.statusCode, 302);
 		assert.equal(res.getHeader('Location'), '/admin/auth');
+		assert.equal(res.getHeader('Cache-Control'), PRIVATE_NO_STORE);
+	});
+
+	test('createStandardRouteDispatcher помечает персональный HTML как private, no-store', async () => {
+		setSiteConfig({
+			routes: {
+				'/admin': { GET: async () => ({ template: 'admin' }) },
+				'/structure': { GET: async () => ({ template: 'structure' }) },
+			},
+			yandexMetrikaId: 0,
+		});
+
+		/** @type {CreateStandardRouteDispatcherOptions} */
+		const dispatcherOptions = {
+			isJwtAuth: true,
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		};
+
+		// Авторизованный рендер публичного пути.
+		const token = jwt.sign({ sub: 'admin' }, process.env.AUTH_SECRET ?? '', { expiresIn: '1h' });
+		const authorized = createMockResponse('GET', '/structure', `authToken=${token}`);
+		await createStandardRouteDispatcher(dispatcherOptions)(authorized.req, authorized.res);
+		await authorized.waitEnd();
+
+		// Рендер админки без авторизации — путь сам по себе персональный.
+		const admin = createMockResponse('GET', '/admin');
+		await createStandardRouteDispatcher({ ...dispatcherOptions, requireAuthForPath: () => false })(
+			admin.req,
+			admin.res,
+		);
+		await admin.waitEnd();
+
+		assert.equal(authorized.res.getHeader('Cache-Control'), PRIVATE_NO_STORE);
+		assert.equal(admin.res.getHeader('Cache-Control'), PRIVATE_NO_STORE);
+	});
+
+	test('createStandardRouteDispatcher не трогает Cache-Control публичной страницы', async () => {
+		setSiteConfig({
+			routes: {
+				'/structure': { GET: async () => ({ template: 'structure' }) },
+			},
+			yandexMetrikaId: 0,
+		});
+
+		const dispatch = createStandardRouteDispatcher({
+			isJwtAuth: true,
+			isQuiet: true,
+			renderErrorPage: (code) => `error ${code}`,
+			renderPage: async (page) => page.pageTemplate ?? '',
+		});
+
+		const { req, res, waitEnd } = createMockResponse('GET', '/structure');
+		await dispatch(req, res);
+		await waitEnd();
+
+		assert.equal(res.statusCode, 200);
+		assert.equal(res.getHeader('Cache-Control'), undefined);
 	});
 
 	test('createStandardRouteDispatcher отдаёт redirect из route handler', async () => {
@@ -186,8 +247,8 @@ describe('Сервер/Маршрутизация', () => {
 	});
 });
 
-/** @type {(method: string, pathname: string) => { getBody: () => string; req: RouteRequest; res: RouteResponse; waitEnd: () => Promise<void> }} */
-function createMockResponse(method, pathname) {
+/** @type {(method: string, pathname: string, cookie?: string) => { getBody: () => string; req: RouteRequest; res: RouteResponse; waitEnd: () => Promise<void> }} */
+function createMockResponse(method, pathname, cookie = '') {
 	/** @type {string} */
 	let body = '';
 	/** @type {Record<string, string>} */
@@ -201,7 +262,7 @@ function createMockResponse(method, pathname) {
 			getHeader(/** @type {string} */ name) {
 				return headers[name.toLowerCase()];
 			},
-			req: /** @type {RouteRequest} */ ({ headers: {}, method, url: pathname }),
+			req: /** @type {RouteRequest} */ ({ headers: cookie ? { cookie } : {}, method, url: pathname }),
 			setHeader(/** @type {string} */ name, /** @type {string | number | readonly string[]} */ value) {
 				headers[name.toLowerCase()] = String(value);
 			},

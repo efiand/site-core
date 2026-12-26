@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initSubmitter } from '#core/client/components/submitter.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/submitter', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('initSubmitter ставит aria-disabled при submit', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
 		window.document.body.innerHTML = /* html */ `
 			<form>
@@ -22,8 +16,11 @@ describe('Клиент/submitter', () => {
 		`;
 
 		const buttonElement = window.document.querySelector('button');
+		const formElement = window.document.querySelector('form');
+		assert.ok(buttonElement instanceof window.HTMLButtonElement);
+		assert.ok(formElement instanceof window.HTMLFormElement);
 		initSubmitter(buttonElement);
-		window.document.querySelector('form').dispatchEvent(new window.Event('submit'));
+		formElement.dispatchEvent(new window.Event('submit'));
 
 		assert.equal(buttonElement.getAttribute('aria-disabled'), 'true');
 		assert.notEqual(buttonElement.dataset.loading, undefined);

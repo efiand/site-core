@@ -1,4 +1,4 @@
-import { SITE_CORE_VERSION } from '../generated/site-core-version.js';
+import { SITE_CORE_VERSION } from '#core/common/generated/site-core-version.js';
 
 /** @type {(hostAssetVersion: number) => string} */
 function buildAssetQuery(hostAssetVersion) {

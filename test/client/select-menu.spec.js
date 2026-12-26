@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initSelectMenu } from '#core/client/components/select-menu.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/select-menu', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('initSelectMenu меняет location при change', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
 		/** @type {string | undefined} */
 		let nextHref;
@@ -38,6 +32,7 @@ describe('Клиент/select-menu', () => {
 		`;
 
 		const selectElement = window.document.querySelector('select');
+		assert.ok(selectElement instanceof window.HTMLSelectElement);
 		initSelectMenu(selectElement);
 		selectElement.value = '42';
 		selectElement.dispatchEvent(new window.Event('change'));

@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { renderFromTemplate } from '#core/client/lib/render-from-template.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/render-from-template', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('renderFromTemplate создаёт первый элемент из template', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		setupDomFixture();
 
 		const element = renderFromTemplate('<span class="item">Hello</span>');
 

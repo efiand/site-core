@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initCheckers } from '#core/client/components/checkers.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/checkers', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('initCheckers открывает modal по кнопке', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
 		window.document.body.innerHTML = /* html */ `
 			<div data-layout></div>
@@ -25,6 +19,8 @@ describe('Клиент/checkers', () => {
 
 		const checkersElement = window.document.querySelector('[data-component="checkers"]');
 		const buttonElement = window.document.querySelector('[data-checkers-open="recipes"]');
+		assert.ok(checkersElement instanceof window.HTMLElement);
+		assert.ok(buttonElement instanceof window.HTMLElement);
 		const innerElement = checkersElement.firstElementChild;
 
 		initCheckers(checkersElement);

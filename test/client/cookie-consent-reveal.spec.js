@@ -1,7 +1,5 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import {
 	COOKIE_CONSENT_COOKIE_NAME,
 	COOKIE_CONSENT_VALUE_ACCEPTED,
@@ -9,23 +7,21 @@ import {
 import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent-script.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderCookieConsent } from '#core/common/templates/cookie-consent.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/cookie-consent-reveal', () => {
 	beforeEach(() => {
-		const window = new Window({
+		setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: true,
 			},
 		});
-		globalThis.window = window;
-		globalThis.document = window.document;
 		setSiteConfig({ yandexMetrikaId: 99938263 });
 	});
 
 	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
+		teardownDomFixture();
 		setSiteConfig({ yandexMetrikaId: 0 });
 	});
 
@@ -55,6 +51,7 @@ describe('Клиент/cookie-consent-reveal', () => {
 		});
 
 		const banner = document.querySelector('.cookie-consent');
+		assert.ok(banner instanceof HTMLElement);
 		Object.defineProperty(banner, 'offsetHeight', {
 			configurable: true,
 			value: 120,

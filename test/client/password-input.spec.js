@@ -1,19 +1,13 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import { initPasswordInput } from '#core/client/components/password-input.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/password-input', () => {
-	afterEach(() => {
-		delete globalThis.window;
-		delete globalThis.document;
-	});
+	afterEach(teardownDomFixture);
 
 	test('initPasswordInput переключает type и aria-pressed', () => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		const window = setupDomFixture();
 
 		window.document.body.innerHTML = /* html */ `
 			<div class="password-input" data-component="passwordInput">
@@ -22,10 +16,14 @@ describe('Клиент/password-input', () => {
 			</div>
 		`;
 
+		const containerElement = window.document.querySelector('[data-component="passwordInput"]');
 		const inputElement = window.document.querySelector('input');
 		const buttonElement = window.document.querySelector('button');
+		assert.ok(buttonElement instanceof window.HTMLButtonElement);
+		assert.ok(containerElement instanceof window.HTMLElement);
+		assert.ok(inputElement instanceof window.HTMLInputElement);
 
-		initPasswordInput(window.document.querySelector('[data-component="passwordInput"]'));
+		initPasswordInput(containerElement);
 		buttonElement.click();
 
 		assert.equal(inputElement.type, 'text');

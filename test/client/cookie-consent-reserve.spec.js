@@ -1,24 +1,20 @@
-// @ts-nocheck
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { Window } from 'happy-dom';
 import {
 	COOKIE_CONSENT_RESERVE_HEIGHT_VAR,
 	syncCookieConsentReserveHeight,
 	unbindCookieConsentReserveObserver,
 } from '#core/client/lib/cookie-consent-reserve.js';
+import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
 
 describe('Клиент/cookie-consent-reserve', () => {
 	beforeEach(() => {
-		const window = new Window();
-		globalThis.window = window;
-		globalThis.document = window.document;
+		setupDomFixture();
 	});
 
 	afterEach(() => {
 		unbindCookieConsentReserveObserver();
-		delete globalThis.window;
-		delete globalThis.document;
+		teardownDomFixture();
 	});
 
 	test('syncCookieConsentReserveHeight выставляет высоту баннера', () => {
@@ -28,6 +24,7 @@ describe('Клиент/cookie-consent-reserve', () => {
 		`;
 
 		const banner = document.querySelector('.cookie-consent');
+		assert.ok(banner instanceof HTMLElement);
 		Object.defineProperty(banner, 'offsetHeight', {
 			configurable: true,
 			value: 120,
