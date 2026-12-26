@@ -31,15 +31,30 @@ function markdownRoot(doc) {
 }
 
 describe('Инструменты/lint-markdown', () => {
-	test('buildMarkdownArgv ставит глоб в начало, пресет — в --config, --fix — только для записи', () => {
+	test('buildMarkdownArgv ставит глоб в начало, отрицания — до --config, --fix — только для записи', () => {
 		const argv = buildMarkdownArgv();
 		const fixArgv = buildMarkdownArgv({ isWrite: true });
+		const configIndex = argv.indexOf('--config');
 
 		assert.equal(argv[0], '**/*.md');
-		assert.equal(argv[1], '--config');
-		assert.equal(path.basename(argv[2]), 'markdownlint.core.jsonc');
+		assert.deepEqual(argv.slice(1, configIndex), ['#.serena/**']);
+		assert.equal(path.basename(argv[configIndex + 1]), 'markdownlint.core.jsonc');
 		assert.equal(argv.includes('--fix'), false);
 		assert.equal(fixArgv.at(-1), '--fix');
+	});
+
+	test('runMarkdownLint обходит памяти Serena, даже когда проверяемое дерево подменяет ignores', async () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-markdown-'));
+
+		fs.mkdirSync(path.join(root, '.serena', 'memories'), { recursive: true });
+		fs.writeFileSync(path.join(root, '.serena', 'memories', 'memory.md'), ASTERISK_LIST_DOC);
+		fs.writeFileSync(path.join(root, '.markdownlint-cli2.jsonc'), JSON.stringify({ ignores: [] }));
+
+		try {
+			assert.equal(await runMarkdownLint(root), 0);
+		} finally {
+			fs.rmSync(root, { force: true, recursive: true });
+		}
 	});
 
 	test('runMarkdownLint не считает табы внутри fenced code нарушением', async () => {

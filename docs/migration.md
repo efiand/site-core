@@ -6,7 +6,8 @@
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Зависимость           | `"site-core": "file:../site-core"`, импорты `#core/*`, bin `site-core-lint` / `site-core-run` / `site-core-dev`                                                                                                                            |
 | Biome                 | `biome.json` → `"extends": ["./node_modules/site-core/config/biome.core.json"]`                                                                                                                                                            |
-| Markdownlint          | настраивать не нужно: пресет приезжает с `site-core-lint`; переопределение по одному правилу — `.markdownlint-cli2.jsonc` в корне хоста (коммитится)                                                                                       |
+| Markdownlint          | настраивать не нужно: пресет приезжает с `site-core-lint`, служебные `.serena/**` обходятся; переопределение по одному правилу — `.markdownlint-cli2.jsonc` в корне хоста (коммитится), но его `ignores` заменяет список пресета целиком   |
+| Git-атрибуты          | `.gitattributes` в корне хоста — копия `.gitattributes` из `node_modules/site-core` (`* text=auto eol=lf`); коммитится, затем разовый `git add --renormalize .`                                                                            |
 | Экспорты              | Все модули — `export { … }` в конце файла, имена по алфавиту                                                                                                                                                                               |
 | site-config           | `configure-site.js` + `setSiteConfig({ routes })` в `app/server/lib/app.js`; client — `src/client/entries/main.js`                                                                                                                         |
 | app factory           | Тонкий `app.js` через [`createHostApp`](server/lib/create-host-app.js) + [`createRenderPage`](common/templates/page.js); эталон — [`config/app.host.example.js`](../config/app.host.example.js)                                            |
@@ -21,15 +22,16 @@
 
 ## Эталоны в site-core
 
-| Эталон                                                                              | Назначение                                               |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [`config/package.host.example.json`](../config/package.host.example.json)           | `package.json` хоста: scripts, pre-commit, pin site-core |
-| [`config/gitignore.host.example`](../config/gitignore.host.example)                 | `.gitignore` хоста                                       |
-| [`config/env.example`](../config/env.example)                                       | `.env.example`                                           |
-| [`config/ci.host.example.yml`](../config/ci.host.example.yml)                       | thin caller CI (шаг 3)                                   |
-| [`config/nginx.host.example.conf`](../config/nginx.host.example.conf)               | `tools/prod/main.conf` хоста (static deploy)             |
-| [`config/configure-site.host.example.js`](../config/configure-site.host.example.js) | стартовый `configure-site.js`                            |
-| [`config/view.host.example.d.ts`](../config/view.host.example.d.ts)                 | расширение типов хоста                                   |
+| Эталон                                                                              | Назначение                                                           |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [`config/package.host.example.json`](../config/package.host.example.json)           | `package.json` хоста: scripts, pre-commit, pin site-core             |
+| [`config/gitignore.host.example`](../config/gitignore.host.example)                 | `.gitignore` хоста                                                   |
+| [`.gitattributes`](../.gitattributes)                                               | `.gitattributes` хоста: LF в индексе и в checkout (копия без правок) |
+| [`config/env.example`](../config/env.example)                                       | `.env.example`                                                       |
+| [`config/ci.host.example.yml`](../config/ci.host.example.yml)                       | thin caller CI (шаг 3)                                               |
+| [`config/nginx.host.example.conf`](../config/nginx.host.example.conf)               | `tools/prod/main.conf` хоста (static deploy)                         |
+| [`config/configure-site.host.example.js`](../config/configure-site.host.example.js) | стартовый `configure-site.js`                                        |
+| [`config/view.host.example.d.ts`](../config/view.host.example.d.ts)                 | расширение типов хоста                                               |
 
 До шага 3 (git pin site-core) хост держит **self-contained** `.github/workflows/ci.yml`. После публикации site-core — caller с `uses: <org>/site-core/.github/workflows/….yml@X.Y.Z`.
 

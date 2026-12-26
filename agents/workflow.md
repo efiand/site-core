@@ -44,6 +44,13 @@ CodeGraph — MCP-сервер структурной навигации по к
 - **Junction/postinstall** ([`linkDevConfig`](tools/lib/link-dev-config.js)): `.editorconfig`, `.vscode/extensions.json` — symlink на `node_modules/site-core/`; `.vscode/settings.json` — **генерируется** из [`.vscode/settings.json`](.vscode/settings.json) с путями `biome.lsp.bin`, `markdownlint.configFile` и `yaml.schemas` под nested `node_modules/site-core`. **Не коммитить** (`.editorconfig`, `.vscode/*` в gitignore).
 - `agents/site-core` — junction на shared-конвенции (из `node_modules/site-core/agents/`), в gitignore хоста; `AGENTS.md` хоста — коммитится: роутер на `agents/site-core/` + host-only правила в `agents/` хоста (и `.qoder/rules/`: `project.md`, `privacy.md`, `testing.md` и т.п.).
 
+## Gitattributes
+
+- Канон — [`.gitattributes`](.gitattributes): `* text=auto eol=lf` (LF и в индексе, и в checkout), `binary` для изображений/шрифтов/архивов, `eol=crlf` для `*.bat`/`*.cmd`.
+- Отличает от `.editorconfig`: тот задаёт окончания **в редакторе**, атрибут — **в репозитории**; локальный `core.autocrlf` остаётся `false`, чтобы правило не зависело от конфига машины.
+- Хост: **коммитит свою копию**, symlink не подходит — Git читает атрибуты при checkout и `add`, то есть до `npm install`, когда `node_modules/site-core` ещё нет. Эталон — корневой `.gitattributes` `site-core` (он же приезжает в `node_modules/site-core/.gitattributes`), копируется без правок.
+- В репозитории, где CRLF уже лежит в индексе, после добавления файла — разовый `git add --renormalize .`; правка только окончаний строк, содержимое не меняется.
+
 ## EditorConfig
 
 - Канон — [`.editorconfig`](.editorconfig) (`root = true`). Spec **не поддерживает** `include` / `extends`.
@@ -55,6 +62,7 @@ CodeGraph — MCP-сервер структурной навигации по к
 - **Доставка до хостов — без symlink.** `site-core-lint` ([`tools/lint.js`](tools/lint.js)) работает из зависимости `site-core`, а либа передаёт пресет абсолютным `--config`, поэтому хосту не нужен ни конфиг в корне, ни ссылка на него: набор правил приезжает вместе с пином. Symlink занял бы имя `.markdownlint-cli2.jsonc`, которым хост настраивается точечно, и перезаписывался бы `postinstall`.
 - Точечная настройка хоста — собственный `.markdownlint-cli2.jsonc` в корне: инструмент находит его сам и перекрывает правила по одному. В отличие от junction'ов из `node_modules`, такой файл **коммитится**.
 - Игнорирование — `gitignore: true`: список берётся из `.gitignore` проверяемого дерева, `tmp/`, `dist/`, `node_modules/` и `agents/site-core` в пресете не перечисляются.
+- `ignores` пресета — служебные каталоги инструментов (`.serena/**`: памяти перегенерируются, их разметка не предмет конвенции). `markdownlint-cli2` объединяет `config` по одному правилу, а `ignores` файлом хоста **заменяет целиком**, поэтому [`buildMarkdownArgv`](tools/lib/lint-markdown.js) перечитывает список из пресета и добавляет его отрицаниями (`#.serena/**`) к аргументам — на командной строке их нечем переопределить.
 - Один раз после обновления пина — `npm run lint:fix` в хосте: `--fix` чинит стиль маркеров, пустые строки вокруг заголовков/списков и финальный перевод строки; остальное — правкой вручную.
 
 ## GitHub Actions

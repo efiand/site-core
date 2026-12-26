@@ -12,7 +12,9 @@ import Typograf from 'typograf';
 // как HTML — проверяется только текст узлов; интерполяции `${…}` вырезаются до
 // сравнения (их содержимое проверяется как отдельный литерал). Пробелы/переносы
 // нормализуются до сравнения: typograf сам триммит строки и плодит табы в пробелы,
-// это не типографика.
+// это не типографика. Трим typograf снимает и неразрывный пробел (JS-\s включает
+// U+00A0), поэтому обрамляющие NBSP падают симметрично — иначе склейка предлога с
+// ссылкой (NBSP перед тегом) всегда считалась бы нарушением.
 //
 // Автофикс (`--write`) пишет в исходник только замены равной длины, позиция которых
 // точно восстанавливается до символа в файле: неразрывный пробел вместо обычного,
@@ -26,6 +28,7 @@ const CYRILLIC = /[а-яА-ЯёЁ]/u;
 const HTML_TAG = /<\/?[a-zA-Z!?][^>]*>/g;
 const MARKUP_OR_ENTITY = /[<>&]/u;
 const SKIP_DIRS = new Set(['.cursor', '.git', 'dist', 'node_modules', 'tmp']);
+const TRIMMABLE = /[ \t\r\n\u00a0]/u;
 const UNSAFE_REPLACEMENT = /[\\'"`\r\n]/u;
 const WHITESPACE = /[ \t\r\n]/u;
 
@@ -364,7 +367,22 @@ function jsdomTextNodes(html) {
 }
 
 /** @type {(unit: TypographyUnit) => TypographyUnit} */
-function normalizeWhitespaceUnit({ offsets, text }) {
+function normalizeWhitespaceUnit({ offsets: unitOffsets, text: unitText }) {
+	// Ведущий и замыкающий runs падают вместе с offset'ами: typograf.execute() триммит и
+	// неразрывный пробел, поэтому он в TRIMMABLE — склейка перед тегом не нарушение.
+	let start = 0;
+	let end = unitText.length;
+
+	while (start < end && TRIMMABLE.test(unitText[start])) {
+		start++;
+	}
+
+	while (end > start && TRIMMABLE.test(unitText[end - 1])) {
+		end--;
+	}
+
+	const offsets = unitOffsets.slice(start, end);
+	const text = unitText.slice(start, end);
 	/** @type {number[]} */
 	const nextOffsets = [];
 	let result = '';
@@ -384,8 +402,8 @@ function normalizeWhitespaceUnit({ offsets, text }) {
 			runEnd++;
 		}
 
-		// Ведущий и замыкающий runs падают (typograf триммит сам), внутренний схлопнут
-		// в один пробел. Run длиннее одного символа даёт неоднозначную позицию — offset -1.
+		// Внутренний run схлопнут в один пробел (ведущий и замыкающий сняты тримом выше).
+		// Run длиннее одного символа даёт неоднозначную позицию — offset -1.
 		if (result.length > 0 && runEnd < text.length) {
 			result += ' ';
 			nextOffsets.push(runEnd - index === 1 ? offsets[index] : -1);

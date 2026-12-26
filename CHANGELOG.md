@@ -2,6 +2,17 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.12.0] - 2026-12-26
+
+### Added
+
+- [`.gitattributes`](.gitattributes) — `* text=auto eol=lf` (LF и в индексе, и в checkout), `binary` для изображений/шрифтов/архивов (в наборе есть `*.avif` — он отслеживается в хостах) и `eol=crlf` для `*.bat`/`*.cmd`. `end_of_line = lf` в `.editorconfig` описывает редактор, а не индекс: без git-правила CRLF попадает в коммит и остаётся в репозитории — в core такой файл один (`*.conf`), в хостах до 15. Копия приезжает вместе с пином в `node_modules/site-core/.gitattributes`. **Хост:** скопировать `.gitattributes` в корень и коммитить (symlink не подходит: Git читает атрибуты при checkout и `add`, то есть до `npm install`), затем разово `git add --renormalize .` — меняется только перенос строк. У текущих четырёх файл создан; текстовые файлы с CRLF в индексе остались только в raskatov.efiand.ru (15: `.serena/**`, `AGENTS.md`, `agents/*.md`) да в efiand.ru (один `.serena/.gitignore`) — renormalize за тобой. [`agents/workflow.md`](agents/workflow.md) («Gitattributes»), [`agents/code-style.md`](agents/code-style.md) («Линтинг и типы»), [`docs/migration.md`](docs/migration.md) («Git-атрибуты»).
+
+### Changed
+
+- Markdownlint (пресет [`config/markdownlint.core.jsonc`](config/markdownlint.core.jsonc), [`tools/lib/lint-markdown.js`](tools/lib/lint-markdown.js)): `ignores` — `[".serena/**"]` (в 1.11.0 был пуст). Служебные памяти Serena перегенерируются инструментом, их разметку авторы репозитория не контролируют. Список повторяется отрицаниями в аргументах: `markdownlint-cli2` объединяет `config` по одному правилу, а `ignores` собственным файлом хоста заменяет целиком — на командной строке его не переопределить. В [`.vscode/settings.json`](.vscode/settings.json) добавлен `markdownlint.configPointer: "/config"` — пресет является файлом опций `markdownlint-cli2`, правила лежат во вложенном объекте `config`. Чтение `ignores` — через `jsoncParse` (`markdownlint-cli2/parsers/jsonc`), ambient-объявление в [`types/toolchain.d.ts`](types/toolchain.d.ts); тесты — [`test/tools/lint-markdown.spec.js`](test/tools/lint-markdown.spec.js). Документировано в [`agents/code-style.md`](agents/code-style.md) («Markdown») и [`agents/workflow.md`](agents/workflow.md) («Markdownlint»). **Хост:** правок не требует — после обновления пина памяти `.serena` не линтятся, редактор видит тот же набор, что и CLI.
+- Хостовый `.gitignore` сведён к [`config/gitignore.host.example`](config/gitignore.host.example): raskatov.efiand.ru и well.efiand.ru получили строку `logs`, well.efiand.ru — `app/__`, efiand.ru — `tmp`, порядок строк `public/*` выправлен, в шапке — отсылка на эталон (как у aromachef.ru). Три файла стали идентичными, host-only строки aromachef.ru (`dump.sql`, `pictures`, `public/vendors`) не затронуты; отслеживаемых файлов под новыми игнорами нет. В эталон добавлена шапка о том, что `.gitattributes` коммитится (в отличие от symlink-артефактов postinstall). **Хост:** правка только в репозиториях хостов.
+
 ## [1.11.0] - 2026-12-26
 
 ### Added

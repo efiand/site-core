@@ -25,6 +25,12 @@ declare module 'markdownlint-cli2' {
 	}): Promise<number>;
 }
 
+declare module 'markdownlint-cli2/parsers/jsonc' {
+	const jsoncParse: (text: string) => unknown;
+
+	export default jsoncParse;
+}
+
 declare module 'posthtml-bem-linter' {
 	export function lintBem(options: { content: string; log?: (...args: unknown[]) => void; name?: string }): {
 		warningCount: number;

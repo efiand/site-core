@@ -24,6 +24,7 @@
 		"output.reverseAttributes": true
 	},
 	"markdownlint.configFile": "./config/markdownlint.core.jsonc",
+	"markdownlint.configPointer": "/config",
 	"prettier.enable": false,
 	"yaml.schemas": {
 		"./config/github-workflow.schema.json": ".github/workflows/*.{yml,yaml}"

@@ -90,6 +90,33 @@ describe('Инструменты/check-typography', () => {
 		}
 	});
 
+	test('checkTypography не считает нарушением неразрывный пробел на границе литерала', () => {
+		const hostRoot = appSource(
+			/* js */ `export const PREAMBLE = 'Нажимая на${NBSP}кнопку, вы${NBSP}соглашаетесь с${NBSP}';\n`,
+		);
+
+		try {
+			assert.deepEqual(checkTypography(hostRoot), []);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('checkTypography не считает нарушением склейку вокруг тега в разметке', () => {
+		const hostRoot = appSource(
+			/* js */ `export const TEMPLATE = /* html */ \`<p>
+	Нажимая на${NBSP}кнопку, вы${NBSP}соглашаетесь с${NBSP}<a href="/privacy">Политикой</a>${NBSP}обработки данных
+</p>\`;
+`,
+		);
+
+		try {
+			assert.deepEqual(checkTypography(hostRoot), []);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
+
 	test('runTypographyCheck пропускает репозиторий без каталога app/', () => {
 		const hostRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-typography-empty-'));
 
