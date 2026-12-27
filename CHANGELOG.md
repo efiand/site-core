@@ -2,6 +2,15 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.14.1] - 2026-12-27
+
+### Fixed
+
+- [server/lib/dev-middleware.js](server/lib/dev-middleware.js): запрос пути, объявленного в `routes`, идёт диспатчеру раньше статики. Слой резолвит любой путь со статическим расширением из `public/` до диспатчера, а [tools/lib/build-static-pages.js](tools/lib/build-static-pages.js) пишет `/404.html` минифицированным — живой рендер затенялся собранным артефактом. Дальше артефакт воспроизводил сам себя: сборка берёт те же страницы этим же сервером. `/sitemap.xml` не затрагивалось: `.xml` нет в `STATIC_MIME_TYPES` ([common/lib/static-mime-types.js](common/lib/static-mime-types.js)). Побочно на хостах падали `registerMarkupValidationTests`: `html-validate` (`attr-quotes`) и [test-helpers/og-markup.js](test-helpers/og-markup.js) не видят атрибуты без кавычек. [test/server/dev-middleware.spec.js](test/server/dev-middleware.spec.js).
+- [tools/lib/check-changelog-release.js](tools/lib/check-changelog-release.js): гейт молчит в stderr. В репозитории без `CHANGELOG.md` (хосты) `git show origin/main:CHANGELOG.md` печатал `fatal: path 'CHANGELOG.md' does not exist in 'origin/main'` при корректном `exit 0` — `runGit` заглушает поток ошибок. [test/tools/check-changelog-release.spec.js](test/tools/check-changelog-release.spec.js).
+
+**Хост:** правок в коде нет — перепин на `1.14.1`; собранный `public/404.html` после первой сборки перезаписывается с живого рендера, и integration-спека с `registerMarkupValidationTests` перестаёт падать на `/404.html`.
+
 ## [1.14.0] - 2026-12-27
 
 ### Added

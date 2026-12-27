@@ -212,7 +212,7 @@ TypeScript смержит декларации с core. То же для `RouteP
 
 `setSiteConfig`: скаляры — merge через `Object.assign`; `routes` — **замена** `publicPages` из ключей (без `/__/…`, `/sitemap.xml`, путей с `.`); `publicPages` — **доливка** в `Set` (без дублей); `staticPages` / `buildPages` — см. `prebuildPublicPages` выше.
 
-Хост: side-effect `app/common/configure-site.js` — скаляры; `app/server/lib/app.js` — `setSiteConfig({ routes })`. Порт: `DEV_PORT` в dev (`site-core-dev`), `PORT` в preview (`site-core-dev --preview`) и prod/systemd; `host` = `http://localhost:{port}`. `createHttpServer({ renderPage, renderErrorPage, port?, middleware? })` — dispatch из конфига.
+Хост: side-effect `app/common/configure-site.js` — скаляры; `app/server/lib/app.js` — `setSiteConfig({ routes })`. Порт: `DEV_PORT` в dev (`site-core-dev`), `PORT` в preview (`site-core-dev --preview`) и prod/systemd; `host` = `http://localhost:{port}`. `createHttpServer({ renderPage, renderErrorPage, port?, middleware? })` — dispatch из конфига. [`createDevMiddleware`](../server/lib/dev-middleware.js) резолвит статику `public/` по расширению пути, но сначала пропускает диспатчеру всё, что объявлено в `routes`: собранный `/404.html` иначе затенял бы живой рендер — и в dev, и на время `buildStaticPages`, который берёт страницы этим же сервером.
 
 [`renderDocumentTitle`](../common/templates/document-title.js) — `parts.filter(Boolean)` + `projectTitle` из `getSiteConfig()`, разделитель `|`; пустой `parts` → только project title.
 

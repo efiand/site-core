@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { describe, it } from 'node:test';
-import { getStaticRoot, resolveStaticPath, sendReload } from '#core/server/lib/dev-middleware.js';
+import { setSiteConfig } from '#core/common/lib/site-config.js';
+import { createDevMiddleware, getStaticRoot, resolveStaticPath, sendReload } from '#core/server/lib/dev-middleware.js';
 
 describe('Сервер/dev-middleware', () => {
 	it('getStaticRoot мапит пути ассетов в dev', () => {
@@ -43,5 +44,30 @@ describe('Сервер/dev-middleware', () => {
 		chunks.length = 0;
 		sendReload(response);
 		assert.doesNotMatch(chunks.join(''), /data: reload/);
+	});
+
+	it('объявленный роут важнее собранного файла в public', async () => {
+		/** @type {Record<string, Route>} */
+		const routes = { '/404.html': {} };
+		/** @type {string[]} */
+		const calls = [];
+		const middleware = createDevMiddleware();
+		/** @type {ServerMiddleware} */
+		const next = async () => {
+			calls.push('next');
+		};
+		const res = /** @type {RouteResponse} */ (
+			/** @type {unknown} */ ({ end: () => {}, setHeader: () => {}, writeHead: () => {} })
+		);
+
+		setSiteConfig({ routes });
+
+		for (const url of ['/404.html', '/404.html?v=1']) {
+			const req = /** @type {RouteRequest} */ (/** @type {unknown} */ ({ url }));
+
+			await middleware(req, res, next);
+		}
+
+		assert.deepStrictEqual(calls, ['next', 'next']);
 	});
 });

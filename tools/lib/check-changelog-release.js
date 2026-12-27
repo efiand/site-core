@@ -219,7 +219,14 @@ function runChangelogReleaseCheck(cwd = process.cwd()) {
 /** @param {string} root @param {string[]} gitArgs @returns {string | null} */
 function runGit(root, gitArgs) {
 	try {
-		return execFileSync('git', gitArgs, { cwd: root, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+		// stderr глушится: в репозитории без CHANGELOG.md git пишет `fatal: path … does not exist`,
+		// а для хоста это штатный случай — проверка на нём молчит вместе с гейтом.
+		return execFileSync('git', gitArgs, {
+			cwd: root,
+			encoding: 'utf8',
+			maxBuffer: 8 * 1024 * 1024,
+			stdio: ['ignore', 'pipe', 'ignore'],
+		});
 	} catch {
 		return null;
 	}

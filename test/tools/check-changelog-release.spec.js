@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -139,6 +139,29 @@ describe('Инструменты/check-changelog-release', () => {
 		fs.writeFileSync(path.join(root, 'CHANGELOG.md'), PUBLISHED_CHANGELOG);
 
 		assert.deepEqual(checkChangelogReleaseSections(root), []);
+	});
+
+	test('репозиторий без CHANGELOG.md молчит и в stderr', () => {
+		const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-changelog-check-'));
+
+		tempRoots.push(root);
+		fs.writeFileSync(path.join(root, 'package.json'), '{"name":"host","version":"1.0.0"}\n');
+		gitCommit(root, ['init', '-q', '-b', 'main']);
+		gitCommit(root, ['add', '--', 'package.json']);
+		gitCommit(root, ['commit', '-q', '-m', 'init']);
+		gitCommit(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+
+		assert.deepEqual(checkChangelogReleaseSections(root), []);
+
+		// git сам печатает `fatal: path 'CHANGELOG.md' does not exist in 'origin/main'` — для хоста
+		// без CHANGELOG.md это штатный случай, поэтому CLI обязан не писать ничего.
+		const cli = spawnSync(process.execPath, [path.resolve('tools/check-changelog-release.js')], {
+			cwd: root,
+			encoding: 'utf8',
+		});
+
+		assert.equal(cli.status, 0);
+		assert.equal(cli.stderr, '');
 	});
 
 	test('collectReleaseHeadings видит заголовки версий', () => {

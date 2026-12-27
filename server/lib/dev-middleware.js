@@ -11,7 +11,7 @@ let sseData = 'reload';
 function createDevMiddleware({ onStaticRequest } = {}) {
 	/** @type {ServerMiddleware} */
 	return async (req, res, next) => {
-		const { host, isDev } = getSiteConfig();
+		const { host, isDev, routes } = getSiteConfig();
 
 		if (isDev && req.url === '/dev/watch') {
 			sendReload(res);
@@ -22,6 +22,14 @@ function createDevMiddleware({ onStaticRequest } = {}) {
 		if (pathname.includes('.well-known/appspecific/com.chrome.devtools.json')) {
 			res.setHeader('Content-Type', 'application/json');
 			res.end('{}');
+			return;
+		}
+
+		// Объявленный роут важнее собранного файла: `buildStaticPages` пишет `/404.html` в `public/`,
+		// и его статика затеняла бы живой рендер — и в dev, и во время сборки, где запрос
+		// предыдущего артефакта воспроизводил бы его же.
+		if (routes?.[pathname]) {
+			next?.(req, res);
 			return;
 		}
 
