@@ -2,6 +2,20 @@
 
 Формат — [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии — [SemVer](https://semver.org/lang/ru/).
 
+## [1.15.0] - 2026-12-27
+
+### Added
+
+- [tools/check-css-text-decoration.js](tools/check-css-text-decoration.js) (логика — [tools/lib/check-css-text-decoration.js](tools/lib/check-css-text-decoration.js)): самопроверка CSS — сокращённое `text-decoration` запрещено. Обход CSS-файлов вынесен из [tools/lib/check-css-hex.js](tools/lib/check-css-hex.js) в [tools/lib/collect-css-files.js](tools/lib/collect-css-files.js) (`collectCssFiles`; к пропускаемым каталогам добавлен `dist/`, чтобы проверка не читала собранные бандлы). Строки, начинающиеся с `/*` или `*`, пропускаются — пример в комментарии не нарушение. Проверка входит в `lint-static-check` ([package.json](package.json), [tools/lib/lint-static-check.js](tools/lib/lint-static-check.js)): её гоняют `npm run lint`, pre-commit и CI site-core, на хосте — `site-core-lint`. [test/tools/check-css-text-decoration.spec.js](test/tools/check-css-text-decoration.spec.js).
+
+### Changed
+
+- [client/css/blocks/cookie-consent.core.css](client/css/blocks/cookie-consent.core.css): `.cookie-consent__link` — `text-decoration-line: underline` вместо сокращённого `text-decoration: underline`. База [client/css/common/global.core.css](client/css/common/global.core.css) задаёт `a, button { text-decoration-thickness: from-font; text-decoration-skip-ink: none }` и не трогает линию (у `a` она из UA), но сокращённое свойство вместе с линией сбрасывает `thickness` в `auto`, а `color` в `currentColor` — то есть любое переопределение шортхандом убивает толщину из шрифта ниже по каскаду. Ровно это делали хостовые `a { text-decoration: none }` / `.button { text-decoration: none }` в позднем слое: подчёркивание ссылок снова рисовалось толщиной из UA. В [client/css/common/global.core.css](client/css/common/global.core.css) — комментарий-ограничение над базой `a, button`.
+- [agents/code-style.md](agents/code-style.md) («CSS (BEM)», «Линтинг и типы», «Скрипты»): конвенция — подчёркивание ссылок и кнопок (переопределяемое) задаётся длинными свойствами: `text-decoration-line` для `none`/`underline`, `text-decoration-style` и `text-decoration-color` — для стиля и цвета; сокращённое `text-decoration` не используется ни в core, ни в хосте. Кроссбраузерность та же, что у базы: `text-decoration-line` — Chrome/Edge 87, Firefox 70, Safari 12.1, `text-decoration-thickness: from-font` — Chrome/Edge 89, Firefox 70, Safari 12.1.
+- В скрипте `lint-static-check` корневого [package.json](package.json) добавлен `node ./tools/check-css-hex.js` — проверка уже была описана в конвенции и выполнялась на хосте через [tools/lib/lint-static-check.js](tools/lib/lint-static-check.js), но в цепочке site-core отсутствовала.
+
+**Хост:** перепин на `1.15.0` и `npm install` (иначе `check-css-text-decoration` не приедет, а `.core.css` — это ссылки на установленный пакет, не на рабочее дерево core). В `src/client/css/**` заменить сокращённое `text-decoration: none|underline` на `text-decoration-line: none|underline`; там, где значение содержало несколько компонентов (`text-decoration: underline dashed`), разнести на `text-decoration-line` + `text-decoration-style`; отдельно стоящие `text-decoration-color`/`text-decoration-style` не трогать. `npm run lint` укажет точные строки (`file:line`). После правки — `version.CSS` +1 в `app/common/configure-site.js`.
+
 ## [1.14.1] - 2026-12-27
 
 ### Fixed

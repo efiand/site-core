@@ -32,6 +32,8 @@ h6 {
 	text-wrap: balance;
 }
 
+/* Подчёркивание переопределяется только через text-decoration-line: сокращённое
+   text-decoration вместе с линией возвращает thickness: auto. */
 a,
 button {
 	color: inherit;

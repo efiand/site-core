@@ -23,6 +23,13 @@ type CssHexViolation = {
 	line: number;
 };
 
+type CssTextDecorationViolation = {
+	/** Текст объявления, как в исходнике. */
+	declaration: string;
+	file: string;
+	line: number;
+};
+
 type FunctionOrderViolation = {
 	expected: string[];
 	file: string;

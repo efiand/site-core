@@ -24,7 +24,7 @@
 
 .cookie-consent__link {
 	color: var(--color-link, inherit);
-	text-decoration: underline;
+	text-decoration-line: underline;
 }
 
 body:has(.cookie-consent:not([hidden])) [data-layout]::after {

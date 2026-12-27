@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { collectCssFiles } from './collect-css-files.js';
 
 const SHORT_HEX_COLOR = /#([0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
-const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
 /** @param {string} [root=process.cwd()] @returns {CssHexViolation[]} */
 function checkCssHexColors(root = process.cwd()) {
@@ -10,7 +10,7 @@ function checkCssHexColors(root = process.cwd()) {
 	/** @type {CssHexViolation[]} */
 	const violations = [];
 
-	for (const filePath of collectCssFiles(resolvedRoot, resolvedRoot).sort()) {
+	for (const filePath of collectCssFiles(resolvedRoot)) {
 		const source = fs.readFileSync(path.join(resolvedRoot, filePath), 'utf8');
 		const lines = source.split('\n');
 
@@ -30,31 +30,6 @@ function checkCssHexColors(root = process.cwd()) {
 	}
 
 	return violations;
-}
-
-/** @param {string} dir @param {string} root @returns {string[]} */
-function collectCssFiles(dir, root) {
-	/** @type {string[]} */
-	const files = [];
-
-	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-		if (SKIP_DIRS.has(entry.name)) {
-			continue;
-		}
-
-		const absolutePath = path.join(dir, entry.name);
-
-		if (entry.isDirectory()) {
-			files.push(...collectCssFiles(absolutePath, root));
-			continue;
-		}
-
-		if (entry.isFile() && entry.name.endsWith('.css')) {
-			files.push(path.relative(root, absolutePath).replace(/\\/g, '/'));
-		}
-	}
-
-	return files;
 }
 
 /** @param {CssHexViolation[]} violations */
