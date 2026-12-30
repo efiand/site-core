@@ -11,9 +11,9 @@ type ParsedFontStem = {
 	weight: number;
 };
 
+declare function getFamilyNameFromSlug(slug: string): string;
 declare function parseFontFilename(filename: string): ParsedFontFilename | null;
 declare function parseFontStem(stem: string): ParsedFontStem | null;
 declare function renderFontFace(font: ParsedFontFilename): string;
-declare function slugToFamilyName(slug: string): string;
 
-export { parseFontFilename, parseFontStem, renderFontFace, slugToFamilyName };
+export { getFamilyNameFromSlug, parseFontFilename, parseFontStem, renderFontFace };

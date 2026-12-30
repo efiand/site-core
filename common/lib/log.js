@@ -1,12 +1,13 @@
+const DASH_SIDE = 10;
+
 /**
  * Базовая функция логирования
  *
  * @type {(log: (...data: unknown[]) => void, levelTitle: 'ERROR' | 'INFO' | 'WARN', ...args: unknown[]) => void}
  */
 function executeLog(log, levelTitle, ...args) {
-	const dashSide = 10;
 	const header = `[${levelTitle} | ${new Date().toISOString()}]`;
-	const topLine = `${'─'.repeat(dashSide)} ${header} ${'─'.repeat(dashSide)}`;
+	const topLine = `${'─'.repeat(DASH_SIDE)} ${header} ${'─'.repeat(DASH_SIDE)}`;
 
 	log(topLine);
 

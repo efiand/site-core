@@ -92,13 +92,13 @@ describe('Сервер/Маршрутизация', () => {
 			isPrefixed: true,
 			pathname: '/',
 		});
-		assert.deepStrictEqual(resolvePathnamePrefix('/manuscript', '/manuscript/mad/1'), {
+		assert.deepStrictEqual(resolvePathnamePrefix('/manuscript', '/manuscript/poem/1'), {
 			isPrefixed: true,
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
-		assert.deepStrictEqual(resolvePathnamePrefix('/manuscript', '/mad/1'), {
+		assert.deepStrictEqual(resolvePathnamePrefix('/manuscript', '/poem/1'), {
 			isPrefixed: false,
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 	});
 

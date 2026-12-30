@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const BIOME_CORE_CONFIG = 'config/biome.core.json';
-const BIOME_SCHEMA_PATTERN = /("\$schema"\s*:\s*")https:\/\/biomejs\.dev\/schemas\/[^"]+\/schema\.json(")/u;
+const BIOME_SCHEMA_REGEXP = /("\$schema"\s*:\s*")https:\/\/biomejs\.dev\/schemas\/[^"]+\/schema\.json(")/u;
 
 /** @type {(version: string) => string} */
 function buildBiomeSchemaUrl(version) {
@@ -12,7 +12,7 @@ function buildBiomeSchemaUrl(version) {
 /** @type {(content: string, version: string) => { changed: boolean, content: string }} */
 function replaceBiomeCoreSchema(content, version) {
 	const nextSchemaUrl = buildBiomeSchemaUrl(version);
-	const nextContent = content.replace(BIOME_SCHEMA_PATTERN, `$1${nextSchemaUrl}$2`);
+	const nextContent = content.replace(BIOME_SCHEMA_REGEXP, `$1${nextSchemaUrl}$2`);
 
 	return {
 		changed: nextContent !== content,

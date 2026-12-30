@@ -9,13 +9,15 @@ import { syncBiomeCoreSchema } from './upgrade-biome-schema.js';
 import { upgradeGitHubActions } from './upgrade-github-actions.js';
 import { upgradeSiteCorePin } from './upgrade-site-core-pin.js';
 
-// update-browserslist-db выбирает пакетный менеджер по факту lock-файла и проверяет
-// pnpm/bun раньше npm, флага «принудить npm» у него нет: чужой lock в корне уводит
-// обновление caniuse-lite в другой менеджер (pnpm падает на ERR_PNPM_IGNORED_BUILDS
-// и обрывает `npm run upgrade` до wasm-самопроверки и upgrades GitHub Actions).
+/**
+ * update-browserslist-db выбирает пакетный менеджер по факту lock-файла и проверяет
+ * pnpm/bun раньше npm, флага «принудить npm» у него нет: чужой lock в корне уводит
+ * обновление caniuse-lite в другой менеджер (pnpm падает на ERR_PNPM_IGNORED_BUILDS
+ * и обрывает `npm run upgrade` до wasm-самопроверки и upgrades GitHub Actions).
+ */
 const FOREIGN_LOCKFILE_NAMES = ['bun.lock', 'bun.lockb', 'pnpm-lock.yaml', 'yarn.lock'];
 
-const NON_REGISTRY_SPECIFIER = /^(?:git\+|git:|github:|file:|link:|workspace:|npm:|https?:)/u;
+const NON_REGISTRY_SPECIFIER_REGEXP = /^(?:git\+|git:|github:|file:|link:|workspace:|npm:|https?:)/u;
 
 /** @type {(cwd: string) => string[]} */
 function findForeignLockfiles(cwd) {
@@ -33,7 +35,7 @@ function getRegistryPackageNames(packages) {
 
 /** @type {(version: string) => boolean} */
 function isRegistryDependency(version) {
-	return typeof version === 'string' && !NON_REGISTRY_SPECIFIER.test(version.trim());
+	return typeof version === 'string' && !NON_REGISTRY_SPECIFIER_REGEXP.test(version.trim());
 }
 
 /** @type {(cwd?: string) => Promise<void>} */

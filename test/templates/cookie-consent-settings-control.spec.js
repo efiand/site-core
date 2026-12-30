@@ -40,8 +40,8 @@ describe('Общее/cookie-consent-settings-control', () => {
 		assert.equal(
 			renderCookieConsentSettingsControl({
 				className: 'footer-link',
-				pathname: '/mad/1',
-				requestPathname: '/manuscript/mad/1',
+				pathname: '/poem/1',
+				requestPathname: '/manuscript/poem/1',
 			}),
 			'',
 		);

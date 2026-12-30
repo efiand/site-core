@@ -9,7 +9,6 @@ import {
 	checkTypesIndexReferences,
 	formatTypeOrderViolations,
 	getDirectMemberNames,
-	getExpectedAlphabeticalOrder,
 } from '../../tools/lib/check-type-order.js';
 
 describe('Инструменты/check-type-order', () => {
@@ -87,10 +86,6 @@ type Alpha = { id: string };
 		const openBraceIndex = source.indexOf('{');
 
 		assert.deepEqual(getDirectMemberNames(source, openBraceIndex), ['closeApp', 'createApp']);
-	});
-
-	test('compareIdentifiers совпадает с Sort Lines для headTemplate и heading', () => {
-		assert.deepEqual(getExpectedAlphabeticalOrder(['heading', 'headTemplate']), ['headTemplate', 'heading']);
 	});
 
 	test('formatTypeOrderViolations возвращает пустую строку без нарушений', () => {

@@ -5,7 +5,7 @@ import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js
 import { resolveBinSpawn } from './resolve-bin.js';
 import { fetchLatestReleaseTag } from './upgrade-github-actions.js';
 
-const SITE_CORE_WORKFLOW_USES = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
+const SITE_CORE_WORKFLOW_USES_REGEXP = /(uses:\s*[\w.-]+\/site-core\/\.github\/workflows\/[\w.-]+\.yml)@[^\s#]+/gu;
 
 /** @type {(cwd: string, specifier: string) => void} */
 function reinstallSiteCore(cwd, specifier) {
@@ -23,10 +23,15 @@ function reinstallSiteCore(cwd, specifier) {
 	}
 }
 
+/** @type {(specifier: string, tag: string) => string} */
+function replaceSiteCoreTag(specifier, tag) {
+	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
+}
+
 /** @type {(content: string, tag: string) => { changed: boolean, content: string }} */
 function replaceSiteCoreWorkflowPins(content, tag) {
 	let changed = false;
-	const nextContent = content.replace(SITE_CORE_WORKFLOW_USES, (line, prefix) => {
+	const nextContent = content.replace(SITE_CORE_WORKFLOW_USES_REGEXP, (line, prefix) => {
 		const nextLine = `${prefix}@${tag}`;
 
 		if (nextLine !== line) {
@@ -62,7 +67,7 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 	if (latestTag === gitPin.tag) {
 		console.info(`site-core-upgrade: site-core уже на ${latestTag}, переустановка зависимостей`);
 	} else {
-		nextSpecifier = withSiteCoreTag(specifier, latestTag);
+		nextSpecifier = replaceSiteCoreTag(specifier, latestTag);
 		packageJson.dependencies['site-core'] = nextSpecifier;
 		writeFileSync(packageJsonPath, `${JSON.stringify(packageJson, null, '\t')}\n`);
 
@@ -90,9 +95,4 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 	console.info('site-core-upgrade: закоммитьте package.json и package-lock.json');
 }
 
-/** @type {(specifier: string, tag: string) => string} */
-function withSiteCoreTag(specifier, tag) {
-	return specifier.replace(/#[^/\s#]+$/u, `#${tag}`);
-}
-
-export { reinstallSiteCore, replaceSiteCoreWorkflowPins, upgradeSiteCorePin, withSiteCoreTag };
+export { reinstallSiteCore, replaceSiteCoreTag, replaceSiteCoreWorkflowPins, upgradeSiteCorePin };

@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import {
-	assertHtmlPrefixIncludes,
-	assertSingleOgType,
-	getHtmlPrefixAttribute,
-	getOgTypeValues,
-	lintOgMarkup,
-} from '#core/test-helpers/og-markup.js';
+import { assertHtmlPrefixIncludes, assertSingleOgType, lintOgMarkup } from '#core/test-helpers/og-markup.js';
 
 const sampleHtml = /* html */ `<!DOCTYPE html>
 <html lang="ru" prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
@@ -29,14 +23,6 @@ const validWebsiteHtml = /* html */ `<!DOCTYPE html>
 </html>`;
 
 describe('Хелперы/og-markup', () => {
-	test('getHtmlPrefixAttribute читает prefix', () => {
-		assert.strictEqual(getHtmlPrefixAttribute(sampleHtml), 'og: http://ogp.me/ns# article: http://ogp.me/ns/article#');
-	});
-
-	test('getOgTypeValues возвращает все og:type', () => {
-		assert.deepStrictEqual(getOgTypeValues(sampleHtml), ['article']);
-	});
-
 	test('assertSingleOgType проходит для одного значения', () => {
 		assert.doesNotThrow(() => {
 			assertSingleOgType(sampleHtml, 'article');

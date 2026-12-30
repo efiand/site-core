@@ -18,7 +18,16 @@ const WEIGHT_NAMES = {
 	ultralight: 200,
 };
 
-const CANONICAL_STEM_REGEX = /^(.+)-(\d{3})(-italic)?$/;
+const CANONICAL_STEM_REGEXP = /^(.+)-(\d{3})(-italic)?$/;
+
+/** @type {(slug: string) => string} */
+function getFamilyNameFromSlug(slug) {
+	return slug
+		.split('-')
+		.filter(Boolean)
+		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+		.join(' ');
+}
 
 /** @type {(filename: string) => { canonicalName: string; familyName: string; italic: boolean; weight: number } | null} */
 function parseFontFilename(filename) {
@@ -34,7 +43,7 @@ function parseFontFilename(filename) {
 
 	return {
 		canonicalName,
-		familyName: slugToFamilyName(parsed.familySlug),
+		familyName: getFamilyNameFromSlug(parsed.familySlug),
 		italic: parsed.italic,
 		weight: parsed.weight,
 	};
@@ -42,7 +51,7 @@ function parseFontFilename(filename) {
 
 /** @type {(stem: string) => { familySlug: string; italic: boolean; weight: number } | null} */
 function parseFontStem(stem) {
-	const canonical = stem.match(CANONICAL_STEM_REGEX);
+	const canonical = stem.match(CANONICAL_STEM_REGEXP);
 	if (canonical) {
 		return {
 			familySlug: canonical[1],
@@ -114,13 +123,4 @@ function renderFontFace({ canonicalName, familyName, italic, weight }) {
 `;
 }
 
-/** @type {(slug: string) => string} */
-function slugToFamilyName(slug) {
-	return slug
-		.split('-')
-		.filter(Boolean)
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join(' ');
-}
-
-export { parseFontFilename, parseFontStem, renderFontFace, slugToFamilyName };
+export { getFamilyNameFromSlug, parseFontFilename, parseFontStem, renderFontFace };

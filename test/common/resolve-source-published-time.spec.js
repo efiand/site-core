@@ -33,7 +33,7 @@ describe('Общее/resolve-source-published-time', () => {
 	});
 
 	test('В prod берёт mtime HTML-файла', async () => {
-		const sourcePath = join(tempDir, 'mad-1.html');
+		const sourcePath = join(tempDir, 'poem-1.html');
 		const mtime = new Date('2026-05-01T12:00:00.000Z');
 
 		await writeFile(sourcePath, '<p>test</p>');

@@ -1,28 +1,18 @@
 /// <reference path="../../types/index.d.ts" />
 
-import { normalizeDatetime } from '#core/common/lib/normalize-datetime.js';
-
-const DATE_DISPLAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/;
-
-/** @type {(date: SiteDatetimeInput) => string} */
-function formatDateDisplay(date) {
-	const match = DATE_DISPLAY_PATTERN.exec(date.trim());
-
-	if (!match) {
-		return date.trim();
-	}
-
-	const [, year, month, day] = match;
-
-	return `${day}.${month}.${year}`;
-}
+import { formatDateByPrecision } from '#core/common/lib/format-date-by-precision.js';
+import { truncateDatetime } from '#core/common/lib/normalize-datetime.js';
 
 /**
- * Рендерит `<time>`: `datetime` из `date` (`SiteDatetimeInput`), текст — `text` или `DD.MM.YYYY` от даты.
+ * Рендерит `<time>`: `datetime` из `date` (`SiteDatetimeInput`), текст — `text` или дата,
+ * урезанная до `precision`. Точность ниже дня (`month`, `year`) убирает заполнитель и из
+ * машинного значения, и из текста: `1994-01-01` с годом на виду даёт
+ * `<time datetime="1994">1994</time>`, а не 1 января. Дата, не разобранная как `date`,
+ * остаётся текстом без `datetime` — то, что не удалось распознать, не выдумывается.
  *
  * @type {(options?: RenderTimeTagOptions) => string}
  */
-function renderTimeTag({ className, date = null, text = '' } = {}) {
+function renderTimeTag({ className, date = null, precision = 'day', text = '' } = {}) {
 	const dateValue = date?.trim() ?? '';
 	const textValue = text.trim();
 
@@ -30,17 +20,17 @@ function renderTimeTag({ className, date = null, text = '' } = {}) {
 		return '';
 	}
 
-	const datetime = dateValue ? normalizeDatetime(dateValue) : '';
-	const content = textValue || (dateValue ? formatDateDisplay(dateValue) : '');
+	const datetime = dateValue ? truncateDatetime(dateValue, precision) : '';
+	const content = textValue || formatDateByPrecision(dateValue, precision) || dateValue;
 
 	if (!datetime && !content) {
 		return '';
 	}
 
-	const classAttribute = className ? ` class="${className}"` : '';
-	const datetimeAttribute = datetime ? ` datetime="${datetime}"` : '';
+	const parts = [className ? `class="${className}"` : '', datetime ? `datetime="${datetime}"` : ''];
+	const attributes = parts.filter(Boolean).join(' ');
 
-	return /* html */ `<time${classAttribute}${datetimeAttribute}>${content}</time>`;
+	return /* html */ `<time ${attributes}>${content}</time>`;
 }
 
 export { renderTimeTag };

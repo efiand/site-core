@@ -247,6 +247,29 @@ function trackEvent() {}
 		assert.deepEqual(checkFileFunctionBlankLines('client/lib/init-yandex-metrika.js', process.cwd()), []);
 	});
 
+	it('getTopLevelFunctions находит function после непарной кавычки в строке', () => {
+		// Непарная `"` внутри `/class="([^"]*)"/u` и апостроф в комментарии не имеют права
+		// переводить сканер в режим строки до конца файла: литералы `'` и `"` там не живут.
+		const source = `const CLASS_PATTERN = /class="([^"]*)"/u;
+
+// don't treat the next lines as text
+function zebra() {}
+
+function alpha() {}
+`;
+
+		assert.deepEqual(
+			getTopLevelFunctions(source).map(({ name }) => name),
+			['zebra', 'alpha'],
+		);
+	});
+
+	it('getTopLevelFunctions не разрывает шаблонный литерал переводом строки', () => {
+		const source = ['const markup = `<b>вот', 'function nested() {}', '`;', '', 'function alpha() {}'].join('\n');
+
+		assert.deepEqual(getTopLevelFunctionNames(source), ['alpha']);
+	});
+
 	it('formatViolations помечает нарушения как error', () => {
 		const output = formatViolations(
 			[{ expected: ['alpha', 'zebra'], file: 'tools/wrong.js', names: ['zebra', 'alpha'] }],

@@ -222,6 +222,21 @@ function checkRouteHelperPlacement(filePath, functions, source) {
 	return null;
 }
 
+/** Литералы в `'` и `"` не переносятся через сырой перевод строки, поэтому на границе строки
+ * кавычка обязана захлопываться: непарная `"` внутри регэкспа или апостроф в комментарии
+ * иначе переводят сканер в режим строки до конца файла, и функции ниже перестают находиться.
+ * Шаблонный литерал и перевод строки, взятый обратным слэшем, состояние сохраняют.
+ * @param {string | null} quote
+ * @param {boolean} isEscaped
+ * @returns {string | null} */
+function closeQuoteAtLineEnd(quote, isEscaped) {
+	if (isEscaped || quote === '`') {
+		return quote;
+	}
+
+	return null;
+}
+
 /** @param {string} dir @param {string} root @param {string[]} [out] */
 function collectJsFiles(dir, root, out = []) {
 	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -307,6 +322,12 @@ function findFunctionBodyEnd(source, functionLineStart) {
 	for (; index < source.length; index++) {
 		const character = source[index];
 
+		if (character === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+			isEscaped = false;
+			continue;
+		}
+
 		if (inString) {
 			if (isEscaped) {
 				isEscaped = false;
@@ -356,6 +377,8 @@ function findLastTopLevelConstEnd(source, beforeIndex) {
 		const character = source[index];
 
 		if (index === beforeIndex || index === source.length || character === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+
 			if (!inString) {
 				const line = source.slice(lineStart, index);
 				const match = line.match(/^(?:export\s+)?(?:const|let)\s+/u);
@@ -408,6 +431,13 @@ function findParameterListEnd(source, fromIndex) {
 	let isEscaped = false;
 
 	while (index < source.length && source[index] !== '(') {
+		if (source[index] === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+			isEscaped = false;
+			index++;
+			continue;
+		}
+
 		if (inString) {
 			if (isEscaped) {
 				isEscaped = false;
@@ -436,6 +466,12 @@ function findParameterListEnd(source, fromIndex) {
 
 	for (; index < source.length; index++) {
 		const character = source[index];
+
+		if (character === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+			isEscaped = false;
+			continue;
+		}
 
 		if (inString) {
 			if (isEscaped) {
@@ -486,6 +522,12 @@ function findTopLevelStatementEnd(source, fromIndex, beforeIndex) {
 
 	for (; index < beforeIndex && index < source.length; index++) {
 		const character = source[index];
+
+		if (character === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+			isEscaped = false;
+			continue;
+		}
 
 		if (inString) {
 			if (isEscaped) {
@@ -688,6 +730,8 @@ function getTopLevelFunctions(source) {
 		const character = source[index];
 
 		if (index === source.length || character === '\n') {
+			inString = closeQuoteAtLineEnd(inString, isEscaped);
+
 			if (!inString) {
 				const line = source.slice(lineStart, index);
 				const match = line.match(/^(async )?function (\w+)/);

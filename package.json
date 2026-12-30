@@ -24,7 +24,7 @@
 		"@types/postcss-import": "14.0.3",
 		"@types/postcss-url": "10.0.5",
 		"bcrypt-ts": "9.0.3",
-		"cssnano": "10.2.0",
+		"cssnano": "10.3.0",
 		"dompurify": "3.5.2",
 		"fast-xml-validator": "1.4.4",
 		"formidable": "3.5.6",
@@ -36,7 +36,7 @@
 		"jsonwebtoken": "9.0.3",
 		"markdownlint-cli2": "0.25.0",
 		"mysql2": "3.27.0",
-		"nodemon": "3.1.14",
+		"nodemon": "3.1.15",
 		"postcss": "8.5.35",
 		"postcss-cli": "12.0.0",
 		"postcss-import": "17.0.1",
@@ -75,12 +75,12 @@
 	"scripts": {
 		"build": "node ./tools/post-build.js",
 		"lint": "npm run lint-static-check && biome check && node ./tools/lint-markdown.js && node ./tools/check-typography.js",
-		"lint-static-check": "npm run type-check && node ./tools/check-changelog-release.js && node ./tools/check-function-order.js && node ./tools/check-const-order.js && node ./tools/check-type-order.js && node ./tools/check-rolldown-wasm-lockfile.js && node ./tools/check-css-hex.js && node ./tools/check-css-text-decoration.js",
+		"lint-static-check": "npm run type-check && node ./tools/check-changelog-release.js && node ./tools/check-function-order.js && node ./tools/check-const-order.js && node ./tools/check-type-order.js && node ./tools/check-rolldown-wasm-lockfile.js && node ./tools/check-css-hex.js && node ./tools/check-css-structure.js && node ./tools/check-css-text-decoration.js",
 		"lint:fix": "npm run lint-static-check && biome check --write && node ./tools/lint-markdown.js --write && node ./tools/check-typography.js --write",
 		"test": "node ./tools/ensure-generated-fonts.js && node --test --test-isolation=process \"test/**/*.spec.js\"",
 		"type-check": "node ./tools/ensure-generated-fonts.js && tsc -p ./tsconfig.json",
 		"upgrade": "node ./tools/upgrade.js"
 	},
 	"type": "module",
-	"version": "1.15.0"
+	"version": "1.16.0"
 }

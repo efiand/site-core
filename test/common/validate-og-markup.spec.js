@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { validateOgMarkup } from '#core/common/lib/validate-og-markup.js';
+import { getHtmlPrefixAttribute, getOgTypeValues, validateOgMarkup } from '#core/common/lib/validate-og-markup.js';
+
+const articleHtml = /* html */ `<!DOCTYPE html>
+<html lang="ru" prefix="og: http://ogp.me/ns# article: http://ogp.me/ns/article#">
+<head>
+	<meta property="og:type" content="article">
+</head>
+<body></body>
+</html>`;
 
 const validWebsiteHtml = /* html */ `<!DOCTYPE html>
 <html lang="ru" prefix="og: http://ogp.me/ns#">
@@ -15,6 +23,14 @@ const validWebsiteHtml = /* html */ `<!DOCTYPE html>
 </html>`;
 
 describe('Общее/validate-og-markup', () => {
+	test('getHtmlPrefixAttribute читает prefix', () => {
+		assert.strictEqual(getHtmlPrefixAttribute(articleHtml), 'og: http://ogp.me/ns# article: http://ogp.me/ns/article#');
+	});
+
+	test('getOgTypeValues возвращает все og:type', () => {
+		assert.deepStrictEqual(getOgTypeValues(articleHtml), ['article']);
+	});
+
 	test('validateOgMarkup принимает базовую website-разметку', () => {
 		assert.strictEqual(validateOgMarkup(validWebsiteHtml).valid, true);
 	});

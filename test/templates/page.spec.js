@@ -96,7 +96,7 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			heading: 'Стихотворения',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 			title: 'Прекрасная пора',
 		});
 
@@ -130,7 +130,7 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			heading: 'Стихотворения',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 
 		assert.match(html, /<title>Стихотворения \| example<\/title>/);
@@ -147,14 +147,14 @@ describe('Общее/Страница', () => {
 
 		const html = await renderPage({
 			faviconPrefix: '/manuscript',
-			ogPathname: '/manuscript/mad/1',
+			ogPathname: '/manuscript/poem/1',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 
 		assert.match(html, /manuscript\.css/);
-		assert.match(html, /property="og:url" content="https:\/\/example.com\/manuscript\/mad\/1"/);
-		assert.match(html, /rel="canonical" href="https:\/\/example.com\/mad\/1"/);
+		assert.match(html, /property="og:url" content="https:\/\/example.com\/manuscript\/poem\/1"/);
+		assert.match(html, /rel="canonical" href="https:\/\/example.com\/poem\/1"/);
 	});
 
 	test('createRenderPage поддерживает ogType без дубликатов', async () => {
@@ -165,7 +165,7 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			ogType: 'article',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 
 		assert.match(html, /<meta property="og:type" content="article">/);
@@ -214,9 +214,9 @@ describe('Общее/Страница', () => {
 
 		const html = await renderPage({
 			heading: 'Глава',
-			ogPathname: '/manuscript/mad/1',
+			ogPathname: '/manuscript/poem/1',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 
 		assert.doesNotMatch(html, /class="cookie-consent"/);
@@ -246,13 +246,13 @@ describe('Общее/Страница', () => {
 	test('createRenderPage поддерживает webAppTitle и getHtmlPrefix', async () => {
 		const renderPage = createRenderPage({
 			getHtmlPrefix: ({ pathname = '' }) =>
-				pathname.startsWith('/mad') ? 'og: http://ogp.me/ns# article: http://ogp.me/ns/article#' : DEFAULT_HTML_PREFIX,
+				pathname.startsWith('/poem') ? 'og: http://ogp.me/ns# article: http://ogp.me/ns/article#' : DEFAULT_HTML_PREFIX,
 			renderLayout: () => '',
 		});
 
 		const html = await renderPage({
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 			webAppTitle: 'Рукопись',
 		});
 
@@ -286,7 +286,7 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			ogType: 'article',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 			publishedTime: '2026-06-14T12:00:00.000Z',
 		});
 
@@ -305,14 +305,13 @@ describe('Общее/Страница', () => {
 
 		const html = await renderPage({
 			articleWork: {
-				bookId: 'mad',
+				bookSlug: 'poem',
 				bookTitle: 'Стихотворения',
-				copyrightYear: '2003',
 				createdTime: '2003-04-19',
 			},
 			ogType: 'article',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 			publishedTime: '2026-05-01T12:00:00.000Z',
 			title: 'Прекрасная пора',
 		});
@@ -331,7 +330,7 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			ogType: 'article',
 			pageTemplate: '',
-			pathname: '/mad/1',
+			pathname: '/poem/1',
 		});
 
 		assert.doesNotMatch(html, /property="article:published_time"/);

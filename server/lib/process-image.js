@@ -7,6 +7,13 @@ sharp.cache(false);
 sharp.concurrency(1);
 
 const AVIF_OPTIONS = { chromaSubsampling: '4:2:0', effort: 8, quality: 50 };
+
+/** @type {['avif' | 'webp', (img: import('sharp').Sharp) => Promise<Buffer>][]} */
+const ENCODINGS = [
+	['webp', (img) => img.clone().webp(WEBP_OPTIONS).toBuffer()],
+	['avif', (img) => img.avif(AVIF_OPTIONS).toBuffer()],
+];
+
 const WEBP_OPTIONS = { chromaSubsampling: '4:2:0', effort: 4, quality: 75 };
 
 /** @type {(options: ImageProcessorOptions) => (rawImage: import('sharp').SharpInput, name: string, dir?: string) => Promise<void>} */
@@ -20,13 +27,7 @@ function createImageProcessor({ projectRoot = process.cwd(), resolveOutputPath, 
 		for (const { outputName, transform } of variants) {
 			const image = transform(source);
 
-			/** @type {[ext: 'avif' | 'webp', options: object, encode: (img: import('sharp').Sharp) => Promise<Buffer>][]} */
-			const encodings = [
-				['webp', WEBP_OPTIONS, (img) => img.clone().webp(WEBP_OPTIONS).toBuffer()],
-				['avif', AVIF_OPTIONS, (img) => img.avif(AVIF_OPTIONS).toBuffer()],
-			];
-
-			for (const [ext, , encode] of encodings) {
+			for (const [ext, encode] of ENCODINGS) {
 				tasks.push(
 					(async () => {
 						const relativePath = resolveOutputPath(dir, outputName, ext);

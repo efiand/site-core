@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { buildStaticPages } from './build-static-pages.js';
-import { hostHasBundleBuild } from './host-has-bundle-build.js';
+import { hasHostBundleBuild } from './has-host-bundle-build.js';
 import { loadCreateApp } from './load-create-app.js';
 import { ensureHostRuntimeDeps } from './postinstall.js';
 import { resolveBinSpawn } from './resolve-bin.js';
@@ -12,7 +12,7 @@ const DEFAULT_CSS_OUT_DIR = 'public/bundles';
 async function buildHost(hostCwd = process.cwd()) {
 	ensureHostRuntimeDeps(hostCwd);
 
-	if (hostHasBundleBuild(hostCwd)) {
+	if (hasHostBundleBuild(hostCwd)) {
 		runHostCli('rolldown', ['-c'], hostCwd);
 		runHostCli(
 			'postcss',
@@ -44,4 +44,4 @@ function runHostCli(cliName, cliArgs, hostCwd, label) {
 	}
 }
 
-export { buildHost, hostHasBundleBuild };
+export { buildHost };

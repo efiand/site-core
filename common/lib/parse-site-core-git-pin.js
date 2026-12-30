@@ -1,7 +1,8 @@
 /// <reference path="../../types/index.d.ts" />
 
-const SITE_CORE_GITHUB_SHORTHAND = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
-const SITE_CORE_GIT_PIN = /^git\+(?:https|ssh):\/\/(?:git@)?github\.com\/([^/#]+)\/([^/#]+?)(?:\.git)?#([^/\s#]+)$/u;
+const SITE_CORE_GITHUB_SHORTHAND_REGEXP = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
+const SITE_CORE_GIT_PIN_REGEXP =
+	/^git\+(?:https|ssh):\/\/(?:git@)?github\.com\/([^/#]+)\/([^/#]+?)(?:\.git)?#([^/\s#]+)$/u;
 
 /** @type {(specifier: string) => SiteCoreGitPin | null} */
 function parseSiteCoreGitPin(specifier) {
@@ -10,7 +11,7 @@ function parseSiteCoreGitPin(specifier) {
 	}
 
 	const trimmed = specifier.trim();
-	const match = trimmed.match(SITE_CORE_GIT_PIN) ?? trimmed.match(SITE_CORE_GITHUB_SHORTHAND);
+	const match = trimmed.match(SITE_CORE_GIT_PIN_REGEXP) ?? trimmed.match(SITE_CORE_GITHUB_SHORTHAND_REGEXP);
 
 	if (!match) {
 		return null;

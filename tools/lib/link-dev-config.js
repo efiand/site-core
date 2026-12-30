@@ -41,6 +41,9 @@ const HOST_CORE_CSS_LINKS = [
 const HOST_MARKDOWN_PRESET = './node_modules/site-core/config/markdownlint.core.jsonc';
 const HOST_WORKFLOW_SCHEMA = './node_modules/site-core/config/github-workflow.schema.json';
 
+/** Windows: symlink на файл требует прав, поэтому файл линкуется hardlink'ом, а при отказе — копируется. */
+const IS_WINDOWS = process.platform === 'win32';
+
 /** @type {(hostRoot: string, linkPath: string, targetPath: string) => void} */
 function ensureLink(hostRoot, linkPath, targetPath) {
 	if (!fs.existsSync(targetPath)) {
@@ -60,20 +63,18 @@ function ensureLink(hostRoot, linkPath, targetPath) {
 		// ignore
 	}
 
-	const linkType = fs.statSync(targetPath).isDirectory() ? (process.platform === 'win32' ? 'junction' : 'dir') : 'file';
+	// Каталог в Windows линкуется junction'ом — `dir` требует прав администратора.
+	const directoryLinkType = IS_WINDOWS ? 'junction' : 'dir';
+	const linkType = fs.statSync(targetPath).isDirectory() ? directoryLinkType : 'file';
 
 	try {
-		if (linkType === 'file' && process.platform === 'win32') {
+		if (linkType === 'file' && IS_WINDOWS) {
 			fs.linkSync(targetPath, linkPath);
 		} else {
 			fs.symlinkSync(targetPath, linkPath, linkType);
 		}
 	} catch (error) {
-		if (
-			linkType === 'file' &&
-			process.platform === 'win32' &&
-			/** @type {NodeJS.ErrnoException} */ (error).code === 'EPERM'
-		) {
+		if (linkType === 'file' && IS_WINDOWS && /** @type {NodeJS.ErrnoException} */ (error).code === 'EPERM') {
 			fs.copyFileSync(targetPath, linkPath);
 			console.warn(
 				`Copied ${path.relative(hostRoot, linkPath)} (symlink unavailable; re-run postinstall after site-core updates)`,

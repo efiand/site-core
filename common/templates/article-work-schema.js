@@ -1,5 +1,7 @@
 /// <reference path="../../types/index.d.ts" />
 
+import { formatDateByPrecision } from '#core/common/lib/format-date-by-precision.js';
+import { truncateDatetime } from '#core/common/lib/normalize-datetime.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 
 /** @type {(baseUrl: string, projectTitle: string, authorName: string, series: ArticleSeriesItem[]) => { '@graph': object[] }} */
@@ -83,11 +85,24 @@ function renderArticleHomeHead(series) {
 	return /* html */ `<script type="application/ld+json">${JSON.stringify(schema)}</script>`;
 }
 
-/** @type {(work: ArticleWorkMeta, pathname: string, publishedTime: string | undefined, title: string) => string} */
+/**
+ * `dateCreated` усекается до `createdPrecision`: заполнитель несуществующего дня (`1994-01-01`
+ * там, где известен только год) в схеме читается как утверждение о точной дате. Информации не
+ * теряется: `copyrightYear` выводится из той же `createdTime` — отдельного поля в метаданных нет,
+ * и рассогласовать год копирайта с годом написания теперь нельзя. Если года в данных нет,
+ * снимаются и `copyrightYear`, и `<meta name="copyright">` — плашка «© Автор, » с висячей запятой
+ * ничего не утверждает.
+ *
+ * Поле называется `bookSlug`, а не `bookId`: в `@id` серии попадает слаг сборника — тот же,
+ * что хост кладёт в `ArticleSeriesItem.id` главной (`/lirika` → `/#lirika`).
+ *
+ * @type {(work: ArticleWorkMeta, pathname: string, publishedTime: string | undefined, title: string) => string}
+ */
 function renderArticleWorkHead(work, pathname, publishedTime, title) {
 	const { author, baseUrl } = getSiteConfig();
-	const { bookId, bookTitle, copyrightYear, createdTime } = work;
-	const bookFragmentId = `${baseUrl}/#${bookId}`;
+	const { bookSlug, bookTitle, createdPrecision = 'day', createdTime } = work;
+	const bookFragmentId = `${baseUrl}/#${bookSlug}`;
+	const copyrightYear = formatDateByPrecision(createdTime, 'year');
 	const url = `${baseUrl}${pathname}`;
 	const schema = {
 		'@context': 'https://schema.org',
@@ -98,8 +113,8 @@ function renderArticleWorkHead(work, pathname, publishedTime, title) {
 			'@type': 'Person',
 			name: author,
 		},
-		copyrightYear,
-		dateCreated: createdTime,
+		...(copyrightYear ? { copyrightYear } : {}),
+		dateCreated: truncateDatetime(createdTime, createdPrecision),
 		...(publishedTime ? { datePublished: publishedTime } : {}),
 		headline: title,
 		inLanguage: 'ru',
@@ -119,7 +134,7 @@ function renderArticleWorkHead(work, pathname, publishedTime, title) {
 
 	return /* html */ `
 		<meta property="article:publisher" content="${baseUrl}/#author">
-		<meta name="copyright" content="© ${author}, ${copyrightYear}">
+		${copyrightYear ? `<meta name="copyright" content="© ${author}, ${copyrightYear}">` : ''}
 		<script type="application/ld+json">${JSON.stringify(schema)}</script>
 	`;
 }

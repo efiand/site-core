@@ -66,6 +66,17 @@ source {
 	display: none !important;
 }
 
+/* Ударение: в подмножестве serif-гарнитуры U+0301 нет, браузер берёт знак из
+   системного фолбэка и уводит его от глитфа; в рубленом подмножестве `acutecomb`
+   есть (нулевой выключка). Пустой span ставится сразу после ударной гласной, знак
+   дорисовывается гарнитурой хоста, как у `._small` — без переменной остаётся системный
+   sans-serif. */
+._acute::after {
+	font-family: var(--font-sans-serif, sans-serif);
+	line-height: 1rem;
+	content: "\301";
+}
+
 ._separated {
 	/* biome-ignore lint/complexity/noImportantStyles: geometry helper must win over block-internal rhythm */
 	margin-top: var(--separated-margin, 1.5rem) !important;
@@ -76,7 +87,15 @@ source {
 	margin-top: var(--separated-margin-lg, 3rem) !important;
 }
 
+/* Мелкий ярус понижает и собственный шрифт, и кегль набора внутри себя: строки
+   `.content` берут размер из контракта `--content-font-size`, а не из родителя, поэтому
+   без переменной хелпер трогал бы только межстрочный. Элемент под ярус выбирает
+   разметка, решение гибкое: обёртка прогона понижает всё поддерево, сам параграф —
+   только себя (переменная читается тем же элементом, что её объявил), вложенный в
+   строку `span` — фрагмент за счёт собственного `font-size` хелпера. */
 ._small {
+	--content-font-size: var(--small-font-size, 0.85rem);
+
 	font-size: var(--small-font-size, 0.85rem);
 	line-height: var(--small-line-height, 1.5294);
 }

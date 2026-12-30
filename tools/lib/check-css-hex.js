@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { collectCssFiles } from './collect-css-files.js';
 
-const SHORT_HEX_COLOR = /#([0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
+const SHORT_HEX_COLOR_REGEXP = /#([0-9a-fA-F]{3})(?![0-9a-fA-F])/g;
 
 /** @param {string} [root=process.cwd()] @returns {CssHexViolation[]} */
 function checkCssHexColors(root = process.cwd()) {
@@ -16,8 +16,8 @@ function checkCssHexColors(root = process.cwd()) {
 
 		for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
 			const line = lines[lineIndex];
-			SHORT_HEX_COLOR.lastIndex = 0;
-			const match = SHORT_HEX_COLOR.exec(line);
+			SHORT_HEX_COLOR_REGEXP.lastIndex = 0;
+			const match = SHORT_HEX_COLOR_REGEXP.exec(line);
 
 			if (match) {
 				violations.push({

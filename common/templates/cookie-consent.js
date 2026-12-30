@@ -15,10 +15,10 @@ function renderCookieConsent({ pathname = '', requestPathname = '' } = {}) {
 	const cookieName = cookieConsent.cookieName ?? COOKIE_CONSENT_COOKIE_NAME;
 	const privacyHref = cookieConsent.privacyHref ?? '/privacy';
 	const { accept, banner, privacyLink, reject } = getCookieConsentTexts();
-	const bannerAttributes = renderCookieConsentBannerAttributes(pathname);
+	const bannerAttributesTemplate = renderCookieConsentBannerAttributes(pathname);
 
 	return /* html */ `
-		<div class="${COOKIE_CONSENT_BANNER_CLASS}" role="dialog" aria-live="polite" aria-label="Согласие на использование cookies" data-cookie-consent-name="${cookieName}"${bannerAttributes ? ` ${bannerAttributes}` : ''} hidden>
+		<div class="${COOKIE_CONSENT_BANNER_CLASS}" role="dialog" aria-live="polite" aria-label="Согласие на использование cookies" data-cookie-consent-name="${cookieName}"${bannerAttributesTemplate ? ` ${bannerAttributesTemplate}` : ''} hidden>
 			<p class="cookie-consent__text">
 				${banner}
 				<a class="cookie-consent__link" href="${privacyHref}">${privacyLink}</a>.

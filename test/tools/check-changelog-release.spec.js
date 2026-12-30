@@ -27,16 +27,8 @@ const PUBLISHED_CHANGELOG = /* markdown */ `# Changelog
 - bullet older
 `;
 
-/** @param {string} root @param {string[]} gitArgs */
-function gitCommit(root, gitArgs) {
-	execFileSync('git', ['-c', 'user.name=spec', '-c', 'user.email=spec@example.com', ...gitArgs], {
-		cwd: root,
-		stdio: 'ignore',
-	});
-}
-
 /** @param {{ packageVersion: string, workingChangelog: string }} options @returns {string} */
-function makeRepo({ packageVersion, workingChangelog }) {
+function createRepo({ packageVersion, workingChangelog }) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-changelog-check-'));
 
 	fs.writeFileSync(
@@ -44,13 +36,21 @@ function makeRepo({ packageVersion, workingChangelog }) {
 		`${JSON.stringify({ name: 'demo', version: packageVersion }, null, '\t')}\n`,
 	);
 	fs.writeFileSync(path.join(root, 'CHANGELOG.md'), PUBLISHED_CHANGELOG);
-	gitCommit(root, ['init', '-q', '-b', 'main']);
-	gitCommit(root, ['add', '--', 'CHANGELOG.md', 'package.json']);
-	gitCommit(root, ['commit', '-q', '-m', 'release']);
-	gitCommit(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+	runGitAsSpec(root, ['init', '-q', '-b', 'main']);
+	runGitAsSpec(root, ['add', '--', 'CHANGELOG.md', 'package.json']);
+	runGitAsSpec(root, ['commit', '-q', '-m', 'release']);
+	runGitAsSpec(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
 	fs.writeFileSync(path.join(root, 'CHANGELOG.md'), workingChangelog);
 
 	return root;
+}
+
+/** @param {string} root @param {string[]} gitArgs */
+function runGitAsSpec(root, gitArgs) {
+	execFileSync('git', ['-c', 'user.name=spec', '-c', 'user.email=spec@example.com', ...gitArgs], {
+		cwd: root,
+		stdio: 'ignore',
+	});
 }
 
 describe('Инструменты/check-changelog-release', () => {
@@ -65,7 +65,7 @@ describe('Инструменты/check-changelog-release', () => {
 
 	/** @param {{ packageVersion: string, workingChangelog: string }} options @returns {ReturnType<typeof checkChangelogReleaseSections>} */
 	function checkInRepo(options) {
-		const root = makeRepo(options);
+		const root = createRepo(options);
 
 		tempRoots.push(root);
 
@@ -146,10 +146,10 @@ describe('Инструменты/check-changelog-release', () => {
 
 		tempRoots.push(root);
 		fs.writeFileSync(path.join(root, 'package.json'), '{"name":"host","version":"1.0.0"}\n');
-		gitCommit(root, ['init', '-q', '-b', 'main']);
-		gitCommit(root, ['add', '--', 'package.json']);
-		gitCommit(root, ['commit', '-q', '-m', 'init']);
-		gitCommit(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+		runGitAsSpec(root, ['init', '-q', '-b', 'main']);
+		runGitAsSpec(root, ['add', '--', 'package.json']);
+		runGitAsSpec(root, ['commit', '-q', '-m', 'init']);
+		runGitAsSpec(root, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
 
 		assert.deepEqual(checkChangelogReleaseSections(root), []);
 

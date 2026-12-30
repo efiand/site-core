@@ -4,8 +4,8 @@ import path from 'node:path';
 const ROLLDOWN_CONFIG = 'rolldown.config.js';
 
 /** @type {(hostCwd: string) => boolean} */
-function hostHasBundleBuild(hostCwd) {
+function hasHostBundleBuild(hostCwd) {
 	return existsSync(path.join(hostCwd, ROLLDOWN_CONFIG));
 }
 
-export { ROLLDOWN_CONFIG, hostHasBundleBuild };
+export { hasHostBundleBuild };

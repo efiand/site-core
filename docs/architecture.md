@@ -87,6 +87,7 @@ export const renderPage = createRenderPage({ renderLayout });
 `npm run build` хоста → PostCSS в `public/bundles` + **`site-core-build-static-pages`**:
 
 - страницы из `getSiteConfig().buildPages`;
-- `createApp` подгружается из `app/server/lib/app.js` (или `SITE_CORE_APP`).
+- `createApp` подгружается из `app/server/lib/app.js` (или `SITE_CORE_APP`);
+- после записи — `pruneStalePages` снимает `index.html` и пустые каталоги, оставшиеся от прежнего набора страниц.
 
 См. [README § buildStaticPages](../README.md#buildstaticpages).

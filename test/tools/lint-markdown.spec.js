@@ -22,7 +22,7 @@ const TAB_FENCE_DOC = [
 ].join('\n');
 
 /** @type {(doc: string) => string} */
-function markdownRoot(doc) {
+function createMarkdownRoot(doc) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-markdown-'));
 
 	fs.writeFileSync(path.join(root, 'doc.md'), doc);
@@ -58,7 +58,7 @@ describe('Инструменты/lint-markdown', () => {
 	});
 
 	test('runMarkdownLint не считает табы внутри fenced code нарушением', async () => {
-		const root = markdownRoot(TAB_FENCE_DOC);
+		const root = createMarkdownRoot(TAB_FENCE_DOC);
 
 		try {
 			assert.equal(await runMarkdownLint(root), 0);
@@ -68,8 +68,8 @@ describe('Инструменты/lint-markdown', () => {
 	});
 
 	test('runMarkdownLint ловит таб в прозе и стиль списка вне кода', async () => {
-		const proseRoot = markdownRoot(ALIGNED_PROSE_DOC);
-		const listRoot = markdownRoot(ASTERISK_LIST_DOC);
+		const proseRoot = createMarkdownRoot(ALIGNED_PROSE_DOC);
+		const listRoot = createMarkdownRoot(ASTERISK_LIST_DOC);
 
 		try {
 			assert.equal(await runMarkdownLint(proseRoot), 1);
@@ -81,7 +81,7 @@ describe('Инструменты/lint-markdown', () => {
 	});
 
 	test('runMarkdownLint с isWrite правит стиль списка на пресетный', async () => {
-		const root = markdownRoot(ASTERISK_LIST_DOC);
+		const root = createMarkdownRoot(ASTERISK_LIST_DOC);
 		const filePath = path.join(root, 'doc.md');
 
 		try {

@@ -52,6 +52,27 @@ describe('tools/build-static-pages', () => {
 		assert.equal(fs.existsSync('app/__/404/index.html'), true);
 	});
 
+	test('сборка снимает страницы прежней сборки, не трогая ассеты', async () => {
+		const server = createMockServer();
+
+		fs.mkdirSync('public/images', { recursive: true });
+		fs.mkdirSync('public/stale/poem', { recursive: true });
+		fs.writeFileSync('public/images/back.webp', '');
+		fs.writeFileSync('public/stale/poem/index.html', '<html></html>');
+		setSiteConfig({
+			prebuildPublicPages: false,
+			routes: { '/__/404': {} },
+		});
+		mock.method(globalThis, 'fetch', async () => ({ text: async () => '<html></html>' }));
+
+		await buildStaticPages({ closeApp: async () => {}, createApp: () => server });
+
+		assert.equal(fs.existsSync('app/__/404/index.html'), true);
+		assert.equal(fs.existsSync('public/stale'), false);
+		assert.equal(fs.existsSync('public/images/back.webp'), true);
+		assert.equal(fs.existsSync('public/cookie-consent.js'), true);
+	});
+
 	test('closeApp вызывается при ошибке fetch', async () => {
 		let isCloseAppCalled = false;
 

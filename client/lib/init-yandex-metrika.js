@@ -40,12 +40,12 @@ function downgradeMetrikaToBasic(counterId = getSiteConfig().yandexMetrikaId) {
 /** @type {() => void} */
 function ensureYmStub() {
 	/** @type {NonNullable<Window['ym']>} */
-	const ymStub = function (...args) {
-		const queue = ymStub.a || [];
+	const queueMetrikaCommand = function (...args) {
+		const queue = queueMetrikaCommand.a || [];
 		queue.push(args);
-		ymStub.a = queue;
+		queueMetrikaCommand.a = queue;
 	};
-	window.ym = window.ym || ymStub;
+	window.ym = window.ym || queueMetrikaCommand;
 	window.ym.l = Date.now();
 }
 

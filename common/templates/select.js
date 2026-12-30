@@ -12,17 +12,18 @@ function renderOptionFromDbItem({ id, title }, selectedValues) {
 
 /** @type {(params: SelectParams) => string} */
 function renderSelect({ endpoint, isAddingSupport, isEmptySupport, isRequired, label, name, options, selectedValues }) {
+	const requiredClass = isRequired ? 'class="_required"' : '';
+	const labelTemplate = label
+		? /* html */ `
+				<label ${requiredClass} for="${name}">
+					${label}
+				</label>
+			`
+		: '';
+
 	return /* html */ `
 		<div class="form-group form-group--select">
-			${
-				label
-					? /* html */ `
-						<label ${isRequired ? 'class="_required"' : ''} for="${name}">
-							${label}
-						</label>
-					`
-					: ''
-			}
+			${labelTemplate}
 			<div class="select">
 				<select
 					${label ? `id="${name}"` : ''}

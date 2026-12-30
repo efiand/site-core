@@ -4,8 +4,8 @@ type ArticleSeriesItem = {
 };
 
 type ArticleWorkMeta = {
-	bookId: string;
+	bookSlug: string;
 	bookTitle: string;
-	copyrightYear: string;
+	createdPrecision?: SiteDatePrecision;
 	createdTime: string;
 };

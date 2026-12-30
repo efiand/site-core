@@ -29,4 +29,4 @@ function lintOgMarkup({ content, log = () => {}, name = '' }) {
 	return { warningCount: errors.length };
 }
 
-export { assertHtmlPrefixIncludes, assertSingleOgType, getHtmlPrefixAttribute, getOgTypeValues, lintOgMarkup };
+export { assertHtmlPrefixIncludes, assertSingleOgType, lintOgMarkup };

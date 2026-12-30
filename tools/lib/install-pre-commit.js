@@ -107,7 +107,7 @@ function installHostPreCommit(hostRoot) {
 		'  echo "No staged changes detected, skipping pre-commit hook."',
 		'  exit 0',
 		'fi',
-		`"${toPosixPath(process.execPath)}" "${toPosixPath(cli)}"`,
+		`"${normalizePathSlashes(process.execPath)}" "${normalizePathSlashes(cli)}"`,
 		'exit $?',
 		'',
 	].join('\n');
@@ -121,6 +121,11 @@ function installHostPreCommit(hostRoot) {
 	}
 }
 
+/** @type {(filePath: string) => string} */
+function normalizePathSlashes(filePath) {
+	return filePath.replace(/\\/g, '/');
+}
+
 /** @type {(hostRoot: string) => string | null} */
 function resolvePreCommitCli(hostRoot) {
 	const pkgDir = resolvePackageDir('@fastify/pre-commit', hostRoot);
@@ -132,11 +137,6 @@ function resolvePreCommitCli(hostRoot) {
 	const cli = path.join(pkgDir, 'index.js');
 
 	return existsSync(cli) ? cli : null;
-}
-
-/** @type {(filePath: string) => string} */
-function toPosixPath(filePath) {
-	return filePath.replace(/\\/g, '/');
 }
 
 export { findGitDir, hasPreCommitConfig, installHostPreCommit, resolvePreCommitCli };

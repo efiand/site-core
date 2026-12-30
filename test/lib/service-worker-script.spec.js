@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { NON_CACHEABLE_DIRECTIVE_PATTERN, PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
+import { NON_CACHEABLE_DIRECTIVE_REGEXP, PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
 import { renderServiceWorkerScript } from '#core/common/lib/service-worker-script.js';
 
 const ORIGIN = 'https://aromachef.test';
 
 describe('Общее/service-worker-script', () => {
 	test('скрипт использует общий паттерн некэшируемых директив', () => {
-		assert.ok(renderServiceWorkerScript().includes(`= ${NON_CACHEABLE_DIRECTIVE_PATTERN};`));
+		assert.ok(renderServiceWorkerScript().includes(`= ${NON_CACHEABLE_DIRECTIVE_REGEXP};`));
 	});
 
 	test('HTML с private, no-store не сохраняется и каждый раз идёт в сеть', async () => {
@@ -137,11 +137,14 @@ function createWorkerHarness(responses) {
 		match: async (/** @type {Request} */ { url }) => {
 			const entry = store.get(url);
 
-			return entry
-				? new Response(entry.body, {
-						headers: entry.cacheControl ? { 'cache-control': entry.cacheControl } : {},
-					})
-				: undefined;
+			if (!entry) {
+				return undefined;
+			}
+
+			/** @type {Record<string, string>} */
+			const headers = entry.cacheControl ? { 'cache-control': entry.cacheControl } : {};
+
+			return new Response(entry.body, { headers });
 		},
 		put: async (/** @type {Request} */ { url }, /** @type {Response} */ response) => {
 			store.set(url, {

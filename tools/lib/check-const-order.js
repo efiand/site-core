@@ -5,7 +5,7 @@ import path from 'node:path';
 import { findTopLevelStatementEnd, getTopLevelFunctions } from './check-function-order.js';
 import { getExpectedAlphabeticalOrder } from './compare-identifiers.js';
 
-const MODULE_CONST_NAME = /^[A-Z][A-Z0-9_]*$/u;
+const MODULE_CONST_NAME_REGEXP = /^[A-Z][A-Z0-9_]*$/u;
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
 /** @param {string[]} lines @param {string} file @param {string[]} names @param {string[]} expected */
@@ -357,7 +357,7 @@ function getTopLevelConstNameBlocks(source) {
 
 /** @param {string[]} names */
 function isModuleConstBlock(names) {
-	return names.length >= 2 && names.every((name) => MODULE_CONST_NAME.test(name));
+	return names.length >= 2 && names.every((name) => MODULE_CONST_NAME_REGEXP.test(name));
 }
 
 /** @param {string} [cwd=process.cwd()] */

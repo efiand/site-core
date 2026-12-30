@@ -45,7 +45,7 @@ describe('Общее/cookie-consent', () => {
 			yandexMetrikaId: 102299682,
 		});
 
-		assert.equal(renderCookieConsent({ pathname: '/mad/1', requestPathname: '/manuscript/mad/1' }), '');
+		assert.equal(renderCookieConsent({ pathname: '/poem/1', requestPathname: '/manuscript/poem/1' }), '');
 	});
 
 	test('renderCookieConsent с cookieConsent.privacyHref подставляет кастомный href', () => {

@@ -4,8 +4,8 @@ import path from 'node:path';
 
 const CHANGELOG_FILE = 'CHANGELOG.md';
 const PACKAGE_FILE = 'package.json';
-const RELEASE_HEADING = /^## \[(\d+\.\d+\.\d+)\]/u;
-const UNIFIED_HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/u;
+const RELEASE_HEADING_REGEXP = /^## \[(\d+\.\d+\.\d+)\]/u;
+const UNIFIED_HUNK_REGEXP = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/u;
 
 /** @param {string} [root=process.cwd()] @returns {Array<{ added: string, kind: string, line: number, packageVersion: string, version: string }>} */
 function checkChangelogReleaseSections(root = process.cwd()) {
@@ -36,7 +36,7 @@ function checkChangelogReleaseSections(root = process.cwd()) {
 		const isEdit = added.length <= removedCount;
 
 		for (const { lineIndex, text } of added) {
-			const heading = text.match(RELEASE_HEADING);
+			const heading = text.match(RELEASE_HEADING_REGEXP);
 
 			if (heading) {
 				if (!published.has(heading[1]) && heading[1] !== packageVersion) {
@@ -75,7 +75,7 @@ function collectReleaseHeadings(source) {
 	const headings = [];
 
 	for (const line of source.split(/\r?\n/u)) {
-		const match = line.match(RELEASE_HEADING);
+		const match = line.match(RELEASE_HEADING_REGEXP);
 
 		if (match) {
 			headings.push(match[1]);
@@ -93,7 +93,7 @@ function collectSectionVersions(source) {
 	let current = null;
 
 	for (const line of source.split(/\r?\n/u)) {
-		const [, headingVersion] = line.match(RELEASE_HEADING) ?? [];
+		const [, headingVersion] = line.match(RELEASE_HEADING_REGEXP) ?? [];
 
 		if (headingVersion) {
 			current = headingVersion;
@@ -156,7 +156,7 @@ function parseDiffHunks(diff) {
 	let newLine = 0;
 
 	for (const line of diff.split(/\r?\n/u)) {
-		const header = line.match(UNIFIED_HUNK);
+		const header = line.match(UNIFIED_HUNK_REGEXP);
 
 		if (header) {
 			current = { added: [], removedCount: 0 };

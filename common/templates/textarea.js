@@ -10,17 +10,18 @@ function renderTextarea({
 	rows = 5,
 	value = '',
 }) {
+	const requiredClass = isRequired ? 'class="_required"' : '';
+	const labelTemplate = label
+		? /* html */ `
+				<label ${requiredClass} for="${name}">
+					${label}
+				</label>
+			`
+		: '';
+
 	return /* html */ `
 		<div class="form-group ${className}">
-			${
-				label
-					? /* html */ `
-						<label ${isRequired ? 'class="_required"' : ''} for="${name}">
-							${label}
-						</label>
-					`
-					: ''
-			}
+			${labelTemplate}
 			${value ? /* html */ `<!-- html-validate-disable-next no-raw-characters: HTML in textarea -->` : ''}
 			<textarea
 				${label ? `id="${name}"` : ''}

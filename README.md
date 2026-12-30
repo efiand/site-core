@@ -187,6 +187,8 @@ Workflow-файлы — в [`site-core/.github/workflows/`](.github/workflows/).
 
 `host`, `pages` (`getSiteConfig().buildPages`), `waitForApp`, `closeApp` — из site-core.
 
+После записи страниц [`pruneStalePages`](tools/lib/prune-stale-pages.js) снимает `index.html` прежней сборки (вне текущего `buildPages`) и освободившиеся каталоги — в `./public` и `./app/__`. Другие имена (`bundles`, шрифты, картинки, манифесты, `robots.txt`) не трогаются: сборка их не пишет.
+
 Типы: [`types/tools.d.ts`](types/tools.d.ts) (globals подтягиваются через [`tools/lib/build-static-pages.d.ts`](tools/lib/build-static-pages.d.ts) при импорте из `node_modules/site-core` — отдельный reference в хосте не нужен).
 
 ## Env

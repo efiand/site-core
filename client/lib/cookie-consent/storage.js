@@ -32,4 +32,4 @@ function writeConsent(value) {
 	document.cookie = `${cookieName}=${value}; path=/; max-age=${maxAgeSeconds}; SameSite=Lax${domainPart}`;
 }
 
-export { clearConsent, parseConsentCookie, readConsent, writeConsent };
+export { clearConsent, readConsent, writeConsent };

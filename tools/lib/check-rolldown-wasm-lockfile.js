@@ -17,7 +17,7 @@ import path from 'node:path';
 // Правку не вносит: lockfile чинится установкой (`npm install`) и коммитится уже
 // исправленным — молча дописывать записи означало бы расходиться с деревом node_modules.
 
-const EXACT_VERSION = /^\d/u;
+const EXACT_VERSION_REGEXP = /^\d/u;
 const TOP_LEVEL_PREFIX = 'node_modules/';
 const WASM_BINDING_KEY = 'node_modules/@rolldown/binding-wasm32-wasi';
 
@@ -51,7 +51,7 @@ function isWasmDepResolved(packages, packageName, pinnedVersion) {
 	}
 
 	// Semver-диапазон разрешает npm — presence достаточно, точность проверит `npm ci`.
-	if (!EXACT_VERSION.test(pinnedVersion)) {
+	if (!EXACT_VERSION_REGEXP.test(pinnedVersion)) {
 		return true;
 	}
 

@@ -2,9 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { collectCssFiles } from './collect-css-files.js';
 
-const COMMENT_LINE = /^(?:\*|\/\*)/;
+const COMMENT_LINE_REGEXP = /^(?:\*|\/\*)/;
 const ERROR_HEADER = '❌ error: check-css-text-decoration — сокращённое text-decoration запрещено';
-const TEXT_DECORATION_SHORTHAND = /(?:^|[^\w-])text-decoration\s*:/;
+const TEXT_DECORATION_SHORTHAND_REGEXP = /(?:^|[^\w-])text-decoration\s*:/;
 
 /**
  * Сокращённые `text-decoration` в CSS дерева: шортханд сбрасывает
@@ -25,7 +25,7 @@ function checkCssTextDecorationShorthands(root = process.cwd()) {
 		for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
 			const line = lines[lineIndex].trim();
 
-			if (COMMENT_LINE.test(line) || !TEXT_DECORATION_SHORTHAND.test(line)) {
+			if (COMMENT_LINE_REGEXP.test(line) || !TEXT_DECORATION_SHORTHAND_REGEXP.test(line)) {
 				continue;
 			}
 

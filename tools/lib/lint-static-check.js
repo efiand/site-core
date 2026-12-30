@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { runChangelogReleaseCheck } from './check-changelog-release.js';
 import { runConstOrderCheck } from './check-const-order.js';
 import { runCssHexCheck } from './check-css-hex.js';
+import { runCssStructureCheck } from './check-css-structure.js';
 import { runCssTextDecorationCheck } from './check-css-text-decoration.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
 import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
@@ -29,6 +30,10 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 	}
 
 	if (runCssHexCheck(cwd) !== 0) {
+		process.exit(1);
+	}
+
+	if (runCssStructureCheck(cwd) !== 0) {
 		process.exit(1);
 	}
 

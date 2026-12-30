@@ -1,6 +1,6 @@
 import DOMPurify from 'dompurify';
 import { JSDOM } from 'jsdom';
-import Typograf from 'typograf';
+import { createTypographer } from '#core/common/lib/typographer.js';
 import { minifyHtml } from '#core/server/lib/minify-html.js';
 
 const purifyConfig = { ADD_ATTR: ['target', 'rel'] };
@@ -8,8 +8,7 @@ const purifyConfig = { ADD_ATTR: ['target', 'rel'] };
 const { window } = new JSDOM('');
 const { document } = window;
 const purify = DOMPurify(window);
-// @ts-expect-error
-const typograf = new Typograf({ locale: ['ru', 'en-US'] });
+const typograf = createTypographer();
 
 purify.addHook('afterSanitizeAttributes', (node) => {
 	if (node.nodeName === 'A' && node.getAttribute('target') === '_blank') {
@@ -18,9 +17,6 @@ purify.addHook('afterSanitizeAttributes', (node) => {
 		}
 	}
 });
-
-typograf.enableRule('common/nbsp/afterNumber');
-typograf.disableRule('common/punctuation/quoteLink');
 
 /** @type {(html: string, clearTags?: boolean) => Promise<string>} */
 async function prepareAndMinifyHtml(html, clearTags = false) {

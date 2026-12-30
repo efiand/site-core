@@ -6,7 +6,7 @@ import { describe, test } from 'node:test';
 import { resolveBinSpawn } from '../../tools/lib/resolve-bin.js';
 import { findForeignLockfiles, getRegistryPackageNames, isRegistryDependency } from '../../tools/lib/upgrade.js';
 import { buildBiomeSchemaUrl, replaceBiomeCoreSchema } from '../../tools/lib/upgrade-biome-schema.js';
-import { replaceSiteCoreWorkflowPins, withSiteCoreTag } from '../../tools/lib/upgrade-site-core-pin.js';
+import { replaceSiteCoreTag, replaceSiteCoreWorkflowPins } from '../../tools/lib/upgrade-site-core-pin.js';
 
 describe('Инструменты/upgrade', () => {
 	test('isRegistryDependency пропускает git, github и file', () => {
@@ -65,10 +65,10 @@ describe('Инструменты/upgrade', () => {
 		assert.deepEqual(args.slice(1), ['install', 'foo@1']);
 	});
 
-	test('withSiteCoreTag подменяет git-тег в pin', () => {
-		assert.equal(withSiteCoreTag('github:efiand/site-core#1.4.2', '1.4.3'), 'github:efiand/site-core#1.4.3');
+	test('replaceSiteCoreTag подменяет git-тег в pin', () => {
+		assert.equal(replaceSiteCoreTag('github:efiand/site-core#1.4.2', '1.4.3'), 'github:efiand/site-core#1.4.3');
 		assert.equal(
-			withSiteCoreTag('git+https://github.com/efiand/site-core.git#1.0.2', '1.1.0'),
+			replaceSiteCoreTag('git+https://github.com/efiand/site-core.git#1.0.2', '1.1.0'),
 			'git+https://github.com/efiand/site-core.git#1.1.0',
 		);
 	});

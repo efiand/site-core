@@ -281,7 +281,7 @@ describe('Клиент/cookie-consent/init', () => {
 		document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}`;
 		Object.defineProperty(window.location, 'pathname', {
 			configurable: true,
-			value: '/manuscript/mad/1',
+			value: '/manuscript/poem/1',
 		});
 
 		initCookieConsent();
@@ -298,7 +298,7 @@ describe('Клиент/cookie-consent/init', () => {
 		});
 		Object.defineProperty(window.location, 'pathname', {
 			configurable: true,
-			value: '/manuscript/mad/1',
+			value: '/manuscript/poem/1',
 		});
 
 		initCookieConsent();

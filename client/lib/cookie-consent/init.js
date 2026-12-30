@@ -3,10 +3,10 @@
 import {
 	bindCookieConsentReserve,
 	getLayoutScrollElement,
+	isLayoutScrolledToBottom,
 	restoreLayoutScrollToBottom,
 	scheduleLayoutFrame,
 	unbindCookieConsentReserveObserver,
-	wasLayoutScrolledToBottom,
 } from '#core/client/lib/cookie-consent/reserve.js';
 import { clearConsent, readConsent, writeConsent } from '#core/client/lib/cookie-consent/storage.js';
 import {
@@ -108,7 +108,7 @@ function getCookieConsentSettingsControls() {
 function hideCookieConsentBanner() {
 	cancelCookieConsentBannerReveal();
 	const layoutElement = getLayoutScrollElement();
-	const wasAtBottom = layoutElement ? wasLayoutScrolledToBottom(layoutElement) : false;
+	const wasAtBottom = layoutElement ? isLayoutScrolledToBottom(layoutElement) : false;
 
 	unbindCookieConsentReserveObserver();
 	getCookieConsentBanner()?.setAttribute('hidden', '');

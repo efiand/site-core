@@ -12,7 +12,10 @@ describe('Общее/cookie-consent/excluded-path', () => {
 	});
 
 	test('getCookieConsentPathCandidates объединяет pathname и requestPathname', () => {
-		assert.deepEqual(getCookieConsentPathCandidates('/mad/1', '/manuscript/mad/1'), ['/manuscript/mad/1', '/mad/1']);
+		assert.deepEqual(getCookieConsentPathCandidates('/poem/1', '/manuscript/poem/1'), [
+			'/manuscript/poem/1',
+			'/poem/1',
+		]);
 	});
 
 	test('isExcludedCookieConsentPath true для служебных маршрутов', () => {
@@ -26,8 +29,8 @@ describe('Общее/cookie-consent/excluded-path', () => {
 	test('isExcludedCookieConsentPath учитывает excludePathnamePrefixes', () => {
 		setSiteConfig({ cookieConsent: { excludePathnamePrefixes: ['/manuscript'] } });
 
-		assert.equal(isExcludedCookieConsentPath('/mad/1', '/manuscript/mad/1'), true);
-		assert.equal(isExcludedCookieConsentPath('/mad/1', '/mad/1'), false);
-		assert.equal(isExcludedCookieConsentPath('/manuscript/mad/1'), true);
+		assert.equal(isExcludedCookieConsentPath('/poem/1', '/manuscript/poem/1'), true);
+		assert.equal(isExcludedCookieConsentPath('/poem/1', '/poem/1'), false);
+		assert.equal(isExcludedCookieConsentPath('/manuscript/poem/1'), true);
 	});
 });

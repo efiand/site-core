@@ -17,7 +17,7 @@ function bindCookieConsentReserveObserver(banner) {
 	}
 
 	const layoutElement = getLayoutScrollElement();
-	const wasAtBottom = layoutElement ? wasLayoutScrolledToBottom(layoutElement) : false;
+	const wasAtBottom = layoutElement ? isLayoutScrolledToBottom(layoutElement) : false;
 
 	syncCookieConsentReserveHeight(banner);
 
@@ -36,12 +36,12 @@ function bindCookieConsentReserveObserver(banner) {
 	}
 
 	/** @type {() => void} */
-	const resizeHandler = () => {
+	const onResize = () => {
 		onCookieConsentReserveResize(banner);
 	};
 
-	window.__siteCoreCookieConsentReserveResizeHandler = resizeHandler;
-	window.addEventListener('resize', resizeHandler);
+	window.__siteCoreCookieConsentReserveResizeHandler = onResize;
+	window.addEventListener('resize', onResize);
 }
 
 /** @type {() => HTMLElement | null} */
@@ -49,10 +49,15 @@ function getLayoutScrollElement() {
 	return document.querySelector('[data-layout]');
 }
 
+/** @type {(element: HTMLElement, threshold?: number) => boolean} */
+function isLayoutScrolledToBottom(element, threshold = LAYOUT_BOTTOM_THRESHOLD) {
+	return element.scrollTop >= element.scrollHeight - element.clientHeight - threshold;
+}
+
 /** @type {(banner: HTMLElement) => void} */
 function onCookieConsentReserveResize(banner) {
 	const layoutElement = getLayoutScrollElement();
-	const wasAtBottom = layoutElement ? wasLayoutScrolledToBottom(layoutElement) : false;
+	const wasAtBottom = layoutElement ? isLayoutScrolledToBottom(layoutElement) : false;
 
 	syncCookieConsentReserveHeight(banner);
 
@@ -103,19 +108,14 @@ function unbindCookieConsentReserveObserver() {
 		delete window.__siteCoreCookieConsentReserveObserver;
 	}
 
-	const resizeHandler = window.__siteCoreCookieConsentReserveResizeHandler;
+	const onResize = window.__siteCoreCookieConsentReserveResizeHandler;
 
-	if (resizeHandler) {
-		window.removeEventListener('resize', resizeHandler);
+	if (onResize) {
+		window.removeEventListener('resize', onResize);
 		delete window.__siteCoreCookieConsentReserveResizeHandler;
 	}
 
 	document.documentElement.style.removeProperty(COOKIE_CONSENT_RESERVE_HEIGHT_VAR);
-}
-
-/** @type {(element: HTMLElement, threshold?: number) => boolean} */
-function wasLayoutScrolledToBottom(element, threshold = LAYOUT_BOTTOM_THRESHOLD) {
-	return element.scrollTop >= element.scrollHeight - element.clientHeight - threshold;
 }
 
 export {
@@ -123,9 +123,9 @@ export {
 	bindCookieConsentReserve,
 	bindCookieConsentReserveObserver,
 	getLayoutScrollElement,
+	isLayoutScrolledToBottom,
 	restoreLayoutScrollToBottom,
 	scheduleLayoutFrame,
 	syncCookieConsentReserveHeight,
 	unbindCookieConsentReserveObserver,
-	wasLayoutScrolledToBottom,
 };

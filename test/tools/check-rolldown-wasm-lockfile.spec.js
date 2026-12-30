@@ -39,7 +39,7 @@ describe('Инструменты/check-rolldown-wasm-lockfile', () => {
 	});
 
 	/** @type {() => string} */
-	function makeHostRoot() {
+	function createHostRoot() {
 		const hostRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-wasm-check-'));
 
 		tempRoots.push(hostRoot);
@@ -123,11 +123,11 @@ describe('Инструменты/check-rolldown-wasm-lockfile', () => {
 	});
 
 	test('runRolldownWasmLockfileCheck без package-lock.json возвращает 0', () => {
-		assert.equal(runRolldownWasmLockfileCheck(makeHostRoot()), 0);
+		assert.equal(runRolldownWasmLockfileCheck(createHostRoot()), 0);
 	});
 
 	test('runRolldownWasmLockfileCheck на целом lockfile возвращает 0', () => {
-		const hostRoot = makeHostRoot();
+		const hostRoot = createHostRoot();
 
 		writeLockfile(
 			hostRoot,
@@ -144,7 +144,7 @@ describe('Инструменты/check-rolldown-wasm-lockfile', () => {
 	});
 
 	test('runRolldownWasmLockfileCheck на частично вырезанном поддереве возвращает 1 и именует пакет', () => {
-		const hostRoot = makeHostRoot();
+		const hostRoot = createHostRoot();
 
 		writeLockfile(hostRoot, buildLock({ '@emnapi/core': '1.11.1' }, {}).packages);
 

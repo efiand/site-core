@@ -87,19 +87,19 @@ function createRenderPage({
 		const pageAssetsOptions = getPageAssetsOptions
 			? getPageAssetsOptions(layoutData)
 			: { adminPathnamePrefix, pathname };
-		const urlMeta = getUrlMeta
+		const urlMetaTemplate = getUrlMeta
 			? getUrlMeta(pathname, baseUrl, layoutData)
 			: renderUrlMeta(pathname, baseUrl, ogPathname);
 		const webAppTitleValue = webAppTitle ?? projectTitle;
-		const authorMeta = renderAuthorMeta(authorValue, baseUrl, ogType, publishedTime);
-		const articleHead = renderArticleHead(layoutData);
+		const authorMetaTemplate = renderAuthorMeta(authorValue, baseUrl, ogType, publishedTime);
+		const articleHeadTemplate = renderArticleHead(layoutData);
 		const descriptionTemplate = description
 			? /* html */ `
 				<meta name="description" content="${description}">
 				<meta property="og:description" content="${description}">
 			`
 			: '';
-		const pageAssetsMarkup = renderPageAssetsFn
+		const pageAssetsTemplate = renderPageAssetsFn
 			? await renderPageAssetsFn(pageAssetsOptions)
 			: renderPageAssets(pageAssetsOptions);
 
@@ -114,7 +114,7 @@ function createRenderPage({
 				<meta name="mobile-web-app-capable" content="yes">
 
 				<title>${documentTitle}</title>
-				${urlMeta}
+				${urlMetaTemplate}
 				<meta property="og:title" content="${documentTitle}">
 				<meta property="og:locale" content="ru_RU">
 				<meta property="og:type" content="${ogType}">
@@ -124,9 +124,9 @@ function createRenderPage({
 				<meta property="og:image:height" content="${ogImageHeight}">
 
 				${descriptionTemplate}
-				${authorMeta}
-				${articleHead}
-				${pageAssetsMarkup}
+				${authorMetaTemplate}
+				${articleHeadTemplate}
+				${pageAssetsTemplate}
 				${renderFaviconLinks({ faviconPrefix })}
 				${renderFontPreloads(fonts)}
 				${headExtras}

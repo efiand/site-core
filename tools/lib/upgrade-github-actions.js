@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const USES_PATTERN = /uses:\s*([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@([^\s#]+)/g;
+const USES_REGEXP = /uses:\s*([A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)@([^\s#]+)/g;
 
 /** @type {Record<string, string>} */
 const releaseTagCache = {};
@@ -11,7 +11,7 @@ function collectActions(content) {
 	/** @type {Map<string, string>} */
 	const actions = new Map();
 
-	for (const match of content.matchAll(USES_PATTERN)) {
+	for (const match of content.matchAll(USES_REGEXP)) {
 		const [, action, version] = match;
 
 		if (!action.startsWith('./')) {

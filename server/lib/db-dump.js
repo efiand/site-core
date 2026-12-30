@@ -29,4 +29,4 @@ async function createDbDump({ tables, tablesForDeleting }) {
 	]);
 }
 
-export { createDbDump, createEntityDump };
+export { createDbDump };

@@ -43,23 +43,23 @@ function renderPageAssets({
 	pathname = '',
 } = {}) {
 	const { isDev, version } = getSiteConfig();
-	const adminCssLink = renderAdminCssLink({ adminPathnamePrefix, isDev, pathname, version });
-	const clientEntryScript = renderClientEntryScript({ adminPathnamePrefix, pathname });
+	const adminCssLinkTemplate = renderAdminCssLink({ adminPathnamePrefix, isDev, pathname, version });
+	const clientEntryScriptTemplate = renderClientEntryScript({ adminPathnamePrefix, pathname });
 
 	if (isDev) {
 		return /* html */ `
 			<link rel="stylesheet" href="${devCssPath}">
-			${adminCssLink}
+			${adminCssLinkTemplate}
 			<script type="importmap">${JSON.stringify(importMap)}</script>
 			<script>${DEV_INLINE_SCRIPT}</script>
-			${clientEntryScript}
+			${clientEntryScriptTemplate}
 		`;
 	}
 
 	return /* html */ `
 		<link rel="stylesheet" href="/bundles/${cssEntry}.css${buildAssetQuery(version.CSS)}">
-		${adminCssLink}
-		${clientEntryScript}
+		${adminCssLinkTemplate}
+		${clientEntryScriptTemplate}
 	`;
 }
 

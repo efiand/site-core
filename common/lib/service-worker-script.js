@@ -1,4 +1,4 @@
-import { NON_CACHEABLE_DIRECTIVE_PATTERN } from '#core/common/constants/cache-control.js';
+import { NON_CACHEABLE_DIRECTIVE_REGEXP } from '#core/common/constants/cache-control.js';
 import { SITE_CORE_VERSION } from '#core/common/generated/site-core-version.js';
 
 /**
@@ -13,7 +13,7 @@ import { SITE_CORE_VERSION } from '#core/common/generated/site-core-version.js';
  */
 function renderServiceWorkerScript({ cacheName = `site-core-${SITE_CORE_VERSION}` } = {}) {
 	return /* js */ `const CACHE_NAME = '${cacheName}';
-const NON_CACHEABLE_DIRECTIVE_PATTERN = ${NON_CACHEABLE_DIRECTIVE_PATTERN};
+const NON_CACHEABLE_DIRECTIVE_REGEXP = ${NON_CACHEABLE_DIRECTIVE_REGEXP};
 const STATIC_PATH_PREFIXES = ['/bundles/', '/fonts/', '/images/'];
 const STATIC_FILE_EXTENSIONS = [
 	'.css', '.ico', '.jpeg', '.jpg', '.js', '.json', '.png', '.svg', '.ttf', '.otf', '.webmanifest', '.webp', '.woff',
@@ -60,7 +60,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 function isCacheableResponse(response) {
-	return !NON_CACHEABLE_DIRECTIVE_PATTERN.test(response.headers.get('cache-control') || '');
+	return !NON_CACHEABLE_DIRECTIVE_REGEXP.test(response.headers.get('cache-control') || '');
 }
 
 function isStaticAsset(url) {

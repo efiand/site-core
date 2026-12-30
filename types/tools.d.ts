@@ -23,11 +23,44 @@ type CssHexViolation = {
 	line: number;
 };
 
+type CssStructureOptions = {
+	/** Классы, которым разрешено стоять в файле чужого блока: DOM сторонних виджетов. */
+	allowedClasses?: readonly string[];
+	/** Проверять и файлы ядра (`.core.css`); по умолчанию их правит ядро, а не хост. */
+	includeCoreFiles?: boolean;
+	/** Включённые правила; по умолчанию — те, что записаны в `agents/code-style.md`. */
+	rules?: readonly string[];
+};
+
+type CssStructureViolation = {
+	detail: string;
+	file: string;
+	line: number;
+	rule: string;
+};
+
 type CssTextDecorationViolation = {
 	/** Текст объявления, как в исходнике. */
 	declaration: string;
 	file: string;
 	line: number;
+};
+
+type FunctionNamingOptions = {
+	/** Имена, которые репозиторий не выбирает; дополняют `DEFAULT_ALLOWED_NAMES`. */
+	allowedNames?: readonly string[];
+	/** Каталоги, которые не читаются помимо служебных. */
+	skippedDirs?: readonly string[];
+	/** Глаголы издания; дополняют `DEFAULT_FUNCTION_VERBS`, а не заменяют их. */
+	verbs?: readonly string[];
+};
+
+type FunctionNamingViolation = {
+	detail: string;
+	file: string;
+	line: number;
+	name: string;
+	rule: string;
 };
 
 type FunctionOrderViolation = {
@@ -51,6 +84,13 @@ type JsdocFormattingViolation = {
 type LoadHostAppResult = {
 	closeApp: (server?: import('node:http').Server) => Promise<void>;
 	createApp: (options?: CreateAppOptions) => import('node:http').Server;
+};
+
+type PruneStalePagesResult = {
+	/** Пустые каталоги, снятые вместе с удалёнными страницами. */
+	directories: number;
+	/** `index.html` прежней сборки, которых нет в текущем наборе страниц. */
+	files: number;
 };
 
 type TypeMemberOrderViolation = {

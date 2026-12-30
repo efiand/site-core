@@ -46,14 +46,14 @@ function createEditorInit({
 					toggleClass(editor, '_small', new Set(['p']));
 				},
 				onSetup(/** @type {import('tinymce').ToggleButtonApi} */ api) {
-					const handler = () => {
+					const onNodeChange = () => {
 						const block = editor.selection.getStart();
 						const element = editor.dom.getParent(block, 'p');
 						api.setActive(element ? editor.dom.hasClass(element, '_small') : false);
 					};
 
-					editor.on('NodeChange', handler);
-					return () => editor.off('NodeChange', handler);
+					editor.on('NodeChange', onNodeChange);
+					return () => editor.off('NodeChange', onNodeChange);
 				},
 				text: 'small',
 				tooltip: 'Мелкий текст',

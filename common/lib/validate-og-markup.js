@@ -2,7 +2,17 @@
 
 import { ARTICLE_OGP_PREFIX, DEFAULT_HTML_PREFIX } from '#core/common/lib/html-prefix.js';
 
+const META_TAG_REGEXP = /<meta property="([^"]+)" content="([^"]*)"/gu;
 const REQUIRED_OG_PROPERTIES = ['og:image', 'og:locale', 'og:site_name', 'og:title', 'og:type'];
+
+/** @type {(properties: Map<string, string[]>, property: string, message: string) => OgMarkupIssue} */
+function createPropertyIssue(_properties, property, message) {
+	return {
+		message,
+		property,
+		severity: 'error',
+	};
+}
 
 /** @type {(markup: string) => string} */
 function getHtmlPrefixAttribute(markup) {
@@ -15,9 +25,8 @@ function getHtmlPrefixAttribute(markup) {
 function getMetaPropertyValues(markup) {
 	/** @type {Map<string, string[]>} */
 	const properties = new Map();
-	const pattern = /<meta property="([^"]+)" content="([^"]*)"/g;
 
-	for (const match of markup.matchAll(pattern)) {
+	for (const match of markup.matchAll(META_TAG_REGEXP)) {
 		const [, property, value] = match;
 		if (!property) {
 			continue;
@@ -34,15 +43,6 @@ function getMetaPropertyValues(markup) {
 /** @type {(markup: string) => string[]} */
 function getOgTypeValues(markup) {
 	return getMetaPropertyValues(markup).get('og:type') ?? [];
-}
-
-/** @type {(properties: Map<string, string[]>, property: string, message: string) => OgMarkupIssue} */
-function createPropertyIssue(_properties, property, message) {
-	return {
-		message,
-		property,
-		severity: 'error',
-	};
 }
 
 /** @type {(properties: Map<string, string[]>, issues: OgMarkupIssue[]) => void} */
@@ -67,6 +67,26 @@ function validateArticleConsistency(properties, issues) {
 			createPropertyIssue(properties, 'article:published_time', 'og:type "article" requires article:published_time'),
 		);
 	}
+}
+
+/** @type {(markup: string) => OgMarkupReport} */
+function validateOgMarkup(markup) {
+	/** @type {OgMarkupIssue[]} */
+	const issues = [];
+	const properties = getMetaPropertyValues(markup);
+
+	validateRequiredProperties(properties, issues);
+	validateUniqueOgProperties(properties, issues);
+	validateWebsiteConsistency(properties, issues);
+	validateArticleConsistency(properties, issues);
+	validatePrefixConsistency(markup, properties, issues);
+
+	const errorCount = issues.filter((issue) => issue.severity === 'error').length;
+
+	return {
+		issues,
+		valid: errorCount === 0,
+	};
 }
 
 /** @type {(markup: string, properties: Map<string, string[]>, issues: OgMarkupIssue[]) => void} */
@@ -144,26 +164,6 @@ function validateWebsiteConsistency(properties, issues) {
 			severity: 'error',
 		});
 	}
-}
-
-/** @type {(markup: string) => OgMarkupReport} */
-function validateOgMarkup(markup) {
-	/** @type {OgMarkupIssue[]} */
-	const issues = [];
-	const properties = getMetaPropertyValues(markup);
-
-	validateRequiredProperties(properties, issues);
-	validateUniqueOgProperties(properties, issues);
-	validateWebsiteConsistency(properties, issues);
-	validateArticleConsistency(properties, issues);
-	validatePrefixConsistency(markup, properties, issues);
-
-	const errorCount = issues.filter((issue) => issue.severity === 'error').length;
-
-	return {
-		issues,
-		valid: errorCount === 0,
-	};
 }
 
 export { getHtmlPrefixAttribute, getMetaPropertyValues, getOgTypeValues, validateOgMarkup };
