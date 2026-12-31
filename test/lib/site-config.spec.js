@@ -74,9 +74,9 @@ describe('Общее/site-config/Страницы', () => {
 	});
 
 	test('Формирует baseUrl из baseHost с https', () => {
-		setSiteConfig({ baseHost: 'efiand.ru' });
-		assert.equal(getSiteConfig().baseHost, 'efiand.ru');
-		assert.equal(getSiteConfig().baseUrl, 'https://efiand.ru');
+		setSiteConfig({ baseHost: 'example.org' });
+		assert.equal(getSiteConfig().baseHost, 'example.org');
+		assert.equal(getSiteConfig().baseUrl, 'https://example.org');
 	});
 
 	test('isDev синхронизируется из DEV в setSiteConfig', () => {

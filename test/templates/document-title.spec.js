@@ -5,7 +5,7 @@ import { renderDocumentTitle } from '#core/common/templates/document-title.js';
 
 describe('Общее/site-config', () => {
 	beforeEach(() => {
-		setSiteConfig({ projectTitle: 'efiand' });
+		setSiteConfig({ projectTitle: 'example' });
 	});
 
 	afterEach(() => {
@@ -13,7 +13,7 @@ describe('Общее/site-config', () => {
 	});
 
 	test('getSiteConfig возвращает текущее состояние', () => {
-		assert.strictEqual(getSiteConfig().projectTitle, 'efiand');
+		assert.strictEqual(getSiteConfig().projectTitle, 'example');
 	});
 
 	test('setSiteConfig подмешивает частичное состояние', () => {
@@ -24,7 +24,7 @@ describe('Общее/site-config', () => {
 
 describe('Общее/document-title', () => {
 	beforeEach(() => {
-		setSiteConfig({ projectTitle: 'efiand' });
+		setSiteConfig({ projectTitle: 'example' });
 	});
 
 	afterEach(() => {
@@ -32,18 +32,15 @@ describe('Общее/document-title', () => {
 	});
 
 	test('Склеивает части и projectTitle через |', () => {
-		assert.strictEqual(renderDocumentTitle(['Заказать сайт']), 'Заказать сайт | efiand');
+		assert.strictEqual(renderDocumentTitle(['Услуга']), 'Услуга | example');
 	});
 
 	test('Без частей возвращает только projectTitle', () => {
-		assert.strictEqual(renderDocumentTitle(), 'efiand');
-		assert.strictEqual(renderDocumentTitle([]), 'efiand');
+		assert.strictEqual(renderDocumentTitle(), 'example');
+		assert.strictEqual(renderDocumentTitle([]), 'example');
 	});
 
 	test('Склеивает несколько частей перед projectTitle', () => {
-		assert.strictEqual(
-			renderDocumentTitle(['Прекрасная пора', 'Стихотворения']),
-			'Прекрасная пора | Стихотворения | efiand',
-		);
+		assert.strictEqual(renderDocumentTitle(['Раздел', 'Подраздел']), 'Раздел | Подраздел | example');
 	});
 });

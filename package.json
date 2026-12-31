@@ -82,5 +82,5 @@
 		"upgrade": "node ./tools/upgrade.js"
 	},
 	"type": "module",
-	"version": "1.18.0"
+	"version": "1.18.1"
 }
