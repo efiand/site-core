@@ -31,7 +31,7 @@ Shared-библиотека для vanilla JS MPA/fullstack consumer-проек�
 "site-core": "github:<org>/site-core#1.0.0"
 ```
 
-Эквивалент `git+https://github.com/<org>/site-core.git#1.0.0`; `site-core-upgrade` понимает оба формата. Эталон pin в [`config/package.host.example.json`](config/package.host.example.json) (`dependencies.site-core`).
+Эквивалент `git+https://github.com/<org>/site-core.git#1.0.0`; `site-core-upgrade` понимает оба формата. Эталон pin в [`config/package.host.example.json`](config/package.host.example.json) (`dependencies.site-core`): его отметка равна `"version"` ядра — пример едет тем же релизным коммитом, равенство проверяет [`tools/check-example-pin.js`](tools/check-example-pin.js).
 
 ## Импорты
 

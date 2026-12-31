@@ -69,6 +69,19 @@ type CssTextDecorationViolation = {
 	line: number;
 };
 
+/** Одна находка пина эталона: `dependencies.site-core` в `config/package.host.example.json` не равна `"version"` ядра. */
+type ExamplePinViolation = {
+	/** Отметка из пина; `null`, если пин не разобрался. */
+	current: string | null;
+	detail: string;
+	/** Версия из `package.json` ядра. */
+	expected: string;
+	/** `pin-mismatch` или `pin-unparsed`. */
+	rule: string;
+	/** Значение `dependencies.site-core`, как оно записано в примере. */
+	specifier: string;
+};
+
 type FunctionNamingOptions = {
 	/** Имена, которые репозиторий не выбирает; дополняют `DEFAULT_ALLOWED_NAMES`. */
 	allowedNames?: readonly string[];

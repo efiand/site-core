@@ -136,10 +136,13 @@ Deploy-github-pages (раннер GitHub): download artifact → `configure-page
 | 1   | Поднять `"version"` в `package.json` (semver вручную)                     |
 | 2   | Синхронизировать `"version"` в `package-lock.json` (см. ниже)             |
 | 3   | Дописать секцию в [`CHANGELOG.md`](../CHANGELOG.md) (см. ниже)            |
-| 4   | Push в `main`                                                             |
-| 5   | CI: lint + test → job `release` в [`ci.yml`](../.github/workflows/ci.yml) |
+| 4   | Переставить пин эталона на ту же отметку (см. ниже)                       |
+| 5   | Push в `main`                                                             |
+| 6   | CI: lint + test → job `release` в [`ci.yml`](../.github/workflows/ci.yml) |
 
 Job `release`: tag `X.Y.Z` (= `version`) + GitHub Release. Tag **уже есть** — skip, CI зелёный. Auto-bump нет.
+
+Релиз двигает `"version"` в [`package.json`](../package.json) и пин эталона [`config/package.host.example.json`](../config/package.host.example.json) одним коммитом: отметка примера равна версии ядра, и равенство проверяет [`tools/check-example-pin.js`](../tools/check-example-pin.js) в `lint-static-check` (файла примера в дереве издания нет — на хосте проверка молчит). Пин на последнюю вышедшую отметку так не проверяется: её свежесть знает только `git ls-remote --tags origin` (сеть), а локальные теги отстают от origin и ничего не доказывают. До шага CI, создающего тег, пример указывает на ещё отсутствующий тег — окно равно длительности CI; у отстающего пина окна нет, но есть молчаливая установка на прошлую ревизию.
 
 Хосты pin: `"site-core": "github:<org>/site-core#X.Y.Z"` (предпочитаемый; эквивалент `git+https://…#X.Y.Z`) и `@X.Y.Z` в reusable `uses:`.
 

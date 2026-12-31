@@ -75,12 +75,12 @@
 	"scripts": {
 		"build": "node ./tools/post-build.js",
 		"lint": "npm run lint-static-check && biome check && node ./tools/lint-markdown.js && node ./tools/check-typography.js",
-		"lint-static-check": "npm run type-check && node ./tools/check-changelog-release.js && node ./tools/check-function-order.js && node ./tools/check-const-order.js && node ./tools/check-type-order.js && node ./tools/check-regexp-naming.js && node ./tools/check-lang-markers.js && node ./tools/check-suite-language.js && node ./tools/check-rolldown-wasm-lockfile.js && node ./tools/check-css-hex.js && node ./tools/check-css-structure.js && node ./tools/check-css-text-decoration.js",
+		"lint-static-check": "npm run type-check && node ./tools/check-changelog-release.js && node ./tools/check-example-pin.js && node ./tools/check-function-order.js && node ./tools/check-const-order.js && node ./tools/check-type-order.js && node ./tools/check-regexp-naming.js && node ./tools/check-lang-markers.js && node ./tools/check-suite-language.js && node ./tools/check-rolldown-wasm-lockfile.js && node ./tools/check-css-hex.js && node ./tools/check-css-structure.js && node ./tools/check-css-text-decoration.js",
 		"lint:fix": "npm run lint-static-check && biome check --write && node ./tools/lint-markdown.js --write && node ./tools/check-typography.js --write",
 		"test": "node ./tools/ensure-generated-fonts.js && node --test --test-isolation=process \"test/**/*.spec.js\"",
 		"type-check": "node ./tools/ensure-generated-fonts.js && tsc -p ./tsconfig.json",
 		"upgrade": "node ./tools/upgrade.js"
 	},
 	"type": "module",
-	"version": "1.19.0"
+	"version": "1.19.1"
 }
