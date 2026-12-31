@@ -41,6 +41,49 @@ async function alpha() {}
 		assert.deepEqual(names, ['zebra', 'alpha']);
 	});
 
+	it('getTopLevelFunctionNames видит функцию, в теле которой литерал держит скобку', () => {
+		// Сырой сканер тела не знает регулярных литералов: `{` внутри `/[{]/u` считался
+		// открывающей скобкой, глубина не возвращалась к нулю, `findFunctionBodyEnd` отдавал -1 —
+		// и объявление молча исчезало из списка вместе с проверкой порядка.
+		const names = getTopLevelFunctionNames(/* js */ `function readBrace(source) {
+	return /[{]/u.test(source);
+}
+
+function readQuote(source) {
+	return /['"]/gu.test(source);
+}
+`);
+
+		assert.deepEqual(names, ['readBrace', 'readQuote']);
+	});
+
+	it('checkFileFunctionOrder ловит перестановку за литералом с обратным штрихом', () => {
+		// Другой режим той же слепоты: `\`` внутри регулярного литерала открывает шаблон,
+		// и весь файл ниже становится невидим для сканера.
+		const filePath = 'blind-order.js';
+		fs.writeFileSync(
+			path.join(tempRoot, filePath),
+			/* js */ `const TICK_REGEXP = /\`/u;
+
+function readSource(source) {
+	return source.replace(TICK_REGEXP, '');
+}
+
+function getDeclaration(source) {
+	return source.replace(/['"]/gu, '');
+}
+
+export { getDeclaration, readSource };
+`,
+		);
+
+		assert.deepEqual(checkFileFunctionOrder(filePath, tempRoot), {
+			expected: ['getDeclaration', 'readSource'],
+			file: filePath,
+			names: ['readSource', 'getDeclaration'],
+		});
+	});
+
 	it('checkFileFunctionOrder null для одной функции', () => {
 		const filePath = 'single.js';
 		fs.writeFileSync(path.join(tempRoot, filePath), 'function only() {}\n');
@@ -250,7 +293,7 @@ function trackEvent() {}
 	it('getTopLevelFunctions находит function после непарной кавычки в строке', () => {
 		// Непарная `"` внутри `/class="([^"]*)"/u` и апостроф в комментарии не имеют права
 		// переводить сканер в режим строки до конца файла: литералы `'` и `"` там не живут.
-		const source = `const CLASS_PATTERN = /class="([^"]*)"/u;
+		const source = `const CLASS_REGEXP = /class="([^"]*)"/u;
 
 // don't treat the next lines as text
 function zebra() {}

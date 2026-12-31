@@ -1,3 +1,26 @@
+/** Опции проверки счётчиков `version.*`; `links` дополняют `DEFAULT_LINKS` по ключу. */
+type AssetVersionOptions = {
+	/** Связи «ключ реестра → glob'ы файлов»; пустой список снимает ключ из проверки. */
+	links?: Record<string, readonly string[]>;
+	/** Путь к файлу реестра относительно корня издания. */
+	registryFile?: string;
+};
+
+/** Одна находка счётчиков ассетов: дельта между рабочим деревом и HEAD. */
+type AssetVersionViolation = {
+	detail: string;
+	file: string;
+	/** Значение счётчика в HEAD. */
+	head: number;
+	line: number;
+	/** Ключ реестра: `CSS`, `JS`. */
+	name: string;
+	/** `over-bumped`, `unlinked-key` или `unrelated-bump`. */
+	rule: string;
+	/** Значение счётчика в рабочем дереве. */
+	working: number;
+};
+
 type BuildStaticPagesOptions = {
 	closeApp: (server?: import('node:http').Server) => Promise<void>;
 	createApp: (options?: CreateAppOptions) => import('node:http').Server;
@@ -81,9 +104,39 @@ type JsdocFormattingViolation = {
 	message: string;
 };
 
+type LangMarkerOptions = {
+	/** Включённые правила; по умолчанию — оба, записанных в `agents/code-style.md`.
+	 * Неизвестный идентификатор даёт `RangeError` вместо молча выключенной проверки. */
+	rules?: readonly string[];
+	/** Имена каталогов верхнего уровня, которые не читаются. */
+	skippedDirs?: readonly string[];
+};
+
+type LangMarkerViolation = {
+	detail: string;
+	file: string;
+	line: number;
+	rule: string;
+};
+
+type LintViolation = {
+	detail: string;
+	file: string;
+	line: number;
+	/** Есть у проверок именования; у проверок структуры на этом месте `rule`. */
+	name?: string;
+	rule?: string;
+};
+
 type LoadHostAppResult = {
 	closeApp: (server?: import('node:http').Server) => Promise<void>;
 	createApp: (options?: CreateAppOptions) => import('node:http').Server;
+};
+
+type MaskLiteralsOptions = {
+	/** Гасить и регулярные литералы: сканеру, которому нужно только объявление, кавычка
+	 * внутри класса символов мешает читать код ниже. */
+	blankRegexps?: boolean;
 };
 
 type PruneStalePagesResult = {
@@ -91,6 +144,17 @@ type PruneStalePagesResult = {
 	directories: number;
 	/** `index.html` прежней сборки, которых нет в текущем наборе страниц. */
 	files: number;
+};
+
+type SourceBlock = {
+	/** Позиция за концом блока. */
+	end: number;
+	/** `comment`, `quoted` или `template`: маркер читают только на `template`. */
+	kind: string;
+	/** Позиция начала блока. */
+	start: number;
+	/** Текст блока вместе с ограничителями. */
+	text: string;
 };
 
 type TypeMemberOrderViolation = {

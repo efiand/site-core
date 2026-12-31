@@ -19,7 +19,7 @@ describe('Сервер/minify-html', () => {
 	});
 
 	test('Минифицирует inline-скрипт', async () => {
-		const html = /* html */ '<script>const  x  =  1 ;</script>';
+		const html = /* html */ `<script>const  x  =  1 ;</script>`;
 
 		const result = await minifyHtml(html);
 

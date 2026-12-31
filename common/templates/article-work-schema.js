@@ -134,7 +134,7 @@ function renderArticleWorkHead(work, pathname, publishedTime, title) {
 
 	return /* html */ `
 		<meta property="article:publisher" content="${baseUrl}/#author">
-		${copyrightYear ? `<meta name="copyright" content="© ${author}, ${copyrightYear}">` : ''}
+		${copyrightYear ? /* html */ `<meta name="copyright" content="© ${author}, ${copyrightYear}">` : ''}
 		<script type="application/ld+json">${JSON.stringify(schema)}</script>
 	`;
 }

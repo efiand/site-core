@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { JSDOM } from 'jsdom';
 import { createTypographer } from '#core/common/lib/typographer.js';
+import { REGEXP_BODY_REGEXP, isRegexpPosition } from './source-literals.js';
 
 // Типографическая проверка текстов хоста: typograf (зависимость core, тот же набор
 // правил, что у prepareText) срабатывает на «висячие» союзы и предлоги без
@@ -34,6 +35,7 @@ const CYRILLIC_REGEXP = /[а-яА-ЯёЁ]/u;
 const HTML_NBSP_ENTITY_REGEXP = /&(?:nbsp|#160|#xA0);/giu;
 const HTML_TAG_REGEXP = /<\/?[a-zA-Z!?][^>]*>/g;
 const MARKUP_OR_ENTITY_REGEXP = /[<>&]/u;
+const REGEXP_CONTEXT_LENGTH = 24;
 const SKIP_DIRS = new Set(['.cursor', '.git', 'dist', 'node_modules', 'tmp']);
 const TRIMMABLE_REGEXP = /[ \t\r\n\u00a0]/u;
 const UNSAFE_HTML_TEXT_REGEXP = /[<>&\r\n]/u;
@@ -271,6 +273,10 @@ function describeDiff(text, fixed) {
 function extractLiterals(source) {
 	/** @type {TypographyLiteral[]} */
 	const literals = [];
+	/** Хвост кода перед текущим символом: по нему `isRegexpPosition` решает, `/` начинает
+	 * литерал или это деление. Хранится обрезком, потому что проверяется только граница.
+	 * @type {string} */
+	let codeTail = '';
 
 	/** @type {(from: number, inInterpolation: boolean) => number} */
 	function scanCode(from, inInterpolation) {
@@ -292,15 +298,30 @@ function extractLiterals(source) {
 				continue;
 			}
 
+			if (char === '/' && isRegexpPosition(codeTail)) {
+				const literal = REGEXP_BODY_REGEXP.exec(source.slice(index));
+
+				if (literal) {
+					// Тело регулярки — не текст, и кавычки со скобками внутри класса символов
+					// (`/[{}'"]/u`) открывали фантомный литерал: сканер терял границу `${…}` и
+					// продолжал разбор не с того места.
+					index += literal[0].length;
+					codeTail = '';
+					continue;
+				}
+			}
+
 			if (char === "'" || char === '"') {
 				const end = skipToString(index);
 				literals.push({ body: source.slice(index + 1, end), contentStart: index + 1 });
 				index = end + 1;
+				codeTail = char;
 				continue;
 			}
 
 			if (char === '`') {
 				index = scanTemplate(index);
+				codeTail = '`';
 				continue;
 			}
 
@@ -314,6 +335,7 @@ function extractLiterals(source) {
 				depth = Math.max(0, depth - 1);
 			}
 
+			codeTail = `${codeTail}${char}`.slice(-REGEXP_CONTEXT_LENGTH);
 			index++;
 		}
 
@@ -476,7 +498,7 @@ function normalizeWhitespaceUnit({ offsets: unitOffsets, text: unitText }) {
 
 /** @type {(html: string) => string[]} */
 function readJsdomTextNodes(html) {
-	const { document } = new JSDOM(`<!doctype html><body>${html}</body>`).window;
+	const { document } = new JSDOM(/* html */ `<!doctype html><body>${html}</body>`).window;
 	const walker = document.createTreeWalker(document.body, 4);
 	/** @type {string[]} */
 	const texts = [];

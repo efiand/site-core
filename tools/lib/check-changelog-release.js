@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { runGit } from './run-git.js';
 
 const CHANGELOG_FILE = 'CHANGELOG.md';
 const PACKAGE_FILE = 'package.json';
@@ -213,22 +213,6 @@ function runChangelogReleaseCheck(cwd = process.cwd()) {
 	if (violations.length) {
 		console.error(formatChangelogViolations(violations));
 		process.exit(1);
-	}
-}
-
-/** @param {string} root @param {string[]} gitArgs @returns {string | null} */
-function runGit(root, gitArgs) {
-	try {
-		// stderr глушится: в репозитории без CHANGELOG.md git пишет `fatal: path … does not exist`,
-		// а для хоста это штатный случай — проверка на нём молчит вместе с гейтом.
-		return execFileSync('git', gitArgs, {
-			cwd: root,
-			encoding: 'utf8',
-			maxBuffer: 8 * 1024 * 1024,
-			stdio: ['ignore', 'pipe', 'ignore'],
-		});
-	} catch {
-		return null;
 	}
 }
 

@@ -1,6 +1,6 @@
 declare global {
 	interface LayoutData {
-		/** Пример host-only поля; не копируйте `isManuscript` — это домен raskatov */
+		/** Пример host-only поля; поле из чужого consumer-проекта сюда не переносится */
 		isFeatureEnabled?: boolean;
 	}
 }

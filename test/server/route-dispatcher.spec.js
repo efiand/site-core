@@ -11,6 +11,37 @@ import {
 	resolveRouteKey,
 } from '#core/server/lib/route-dispatcher.js';
 
+/** @type {(method: string, pathname: string, cookie?: string) => { getBody: () => string; req: RouteRequest; res: RouteResponse; waitEnd: () => Promise<void> }} */
+function createMockResponse(method, pathname, cookie = '') {
+	/** @type {string} */
+	let body = '';
+	/** @type {Record<string, string>} */
+	const headers = {};
+
+	const res = /** @type {RouteResponse} */ (
+		/** @type {unknown} */ ({
+			end(chunk = '') {
+				body += chunk;
+			},
+			getHeader(/** @type {string} */ name) {
+				return headers[name.toLowerCase()];
+			},
+			req: /** @type {RouteRequest} */ ({ headers: cookie ? { cookie } : {}, method, url: pathname }),
+			setHeader(/** @type {string} */ name, /** @type {string | number | readonly string[]} */ value) {
+				headers[name.toLowerCase()] = String(value);
+			},
+			statusCode: 200,
+		})
+	);
+
+	return {
+		getBody: () => body,
+		req: res.req,
+		res,
+		waitEnd: async () => {},
+	};
+}
+
 describe('Сервер/Маршрутизация', () => {
 	const previousSecret = process.env.AUTH_SECRET;
 
@@ -246,34 +277,3 @@ describe('Сервер/Маршрутизация', () => {
 		assert.equal(second.getBody(), 'hit-1');
 	});
 });
-
-/** @type {(method: string, pathname: string, cookie?: string) => { getBody: () => string; req: RouteRequest; res: RouteResponse; waitEnd: () => Promise<void> }} */
-function createMockResponse(method, pathname, cookie = '') {
-	/** @type {string} */
-	let body = '';
-	/** @type {Record<string, string>} */
-	const headers = {};
-
-	const res = /** @type {RouteResponse} */ (
-		/** @type {unknown} */ ({
-			end(chunk = '') {
-				body += chunk;
-			},
-			getHeader(/** @type {string} */ name) {
-				return headers[name.toLowerCase()];
-			},
-			req: /** @type {RouteRequest} */ ({ headers: cookie ? { cookie } : {}, method, url: pathname }),
-			setHeader(/** @type {string} */ name, /** @type {string | number | readonly string[]} */ value) {
-				headers[name.toLowerCase()] = String(value);
-			},
-			statusCode: 200,
-		})
-	);
-
-	return {
-		getBody: () => body,
-		req: res.req,
-		res,
-		waitEnd: async () => {},
-	};
-}

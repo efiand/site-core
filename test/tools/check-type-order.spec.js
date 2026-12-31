@@ -7,8 +7,10 @@ import {
 	checkFileGlobalTypeDeclarationOrder,
 	checkFileGlobalTypeMemberOrder,
 	checkTypesIndexReferences,
+	findMatchingBrace,
 	formatTypeOrderViolations,
 	getDirectMemberNames,
+	getModuleLevelDeclarationNames,
 } from '../../tools/lib/check-type-order.js';
 
 describe('Инструменты/check-type-order', () => {
@@ -90,5 +92,67 @@ type Alpha = { id: string };
 
 	test('formatTypeOrderViolations возвращает пустую строку без нарушений', () => {
 		assert.equal(formatTypeOrderViolations([], [], null), '');
+	});
+
+	test('checkFileGlobalTypeMemberOrder ловит перестановку за комментарием с фигурной скобкой', () => {
+		// Граница тела искалась посимвольно по сырому тексту: `{` из примера в JSDoc над полем
+		// наращивал глубину, парная скобка не находилась, и порядок полей в этом типе
+		// не проверялся вовсе.
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-type-order-'));
+
+		try {
+			fs.mkdirSync(path.join(tempRoot, 'types'), { recursive: true });
+			const filePath = path.join('types', 'blind.d.ts');
+			fs.writeFileSync(
+				path.join(tempRoot, filePath),
+				`type Demo = {
+	/** Пример: { id: string — так поле не объявляют */
+	title: string;
+	name: string;
+};
+`,
+			);
+
+			const violations = checkFileGlobalTypeMemberOrder(filePath, tempRoot);
+
+			assert.equal(violations.length, 1);
+			assert.equal(violations[0]?.typePath, 'Demo');
+			assert.deepEqual(violations[0]?.expected, ['name', 'title']);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('findMatchingBrace находит парную скобку, когда `{` стоит внутри комментария', () => {
+		// Функция экспортируется и вызывается на сыром исходнике: `{` из примера в JSDoc
+		// наращивал глубину, `}` тела сбрасывала её только до единицы, и парная скобка
+		// не находилась вовсе — смещение возвращаемое наружу, поэтому проверяется именно оно.
+		const source = `type Demo = {
+	/** Пример: { id: string — так поле не объявляют */
+	title: string;
+};
+`;
+		assert.equal(findMatchingBrace(source, source.indexOf('{')), source.lastIndexOf('}'));
+	});
+
+	test('checkFileGlobalTypeDeclarationOrder не считает объявлением строку внутри комментария', () => {
+		const source = `/*
+type Zebra = { id: string };
+*/
+type Alpha = { id: string };
+type Beta = { id: string };
+`;
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-type-order-'));
+
+		try {
+			fs.mkdirSync(path.join(tempRoot, 'types'), { recursive: true });
+			const filePath = path.join('types', 'example.d.ts');
+			fs.writeFileSync(path.join(tempRoot, filePath), source);
+
+			assert.deepEqual(getModuleLevelDeclarationNames(source), ['Alpha', 'Beta']);
+			assert.equal(checkFileGlobalTypeDeclarationOrder(filePath, tempRoot), null);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
 	});
 });

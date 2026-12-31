@@ -6,6 +6,14 @@ import { after, afterEach, before, describe, mock, test } from 'node:test';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { buildStaticPages } from '../../tools/lib/build-static-pages.js';
 
+/** @returns {import('node:http').Server} */
+function createMockServer() {
+	return /** @type {import('node:http').Server} */ ({
+		address: () => ({ port: 43123 }),
+		listening: true,
+	});
+}
+
 describe('tools/build-static-pages', () => {
 	/** @type {string} */
 	let tempRoot;
@@ -99,11 +107,3 @@ describe('tools/build-static-pages', () => {
 		assert.equal(isCloseAppCalled, true);
 	});
 });
-
-/** @returns {import('node:http').Server} */
-function createMockServer() {
-	return /** @type {import('node:http').Server} */ ({
-		address: () => ({ port: 43123 }),
-		listening: true,
-	});
-}

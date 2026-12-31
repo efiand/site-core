@@ -8,7 +8,7 @@ describe('Сервер/Yandex.Disk', () => {
 	let previousFetch;
 
 	beforeEach(() => {
-		setSiteConfig({ yandexDiskAppName: 'aromachef' });
+		setSiteConfig({ yandexDiskAppName: 'site' });
 		process.env.YADISK_TOKEN = 'test-token';
 		previousFetch = globalThis.fetch;
 	});
@@ -45,7 +45,7 @@ describe('Сервер/Yandex.Disk', () => {
 
 		await upload('pictures/test.webp', Buffer.from('data'));
 
-		assert.match(uploadPath ?? '', /aromachef\/pictures\/test\.webp/);
+		assert.match(uploadPath ?? '', /site\/pictures\/test\.webp/);
 	});
 
 	test('download возвращает contentType и file', async () => {

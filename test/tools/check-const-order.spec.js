@@ -63,6 +63,66 @@ function renderLayout() {}
 		}
 	});
 
+	test('Блок UPPER_SNAKE читается и после регулярного литерала с кавычкой', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
+
+		try {
+			const filePath = 'regexp.js';
+			fs.writeFileSync(
+				path.join(tempRoot, filePath),
+				/* js */ `const CLASS_REGEXP = /class="([^"]*)"/u;
+
+const ZEBRA_REGEXP = /zebra/u;
+const ALPHA_REGEXP = /alpha/u;
+
+/** @param {string} value @returns {boolean} */
+function readRow(value) {
+	return ZEBRA_REGEXP.test(value) && ALPHA_REGEXP.test(value);
+}
+`,
+			);
+
+			// Кавычка внутри класса символов открывала фантомную строку до следующей кавычки,
+			// и весь блок ниже выходил из поля зрения гейта даже при явной инверсии имён.
+			assert.deepEqual(
+				checkFileModuleConstOrder(filePath, tempRoot).map((violation) => violation.names),
+				[['CLASS_REGEXP', 'ZEBRA_REGEXP', 'ALPHA_REGEXP']],
+			);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('Граница блока и начало функции читаются по одному погашенному тексту', () => {
+		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
+
+		try {
+			// Скобка и кавычка внутри класса символов: сырой сканер глубины терял границу блока,
+			// и вердикт зависел от того, какой из сканеров споткнулся первым, — а не от порядка кода.
+			const source = /* js */ `const ATTR_REGEXP = /class="([^"]*)"/u;
+const BOUNDARY_REGEXP = /[([,=:[!&|?{};+\\-*%<>~^]\\s*$/u;
+
+/** @param {string} value @returns {string} */
+function readClass(value) {
+	return ATTR_REGEXP.exec(value)?.[1] ?? '';
+}
+`;
+			fs.writeFileSync(path.join(tempRoot, 'clean.js'), source);
+			fs.writeFileSync(path.join(tempRoot, 'leaky.js'), `${source}\nconst TAG = '<div class="plate"></div>';\n`);
+
+			assert.deepEqual(checkFileModuleConstOrder('clean.js', tempRoot), []);
+			assert.deepEqual(checkFileModuleConstOrder('leaky.js', tempRoot), [
+				{
+					expected: ['module UPPER_SNAKE const block before functions'],
+					file: 'leaky.js',
+					names: ['readClass'],
+				},
+			]);
+		} finally {
+			fs.rmSync(tempRoot, { force: true, recursive: true });
+		}
+	});
+
 	test('checkFileModuleConstOrder ловит UPPER_SNAKE const после function', () => {
 		const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'site-core-const-order-'));
 

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { compareIdentifiers } from './compare-identifiers.js';
+import { maskLiterals } from './source-literals.js';
 
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
 
@@ -367,24 +368,28 @@ function findFunctionBodyEnd(source, functionLineStart) {
 
 /** @param {string} source @param {number} beforeIndex */
 function findLastTopLevelConstEnd(source, beforeIndex) {
+	// Границы ищутся по тексту, где не-код погашен: кавычка внутри класса символов
+	// (`/class="([^"]*)"/u`) открывала фантомную строку, и объявления ниже переставали
+	// быть верхними. Смещения маска не двигает, поэтому `beforeIndex` остаётся исходным.
+	const code = maskLiterals(source, { blankRegexps: true });
 	let lastConstEnd = -1;
 	/** @type {string | null} */
 	let inString = null;
 	let isEscaped = false;
 	let lineStart = 0;
 
-	for (let index = 0; index <= beforeIndex && index <= source.length; index++) {
-		const character = source[index];
+	for (let index = 0; index <= beforeIndex && index <= code.length; index++) {
+		const character = code[index];
 
-		if (index === beforeIndex || index === source.length || character === '\n') {
+		if (index === beforeIndex || index === code.length || character === '\n') {
 			inString = closeQuoteAtLineEnd(inString, isEscaped);
 
 			if (!inString) {
-				const line = source.slice(lineStart, index);
+				const line = code.slice(lineStart, index);
 				const match = line.match(/^(?:export\s+)?(?:const|let)\s+/u);
 
 				if (match) {
-					const statementEnd = findTopLevelStatementEnd(source, lineStart, beforeIndex);
+					const statementEnd = findTopLevelStatementEnd(code, lineStart, beforeIndex);
 
 					if (statementEnd !== -1) {
 						lastConstEnd = statementEnd;
@@ -719,6 +724,11 @@ function getTopLevelFunctionNames(source) {
 
 /** @param {string} source @returns {Array<{ blockStart: number, bodyEnd: number, name: string }>} */
 function getTopLevelFunctions(source) {
+	// Объявления ищутся, а скобки считаются по тексту, где не-код погашен: `{` внутри
+	// класса символов (`/[^{}]*{/u`) ломала глубину, `{` в незакрытом шаблоне глушила файл
+	// ниже, и функция исчезала из списка — порядок в файле проверился бы вакуумно. Маска
+	// сохраняет длину и переводы строк, поэтому найденные смещения читаются в исходнике.
+	const code = maskLiterals(source, { blankRegexps: true });
 	/** @type {Array<{ blockStart: number, bodyEnd: number, name: string }>} */
 	const functions = [];
 	/** @type {string | null} */
@@ -726,19 +736,20 @@ function getTopLevelFunctions(source) {
 	let isEscaped = false;
 	let lineStart = 0;
 
-	for (let index = 0; index <= source.length; index++) {
-		const character = source[index];
+	for (let index = 0; index <= code.length; index++) {
+		const character = code[index];
 
-		if (index === source.length || character === '\n') {
+		if (index === code.length || character === '\n') {
 			inString = closeQuoteAtLineEnd(inString, isEscaped);
 
 			if (!inString) {
-				const line = source.slice(lineStart, index);
+				const line = code.slice(lineStart, index);
 				const match = line.match(/^(async )?function (\w+)/);
 
 				if (match) {
+					// Начало блока — по исходнику: в него входит JSDoc, а маска комментарии снимает.
 					const blockStart = findFunctionBlockStart(source, lineStart);
-					const bodyEnd = findFunctionBodyEnd(source, lineStart);
+					const bodyEnd = findFunctionBodyEnd(code, lineStart);
 
 					if (bodyEnd !== -1) {
 						functions.push({ blockStart, bodyEnd, name: match[2] });

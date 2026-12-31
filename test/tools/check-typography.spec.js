@@ -271,4 +271,37 @@ export const AUTHOR = 'Л.Н. Толстой';
 			fs.rmSync(hostRoot, { force: true, recursive: true });
 		}
 	});
+
+	test('checkTypography находит висячий союз после литерала с кавычкой в классе символов', () => {
+		// Сканер литералов разбирал файл без учёта регулярных выражений: `/['"]/gu` открывал
+		// строку на кавычке из класса символов, и весь код ниже пропадал из проверки.
+		const hostRoot = createJsHostRoot(/* js */ `const QUOTE_REGEXP = /['"]/gu;
+export const TEXT = 'Купить стол и стул';
+`);
+
+		try {
+			const violations = checkTypography(hostRoot);
+
+			assert.equal(violations.length, 1);
+			assert.equal(violations[0]?.file, REL_PATH);
+			assert.equal(violations[0]?.text, 'Купить стол и стул');
+			assert.equal(violations[0]?.edits[0]?.to, NBSP);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('checkTypography не читает тело литерала внутри интерполяции как текст', () => {
+		// Фантомная строка внутри `${…}` сдвигала границу шаблона: в отчёт попадал обрывок
+		// вроде `)} и стул\`;` — синтаксис, а не текст читателя.
+		const hostRoot =
+			createJsHostRoot(/* js */ `export const TEXT = \`Купить стол \${value.replace(/['"]/gu, '')} и стул\`;
+`);
+
+		try {
+			assert.deepEqual(checkTypography(hostRoot), []);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
 });

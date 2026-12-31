@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { maskLiterals } from './source-literals.js';
 
 /**
  * Ярлыки типов: имена в них выбирает не репозиторий, а библиотека, которую ярлык
@@ -55,7 +56,9 @@ const DEFAULT_ALLOWED_NAMES = [
  *
  * Проверка не включена в `lint-static-check`: список закрыт под то дерево, где он собран,
  * и чужие издания под него не правятся. Хост вызывает эти функции сам — из своего теста,
- * чтобы нарушение было видно и в CI, где линтер не запускается.
+ * чтобы нарушение было видно и в CI, где линтер не запускается. Суффиксная проверка
+ * (`checkRegexpNaming`) стоит в общем списке гейтов: суффикс называет тип значения, а он
+ * в любом издяти тот же.
  */
 const DEFAULT_FUNCTION_VERBS = [
 	'add',
@@ -198,14 +201,14 @@ const FUNCTION_SHAPE_REGEXPS = [
 	/^\s*(?:async\s+)?([A-Za-z_$][\w$]*)\s*\([^)]*\)\s*\{/dgmu,
 ];
 
+const LEADING_SPACE_REGEXP = /^\s*/u;
+
 /**
  * Строка комментария целиком: в них тоже попадаются подписи вида `(callback: (…) => void)`,
  * и имя параметра в примере не имя функции. Обрезается только вся строка — правая часть
  * кода (`const x = 1; // renderFoo: () => …`) остаётся.
  */
 const LINE_COMMENT_REGEXP = /^\s*\/\/.*$/gmu;
-
-const LEADING_SPACE_REGEXP = /^\s*/u;
 
 /**
  * Фрагмент разметки, ожидающий подстановки: маркер `/* html *\/` перед шаблоном, который
@@ -220,6 +223,30 @@ const MARKUP_FRAGMENT_REGEXP = /\*\s+html\s+\*\/\s*`\s*</u;
 const PREPOSITION_LAST_REGEXP = /(?:Of|By|For|With|From)$/u;
 
 /**
+ * Элемент массива регулярных выражений: литерал, `new RegExp` или ссылка на модульную
+ * `_REGEXP`. Флаг `y` ведёт разбор по позициям: запятая внутри `{3,5}` — часть литерала,
+ * и `split(',')` разорвал бы её на два элемента.
+ */
+const REGEXP_ARRAY_ELEMENT_REGEXP =
+	/\s*(\/(?:\\.|\[[^\]]*\]|[^/\\\n])*\/[dgimsuvy]*|new\s+RegExp\s*\([^)]*\)|[A-Z][A-Z0-9_]*_REGEXPS?\b)\s*,?\s*/uy;
+
+/** Остаток массива после последнего элемента: закрывающая скобка, запятая и пробелы. */
+const REGEXP_ARRAY_TAIL_REGEXP = /^[\],\s]*$/u;
+
+/** Значение начинается сборкой выражения из частей: `new RegExp(шаблон, флаги)`. */
+const REGEXP_CONSTRUCTOR_REGEXP = /^\s*new\s+RegExp\s*\(/u;
+
+/**
+ * Значение начинается регулярным литералом. После флагов обязана стоять граница выражения:
+ * без неё `/^\/([^/]+)\/([^/]+)$/.exec(адрес)` оборвался бы на слэше внутри класса `[^/]`
+ * и был бы принят за выражение, хотя значение объявления — результат `exec`.
+ */
+const REGEXP_HEAD_REGEXP = /^\s*\/(?:\\.|\[[^\]]*\]|[^/\\\n])*\/[dgimsuvy]*(?=$|[,;)\s])/u;
+
+/** Суффикс, которым канон называет тип значения (§Именование). */
+const REGEXP_SUFFIX_REGEXP = /_REGEXPS?$/u;
+
+/**
  * Ветка `=`/`?`/`:` прямо перед вызовом `render*` — значением объявления служит готовая
  * разметка. Ищется только в первой строке объявления: в теле роута (`page: renderErrorPage(…)`)
  * двоеточие стоит у свойства объекта, и объявление было бы помечено как шаблон.
@@ -228,7 +255,13 @@ const RENDER_VALUE_REGEXP = /(?:=|\?|:)\s*(?:await\s+)?render[A-Z][\w$]*\s*\(/u;
 
 const SKIP_DIRS = new Set(['agents', 'dist', 'node_modules', 'public', 'tmp', 'vendors']);
 
+/** Значение — строка, а не выражение: суффикс `_REGEXP` под таким именем ошибается типом. */
+const STRING_HEAD_REGEXP = /^\s*['"`]/u;
+
 const TEMPLATE_SUFFIX_REGEXP = /(?:Template|_TEMPLATE)$/u;
+
+/** Имя модульной константы (§Константы модуля): регулярное выражение на этом уровне — UPPER_SNAKE. */
+const UPPER_SNAKE_NAME_REGEXP = /^[A-Z][A-Z0-9_]*$/u;
 
 /**
  * Имена функций вне конвенции «первое слово — глагол» (`agents/code-style.md`, §Именование).
@@ -279,6 +312,62 @@ function checkFunctionNaming(root = process.cwd(), options = {}) {
 
 	// Имена собираются по формам объявления, а не по строчкам файла: отчёт упорядочивается
 	// по файлу и строке, чтобы читаться как исходник.
+	return violations.sort((first, second) => first.file.localeCompare(second.file) || first.line - second.line);
+}
+
+/**
+ * Именование регулярных выражений (`agents/code-style.md`, §Именование и §Константы модуля):
+ * модульный литерал — UPPER_SNAKE с суффиксом `_REGEXP`, массив литералов — `_REGEXPS`,
+ * суффикс называет тип значения, а не строку с шаблоном, и вне модуля выражение остаётся
+ * в camelCase-имени.
+ *
+ * В отличие от глагольной проверки, правило включено в `lint-static-check`: оно описывает
+ * тип значения, а не словарь издания, — править под него чужое дерево не нужно.
+ *
+ * @param {string} [root=process.cwd()] @param {{ skippedDirs?: readonly string[] }} [options]
+ * @returns {FunctionNamingViolation[]}
+ */
+function checkRegexpNaming(root = process.cwd(), options = {}) {
+	const resolvedRoot = path.resolve(root);
+	const { skippedDirs = [] } = options;
+	/** @type {FunctionNamingViolation[]} */
+	const violations = [];
+
+	for (const filePath of collectSourceFiles(resolvedRoot, resolvedRoot, skippedDirs)) {
+		const lines = maskLiterals(fs.readFileSync(path.join(resolvedRoot, filePath), 'utf8')).split('\n');
+
+		for (const { kind, line, name, top } of collectRegexpDeclarations(lines)) {
+			// Массив требует множественного числа: по суффиксу читают состав значения.
+			const expected = kind === 'array' ? '_REGEXPS' : '_REGEXP';
+			const upper = UPPER_SNAKE_NAME_REGEXP.test(name);
+			/** @type {string} */
+			let detail = '';
+			/** @type {string} */
+			let rule = '';
+
+			if (kind === 'string') {
+				rule = 'type';
+				detail = 'суффикс `_REGEXP` называет тип значения, а значение — строка';
+			} else if (!top && upper) {
+				rule = 'scope';
+				detail =
+					'регулярное выражение в локальной UPPER_SNAKE-константе: независимое от аргументов уходит в модуль, а собранное из аргументов называется camelCase';
+			} else if (top && !upper && kind !== 'constructor') {
+				rule = 'scope';
+				detail = 'модульное регулярное выражение названо camelCase';
+			} else if (top && upper && !name.endsWith(expected)) {
+				rule = 'suffix';
+				detail = REGEXP_SUFFIX_REGEXP.test(name)
+					? `суффикс не соответствует значению: ожидается \`${expected}\``
+					: `нет суффикса \`${expected}\``;
+			}
+
+			if (rule) {
+				violations.push({ detail, file: filePath, line, name, rule });
+			}
+		}
+	}
+
 	return violations.sort((first, second) => first.file.localeCompare(second.file) || first.line - second.line);
 }
 
@@ -348,6 +437,47 @@ function collectFunctionNames(source) {
 	return [...found].map(([name, line]) => ({ line, name }));
 }
 
+/**
+ * Объявления, которых касается канон `_REGEXP`: имя, форма значения и уровень. Значение
+ * читается вместе с продолжением — форматтер переносит литерал на следующую строку, если он
+ * не влезает после `=`. Строковые значения возвращаются только под именем с суффиксом:
+ * суффикс обещает `RegExp`, и строка под ним — находка, остальным строкам проверка не судья.
+ * @param {string[]} lines строки исходника, из которых сняты комментарии и чужие литералы
+ * @returns {{ kind: string, line: number, name: string, top: boolean }[]} */
+function collectRegexpDeclarations(lines) {
+	/** @type {{ kind: string, line: number, name: string, top: boolean }[]} */
+	const found = [];
+
+	for (const [index, line] of lines.entries()) {
+		const match = DECLARATION_REGEXP.exec(line);
+
+		if (!match) {
+			continue;
+		}
+
+		const value = readDeclaration(lines, index).slice(match[0].length);
+		const elements = countRegexpElements(value);
+		/** @type {string} */
+		let kind = '';
+
+		if (elements > 0) {
+			kind = 'array';
+		} else if (REGEXP_CONSTRUCTOR_REGEXP.test(value)) {
+			kind = 'constructor';
+		} else if (REGEXP_HEAD_REGEXP.test(value)) {
+			kind = 'literal';
+		} else if (REGEXP_SUFFIX_REGEXP.test(match[1]) && STRING_HEAD_REGEXP.test(value)) {
+			kind = 'string';
+		}
+
+		if (kind) {
+			found.push({ kind, line: index + 1, name: match[1], top: getIndent(line) === 0 });
+		}
+	}
+
+	return found;
+}
+
 /** Пути файлов кода относительно `root` (через `/`), по алфавиту. Скрытые каталоги и
  * `SKIP_DIRS` не читаются: `agents/` на хосте — symlink на ядро и чужие издания.
  * @param {string} dir @param {string} root @param {readonly string[]} skippedDirs @returns {string[]} */
@@ -370,6 +500,46 @@ function collectSourceFiles(dir, root, skippedDirs = []) {
 	}
 
 	return files.sort();
+}
+
+/**
+ * Массив регулярных выражений: значение открывается `[`, и до его закрытия идут только
+ * токены `RegExp` через запятую. Возвращает их число — `-1`, если это не массив выражений
+ * (смешанный набор проверяющему не судья).
+ * @param {string} value @returns {number} */
+function countRegexpElements(value) {
+	const text = value.trim();
+
+	if (!text.startsWith('[')) {
+		return -1;
+	}
+
+	let count = 0;
+	let cursor = 1;
+
+	while (cursor < text.length) {
+		REGEXP_ARRAY_ELEMENT_REGEXP.lastIndex = cursor;
+
+		if (!REGEXP_ARRAY_ELEMENT_REGEXP.test(text)) {
+			break;
+		}
+
+		count += 1;
+		cursor = REGEXP_ARRAY_ELEMENT_REGEXP.lastIndex;
+	}
+
+	return REGEXP_ARRAY_TAIL_REGEXP.test(text.slice(cursor)) ? count : -1;
+}
+
+/** @param {FunctionNamingViolation[]} violations @returns {string} */
+function formatRegexpNamingViolations(violations) {
+	if (violations.length === 0) {
+		return '';
+	}
+
+	const lines = violations.map(({ detail, file, line, rule }) => `  ${file}:${line} — ${rule}: ${detail}`);
+
+	return ['❌ error: check-regexp-naming — регулярные выражения вне канона `_REGEXP`', '', ...lines, ''].join('\n');
 }
 
 /** Отступ строки: `exec` на пустой строке возвращает `null`, у неё и отступа нет.
@@ -419,12 +589,32 @@ function readDeclaration(lines, start) {
 	return picked.join('\n');
 }
 
+/**
+ * Гейт канона `_REGEXP`: печатает находки и возвращает код возврата.
+ * @param {string} [root=process.cwd()] @param {{ skippedDirs?: readonly string[] }} [options]
+ * @returns {number} */
+function runRegexpNamingCheck(root = process.cwd(), options = {}) {
+	const message = formatRegexpNamingViolations(checkRegexpNaming(root, options));
+
+	if (message) {
+		console.error(message);
+		return 1;
+	}
+
+	return 0;
+}
+
 export {
 	DEFAULT_ALLOWED_NAMES,
 	DEFAULT_FUNCTION_VERBS,
 	checkFunctionNaming,
+	checkRegexpNaming,
 	checkTemplateSuffix,
 	collectFunctionNames,
+	collectRegexpDeclarations,
 	collectSourceFiles,
+	countRegexpElements,
+	formatRegexpNamingViolations,
 	maskComments,
+	runRegexpNamingCheck,
 };

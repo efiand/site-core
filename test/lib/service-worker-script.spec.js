@@ -3,82 +3,7 @@ import { describe, test } from 'node:test';
 import { NON_CACHEABLE_DIRECTIVE_REGEXP, PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
 import { renderServiceWorkerScript } from '#core/common/lib/service-worker-script.js';
 
-const ORIGIN = 'https://aromachef.test';
-
-describe('Общее/service-worker-script', () => {
-	test('скрипт использует общий паттерн некэшируемых директив', () => {
-		assert.ok(renderServiceWorkerScript().includes(`= ${NON_CACHEABLE_DIRECTIVE_REGEXP};`));
-	});
-
-	test('HTML с private, no-store не сохраняется и каждый раз идёт в сеть', async () => {
-		const { navigate, network, store } = createWorkerHarness([
-			createResponse('admin-визит-1', PRIVATE_NO_STORE),
-			createResponse('admin-визит-2', PRIVATE_NO_STORE),
-		]);
-
-		assert.equal(await navigate('/admin'), 'admin-визит-1');
-		assert.equal(await navigate('/admin'), 'admin-визит-2');
-		assert.equal(store.size, 0);
-		assert.equal(network(), 2);
-	});
-
-	test('ответ прежней версии скрипта с no-store вытесняется из кеша', async () => {
-		const { navigate, store } = createWorkerHarness([createResponse('blog-свежий')]);
-
-		store.set(`${ORIGIN}/blog`, { body: 'залетевший-снапшот', cacheControl: PRIVATE_NO_STORE });
-
-		assert.equal(await navigate('/blog'), 'blog-свежий');
-		assert.equal(store.get(`${ORIGIN}/blog`)?.body, 'blog-свежий');
-	});
-
-	test('HTML без директивы остаётся stale-while-revalidate', async () => {
-		const { navigate, network, store } = createWorkerHarness([createResponse('рецепт-1'), createResponse('рецепт-2')]);
-
-		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
-
-		// Второй заход отдаёт кеш, обновление уходит в фон.
-		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
-		await settle();
-
-		assert.equal(network(), 2);
-		assert.equal(store.get(`${ORIGIN}/recipes/42`)?.body, 'рецепт-2');
-	});
-
-	test('ответ из сети с no-store не кладётся и при фоновом обновлении', async () => {
-		const { navigate, network, store } = createWorkerHarness([
-			createResponse('рецепт-1'),
-			createResponse('рецепт-2', PRIVATE_NO_STORE),
-		]);
-
-		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
-		await navigate('/recipes/42');
-		await settle();
-
-		assert.equal(network(), 2);
-		assert.equal(store.size, 0);
-	});
-
-	test('статика с no-cache не кладётся в cache-first', async () => {
-		const { asset, network, store } = createWorkerHarness([
-			createResponse('main-1.css', 'no-cache'),
-			createResponse('main-2.css', 'no-cache'),
-		]);
-
-		assert.equal(await asset('/bundles/main.css'), 'main-1.css');
-		assert.equal(await asset('/bundles/main.css'), 'main-2.css');
-		assert.equal(store.size, 0);
-		assert.equal(network(), 2);
-	});
-
-	test('статика с max-age сохраняется и отдаётся из кеша', async () => {
-		const { asset, network, store } = createWorkerHarness([createResponse('main.css')]);
-
-		assert.equal(await asset('/bundles/main.css'), 'main.css');
-		assert.equal(await asset('/bundles/main.css'), 'main.css');
-		assert.equal(store.get(`${ORIGIN}/bundles/main.css`)?.body, 'main.css');
-		assert.equal(network(), 1);
-	});
-});
+const ORIGIN = 'https://site.example';
 
 /**
  * Запрос как в браузере: undici не принимает `navigate` в конструкторе,
@@ -212,3 +137,78 @@ async function settle() {
 		setTimeout(resolve, 0);
 	});
 }
+
+describe('Общее/service-worker-script', () => {
+	test('скрипт использует общий паттерн некэшируемых директив', () => {
+		assert.ok(renderServiceWorkerScript().includes(`= ${NON_CACHEABLE_DIRECTIVE_REGEXP};`));
+	});
+
+	test('HTML с private, no-store не сохраняется и каждый раз идёт в сеть', async () => {
+		const { navigate, network, store } = createWorkerHarness([
+			createResponse('admin-визит-1', PRIVATE_NO_STORE),
+			createResponse('admin-визит-2', PRIVATE_NO_STORE),
+		]);
+
+		assert.equal(await navigate('/admin'), 'admin-визит-1');
+		assert.equal(await navigate('/admin'), 'admin-визит-2');
+		assert.equal(store.size, 0);
+		assert.equal(network(), 2);
+	});
+
+	test('ответ прежней версии скрипта с no-store вытесняется из кеша', async () => {
+		const { navigate, store } = createWorkerHarness([createResponse('blog-свежий')]);
+
+		store.set(`${ORIGIN}/blog`, { body: 'залетевший-снапшот', cacheControl: PRIVATE_NO_STORE });
+
+		assert.equal(await navigate('/blog'), 'blog-свежий');
+		assert.equal(store.get(`${ORIGIN}/blog`)?.body, 'blog-свежий');
+	});
+
+	test('HTML без директивы остаётся stale-while-revalidate', async () => {
+		const { navigate, network, store } = createWorkerHarness([createResponse('рецепт-1'), createResponse('рецепт-2')]);
+
+		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
+
+		// Второй заход отдаёт кеш, обновление уходит в фон.
+		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
+		await settle();
+
+		assert.equal(network(), 2);
+		assert.equal(store.get(`${ORIGIN}/recipes/42`)?.body, 'рецепт-2');
+	});
+
+	test('ответ из сети с no-store не кладётся и при фоновом обновлении', async () => {
+		const { navigate, network, store } = createWorkerHarness([
+			createResponse('рецепт-1'),
+			createResponse('рецепт-2', PRIVATE_NO_STORE),
+		]);
+
+		assert.equal(await navigate('/recipes/42'), 'рецепт-1');
+		await navigate('/recipes/42');
+		await settle();
+
+		assert.equal(network(), 2);
+		assert.equal(store.size, 0);
+	});
+
+	test('статика с no-cache не кладётся в cache-first', async () => {
+		const { asset, network, store } = createWorkerHarness([
+			createResponse('main-1.css', 'no-cache'),
+			createResponse('main-2.css', 'no-cache'),
+		]);
+
+		assert.equal(await asset('/bundles/main.css'), 'main-1.css');
+		assert.equal(await asset('/bundles/main.css'), 'main-2.css');
+		assert.equal(store.size, 0);
+		assert.equal(network(), 2);
+	});
+
+	test('статика с max-age сохраняется и отдаётся из кеша', async () => {
+		const { asset, network, store } = createWorkerHarness([createResponse('main.css')]);
+
+		assert.equal(await asset('/bundles/main.css'), 'main.css');
+		assert.equal(await asset('/bundles/main.css'), 'main.css');
+		assert.equal(store.get(`${ORIGIN}/bundles/main.css`)?.body, 'main.css');
+		assert.equal(network(), 1);
+	});
+});

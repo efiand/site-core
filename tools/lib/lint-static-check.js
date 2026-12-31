@@ -7,6 +7,8 @@ import { runCssHexCheck } from './check-css-hex.js';
 import { runCssStructureCheck } from './check-css-structure.js';
 import { runCssTextDecorationCheck } from './check-css-text-decoration.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
+import { runLangMarkerCheck } from './check-lang-markers.js';
+import { runRegexpNamingCheck } from './check-naming.js';
 import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
 import { runTypeOrderCheck } from './check-type-order.js';
 import { runTypeCheck } from './type-check.js';
@@ -24,6 +26,14 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 	runFunctionOrderCheck(cwd);
 	runConstOrderCheck(cwd);
 	runTypeOrderCheck(cwd);
+
+	if (runRegexpNamingCheck(cwd) !== 0) {
+		process.exit(1);
+	}
+
+	if (runLangMarkerCheck(cwd) !== 0) {
+		process.exit(1);
+	}
 
 	if (runRolldownWasmLockfileCheck(cwd) !== 0) {
 		process.exit(1);

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { getExpectedAlphabeticalOrder } from './compare-identifiers.js';
+import { maskLiterals } from './source-literals.js';
 
 const REFERENCE_PATH_REGEXP = /^\/\/\/ <reference path="([^"]+)"\s*\/>/u;
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
@@ -250,44 +251,21 @@ function findFirstOrderMismatch(names, expected) {
 
 /** @param {string} source @param {number} openBraceIndex */
 function findMatchingBrace(source, openBraceIndex) {
-	if (source[openBraceIndex] !== '{') {
+	// Скобки считаются по тексту, где не-код погашен: `{` внутри строки или комментария
+	// наращивал глубину, и парная скобка не находилась — тело пропускалось бы молча. Маска
+	// сохраняет длину и переводы строк, поэтому найденное смещение читается в исходнике.
+	const code = maskLiterals(source, { blankRegexps: true });
+
+	if (code[openBraceIndex] !== '{') {
 		return -1;
 	}
 
 	let depth = 0;
-	/** @type {string | null} */
-	let inString = null;
-	let isEscaped = false;
 
-	for (let index = openBraceIndex; index < source.length; index++) {
-		const character = source[index];
-
-		if (inString) {
-			if (isEscaped) {
-				isEscaped = false;
-				continue;
-			}
-
-			if (character === '\\') {
-				isEscaped = true;
-				continue;
-			}
-
-			if (character === inString) {
-				inString = null;
-			}
-
-			continue;
-		}
-
-		if (character === '"' || character === "'" || character === '`') {
-			inString = character;
-			continue;
-		}
-
-		if (character === '{') {
+	for (let index = openBraceIndex; index < code.length; index++) {
+		if (code[index] === '{') {
 			depth++;
-		} else if (character === '}') {
+		} else if (code[index] === '}') {
 			depth--;
 
 			if (depth === 0) {
@@ -303,7 +281,10 @@ function findMatchingBrace(source, openBraceIndex) {
 function findTypeBodies(source) {
 	/** @type {Array<{ bodyStart: number, typePath: string }>} */
 	const bodies = [];
-	const lines = source.split(/\r?\n/u);
+	// Объявления ищутся по тому же погашенному тексту, что и границы тел: список тел строится
+	// по коду, а не по строкам, которые могут оказаться примером типа внутри JSDoc.
+	const code = maskLiterals(source, { blankRegexps: true });
+	const lines = code.split(/\r?\n/u);
 	let offset = 0;
 
 	for (let lineIndex = 0; lineIndex < lines.length; lineIndex++) {
@@ -325,13 +306,13 @@ function findTypeBodies(source) {
 			bodyStart = offset + line.indexOf('{');
 
 			if (bodyStart !== -1) {
-				collectNestedTypeBodies(source, bodyStart, namespaceMatch[1], bodies);
+				collectNestedTypeBodies(code, bodyStart, namespaceMatch[1], bodies);
 			}
 		}
 
 		if (typePath && bodyStart !== -1) {
 			bodies.push({ bodyStart, typePath });
-			collectAnonymousTypeBodies(source, bodyStart, typePath, bodies);
+			collectAnonymousTypeBodies(code, bodyStart, typePath, bodies);
 		}
 
 		offset += line.length + 1;
@@ -401,7 +382,11 @@ function formatTypeOrderViolations(declarationViolations, memberViolations, inde
 
 /** @param {string} source @param {number} openBraceIndex */
 function getDirectMemberNames(source, openBraceIndex) {
-	const closeBraceIndex = findMatchingBrace(source, openBraceIndex);
+	// Имена читаются по тому же погашенному тексту, что и границы тела: кавычка внутри
+	// строкового литерала значения (`separator: "'"`) закрывала фантомную строку не там,
+	// и члены ниже переставали быть членами верхнего уровня.
+	const code = maskLiterals(source, { blankRegexps: true });
+	const closeBraceIndex = findMatchingBrace(code, openBraceIndex);
 
 	if (closeBraceIndex === -1) {
 		return [];
@@ -411,35 +396,9 @@ function getDirectMemberNames(source, openBraceIndex) {
 	const names = [];
 	let braceDepth = 0;
 	let parenDepth = 0;
-	/** @type {string | null} */
-	let inString = null;
-	let isEscaped = false;
 
 	for (let index = openBraceIndex; index <= closeBraceIndex; index++) {
-		const character = source[index];
-
-		if (inString) {
-			if (isEscaped) {
-				isEscaped = false;
-				continue;
-			}
-
-			if (character === '\\') {
-				isEscaped = true;
-				continue;
-			}
-
-			if (character === inString) {
-				inString = null;
-			}
-
-			continue;
-		}
-
-		if (character === '"' || character === "'" || character === '`') {
-			inString = character;
-			continue;
-		}
+		const character = code[index];
 
 		if (character === '(') {
 			parenDepth++;
@@ -470,7 +429,7 @@ function getDirectMemberNames(source, openBraceIndex) {
 			continue;
 		}
 
-		const rest = source.slice(index);
+		const rest = code.slice(index);
 		const match = rest.match(/^(\w+)\??:/u);
 
 		if (match) {
@@ -486,8 +445,11 @@ function getDirectMemberNames(source, openBraceIndex) {
 function getModuleLevelDeclarationNames(source) {
 	/** @type {string[]} */
 	const names = [];
+	// Строки объявлений читаются по погашенному тексту: `declare const` внутри комментария
+	// считался верхним объявлением и попадал в список, порядок которого проверяется.
+	const code = maskLiterals(source, { blankRegexps: true });
 
-	for (const line of source.split(/\r?\n/u)) {
+	for (const line of code.split(/\r?\n/u)) {
 		const match = line.match(TOP_LEVEL_DECLARATION_REGEXP);
 
 		if (!match) {

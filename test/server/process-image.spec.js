@@ -67,7 +67,7 @@ describe('Сервер/Process-image', () => {
 			throw new Error(`Unexpected fetch: ${href}`);
 		};
 
-		setSiteConfig({ yandexDiskAppName: 'aromachef' });
+		setSiteConfig({ yandexDiskAppName: 'site' });
 		process.env.YADISK_TOKEN = 'token';
 
 		const processImage = createImageProcessor({

@@ -36,7 +36,7 @@ describe('Общее/validate-og-markup', () => {
 	});
 
 	test('validateOgMarkup ловит отсутствие og:title', () => {
-		const report = validateOgMarkup(`<html prefix="og: http://ogp.me/ns#"><head>
+		const report = validateOgMarkup(/* html */ `<html prefix="og: http://ogp.me/ns#"><head>
 			<meta property="og:type" content="website">
 			<meta property="og:locale" content="ru_RU">
 			<meta property="og:site_name" content="example.com">
@@ -57,7 +57,7 @@ describe('Общее/validate-og-markup', () => {
 	});
 
 	test('validateOgMarkup требует article namespace для article:*', () => {
-		const report = validateOgMarkup(`<html prefix="og: http://ogp.me/ns#"><head>
+		const report = validateOgMarkup(/* html */ `<html prefix="og: http://ogp.me/ns#"><head>
 			<meta property="og:title" content="Title">
 			<meta property="og:type" content="article">
 			<meta property="og:locale" content="ru_RU">

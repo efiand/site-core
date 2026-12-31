@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { findTopLevelStatementEnd, getTopLevelFunctions } from './check-function-order.js';
 import { getExpectedAlphabeticalOrder } from './compare-identifiers.js';
+import { maskLiterals } from './source-literals.js';
 
 const MODULE_CONST_NAME_REGEXP = /^[A-Z][A-Z0-9_]*$/u;
 const SKIP_DIRS = new Set(['node_modules', 'public', 'tmp', 'vendors']);
@@ -72,14 +73,19 @@ function checkFileColocatedDtsConstOrder(filePath, root) {
 
 /** @param {string} filePath @param {string} source @returns {ConstOrderViolation | null} */
 function checkFileModuleConstFunctionPlacement(filePath, source) {
-	const constNames = collectModuleUpperSnakeConstNames(source);
-	const functions = getTopLevelFunctions(source);
+	// Границы сравниваются по одному тексту: имена констант, конец блока констант и начало
+	// функции. Каждый сканер считает скобки посимвольно, и `{}` внутри класса символов
+	// (`/[{}]/u`) раздвигала глубину там, где её нет, — файл с правильным порядком
+	// оказывался нарушенным. Литералы гасятся один раз, смещения при этом не уезжают.
+	const code = maskLiterals(source, { blankRegexps: true });
+	const constNames = collectUpperSnakeConstNames(code);
+	const functions = getTopLevelFunctions(code);
 
 	if (!constNames.length || !functions.length) {
 		return null;
 	}
 
-	const lastConstEnd = findLastModuleUpperSnakeConstStatementEnd(source);
+	const lastConstEnd = findLastUpperSnakeConstStatementEnd(code);
 
 	if (lastConstEnd === -1) {
 		return null;
@@ -156,6 +162,15 @@ function collectJsFiles(dir, root, out = []) {
 
 /** @param {string} source @returns {string[]} */
 function collectModuleUpperSnakeConstNames(source) {
+	// Сканер читает литералы посимвольно и не знает про регулярки: кавычка внутри класса
+	// символов (`/class="([^"]*)"/u`) открывала фантомную строку до следующей кавычки,
+	// и весь блок UPPER_SNAKE ниже становился невидимым.
+	return collectUpperSnakeConstNames(maskLiterals(source, { blankRegexps: true }));
+}
+
+/** Имена модульных UPPER_SNAKE-констант по тексту, в котором литералы уже погашены.
+ * @param {string} code @returns {string[]} */
+function collectUpperSnakeConstNames(code) {
 	/** @type {string[]} */
 	const names = [];
 	let lineStart = 0;
@@ -164,12 +179,12 @@ function collectModuleUpperSnakeConstNames(source) {
 	let inString = null;
 	let isEscaped = false;
 
-	for (let index = 0; index <= source.length; index++) {
-		const character = source[index];
+	for (let index = 0; index <= code.length; index++) {
+		const character = code[index];
 
-		if (index === source.length || character === '\n') {
+		if (index === code.length || character === '\n') {
 			if (!inString && depth === 0) {
-				const line = source.slice(lineStart, index);
+				const line = code.slice(lineStart, index);
 				const match = line.match(/^(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=/u);
 
 				if (match) {
@@ -228,6 +243,12 @@ function findFirstOrderMismatch(names, expected) {
 
 /** @param {string} source @returns {number} */
 function findLastModuleUpperSnakeConstStatementEnd(source) {
+	return findLastUpperSnakeConstStatementEnd(maskLiterals(source, { blankRegexps: true }));
+}
+
+/** Конец последней модульной UPPER_SNAKE-константы по тексту, в котором литералы погашены.
+ * @param {string} code @returns {number} */
+function findLastUpperSnakeConstStatementEnd(code) {
 	let lastConstEnd = -1;
 	let lineStart = 0;
 	let depth = 0;
@@ -235,16 +256,16 @@ function findLastModuleUpperSnakeConstStatementEnd(source) {
 	let inString = null;
 	let isEscaped = false;
 
-	for (let index = 0; index <= source.length; index++) {
-		const character = index < source.length ? source[index] : '\n';
+	for (let index = 0; index <= code.length; index++) {
+		const character = index < code.length ? code[index] : '\n';
 
-		if (index === source.length || character === '\n') {
+		if (index === code.length || character === '\n') {
 			if (!inString && depth === 0) {
-				const line = source.slice(lineStart, index);
+				const line = code.slice(lineStart, index);
 				const match = line.match(/^(?:export\s+)?const\s+([A-Z][A-Z0-9_]*)\s*=/u);
 
 				if (match) {
-					const statementEnd = findTopLevelStatementEnd(source, lineStart, source.length);
+					const statementEnd = findTopLevelStatementEnd(code, lineStart, code.length);
 
 					if (statementEnd !== -1) {
 						lastConstEnd = statementEnd;
