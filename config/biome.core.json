@@ -69,8 +69,7 @@
 			"suspicious": {
 				"noConsole": {
 					"fix": "none",
-					"level": "error",
-					"options": { "allow": ["assert", "error", "info", "warn"] }
+					"level": "error"
 				},
 				"noGlobalIsNan": "error",
 				"noUntrustedLicenses": "off",
@@ -98,6 +97,20 @@
 					"style": {
 						"noDefaultExport": "off",
 						"useExportsLast": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["common/lib/log.js", "test/**", "tools/**"],
+			"linter": {
+				"rules": {
+					"suspicious": {
+						"noConsole": {
+							"fix": "none",
+							"level": "error",
+							"options": { "allow": ["assert", "error", "info", "warn"] }
+						}
 					}
 				}
 			}

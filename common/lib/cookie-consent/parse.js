@@ -1,3 +1,5 @@
+/// <reference path="../../../types/index.d.ts" />
+
 import { COOKIE_CONSENT_VALUE_ACCEPTED, COOKIE_CONSENT_VALUE_REJECTED } from '#core/common/constants/cookie-consent.js';
 
 /** @type {(cookieHeader: string, cookieName: string) => boolean} */

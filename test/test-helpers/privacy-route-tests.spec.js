@@ -3,7 +3,7 @@ import { describe, test } from 'node:test';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { assertPrivacyPolicyPage } from '#core/test-helpers/privacy-route-tests.js';
 
-describe('Test-helpers/privacy-route-tests', () => {
+describe('Тест-хелперы/privacy-route-tests', () => {
 	test('assertPrivacyPolicyPage проверяет базовый набор', () => {
 		setSiteConfig({ email: 'operator@example.com' });
 

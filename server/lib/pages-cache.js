@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {Record<string, PageCache>} */
 let cache = {};
 

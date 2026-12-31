@@ -1,3 +1,5 @@
+/// <reference path="../types/index.d.ts" />
+
 /** @type {(overrides?: Partial<RouteParams>) => RouteParams} */
 function createRouteParams(overrides = {}) {
 	return {

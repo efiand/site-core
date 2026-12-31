@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { createReadStream } from 'node:fs';
 import { access } from 'node:fs/promises';
 import path from 'node:path';

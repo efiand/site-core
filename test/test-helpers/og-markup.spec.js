@@ -22,7 +22,7 @@ const validWebsiteHtml = /* html */ `<!DOCTYPE html>
 <body></body>
 </html>`;
 
-describe('Хелперы/og-markup', () => {
+describe('Тест-хелперы/og-markup', () => {
 	test('assertSingleOgType проходит для одного значения', () => {
 		assert.doesNotThrow(() => {
 			assertSingleOgType(sampleHtml, 'article');

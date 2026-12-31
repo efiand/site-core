@@ -11,7 +11,7 @@ const PNG_1X1 = Buffer.from(
 	'base64',
 );
 
-describe('Сервер/Process-image', () => {
+describe('Сервер/process-image', () => {
 	/** @type {string} */
 	let tempRoot;
 	/** @type {typeof fetch | undefined} */

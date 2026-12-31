@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 import { renderPageAssets } from '#core/common/templates/page-assets.js';
 import { getCss, getJs } from '#core/server/lib/inline-bundle.js';

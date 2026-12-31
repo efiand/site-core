@@ -10,6 +10,7 @@ import { runFunctionOrderCheck } from './check-function-order.js';
 import { runLangMarkerCheck } from './check-lang-markers.js';
 import { runRegexpNamingCheck } from './check-naming.js';
 import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
+import { runSuiteLanguageCheck } from './check-suite-language.js';
 import { runTypeOrderCheck } from './check-type-order.js';
 import { runTypeCheck } from './type-check.js';
 
@@ -32,6 +33,10 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 	}
 
 	if (runLangMarkerCheck(cwd) !== 0) {
+		process.exit(1);
+	}
+
+	if (runSuiteLanguageCheck(cwd) !== 0) {
 		process.exit(1);
 	}
 

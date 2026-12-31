@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { createServer } from 'node:http';
 import { log } from '#core/common/lib/log.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';

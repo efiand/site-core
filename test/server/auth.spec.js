@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { hash } from 'bcrypt-ts';

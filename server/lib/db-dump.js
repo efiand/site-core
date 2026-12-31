@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { processDb } from '#core/server/lib/db.js';
 import { createEntityDump } from '#core/server/lib/db-dump-entity.js';
 import { upload } from '#core/server/lib/yandex-disk.js';

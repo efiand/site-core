@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {ComponentInitiator} */
 function initSelectMenu(element) {
 	const { endpoint = '' } = element.dataset;

@@ -1,26 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
-import { getSiteConfig, setSiteConfig } from '#core/common/lib/site-config.js';
+import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { renderDocumentTitle } from '#core/common/templates/document-title.js';
-
-describe('Общее/site-config', () => {
-	beforeEach(() => {
-		setSiteConfig({ projectTitle: 'example' });
-	});
-
-	afterEach(() => {
-		setSiteConfig({ projectTitle: '' });
-	});
-
-	test('getSiteConfig возвращает текущее состояние', () => {
-		assert.strictEqual(getSiteConfig().projectTitle, 'example');
-	});
-
-	test('setSiteConfig подмешивает частичное состояние', () => {
-		setSiteConfig({ projectTitle: 'host' });
-		assert.strictEqual(getSiteConfig().projectTitle, 'host');
-	});
-});
 
 describe('Общее/document-title', () => {
 	beforeEach(() => {

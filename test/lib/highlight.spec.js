@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { highlight } from '#core/common/lib/highlight.js';
 
-describe('Общее/Highlight', () => {
+describe('Общее/highlight', () => {
 	test('оборачивает совпадения в mark', () => {
 		assert.equal(highlight('лимон и лайм', 'лим'), '<mark>лим</mark>он и лайм');
 	});

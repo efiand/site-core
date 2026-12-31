@@ -1,3 +1,6 @@
+/** Обработчик, который возвращает `createImageProcessor`. */
+type ImageProcessor = (rawImage: import('sharp').SharpInput, name: string, dir?: string) => Promise<void>;
+
 type ImageProcessorOptions = {
 	projectRoot?: string;
 	resolveOutputPath: (dir: string, outputName: string, ext: 'avif' | 'webp') => string;

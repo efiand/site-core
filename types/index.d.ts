@@ -26,3 +26,4 @@
 /// <reference path="./tools.d.ts" />
 /// <reference path="./url.d.ts" />
 /// <reference path="./view.d.ts" />
+/// <reference path="./virtual-clock.d.ts" />

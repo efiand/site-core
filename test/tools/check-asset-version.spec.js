@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -10,7 +12,7 @@ import {
 	parseVersionRegistry,
 	readCommittedRegistry,
 } from '../../tools/lib/check-asset-version.js';
-import { createHostRegistryRepo } from '../_fixtures/host-registry-repo.js';
+import { createHostRegistryRepo } from '../fixtures/host-registry-repo.js';
 
 describe('Инструменты/check-asset-version', () => {
 	/** @type {string[]} */

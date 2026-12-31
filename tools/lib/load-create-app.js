@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { closeDbPool } from '#core/server/lib/db.js';

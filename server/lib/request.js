@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import formidable from 'formidable';
 
 const FORMIDABLE_OPTIONS = {

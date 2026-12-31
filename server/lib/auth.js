@@ -1,4 +1,5 @@
 /// <reference path="./auth.d.ts" />
+/// <reference path="../../types/index.d.ts" />
 
 import { compare } from 'bcrypt-ts';
 import { getCookies } from '#core/server/lib/cookies.js';

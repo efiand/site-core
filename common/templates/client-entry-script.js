@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -47,7 +49,7 @@ describe('Инструменты/check-rolldown-wasm-lockfile', () => {
 		return hostRoot;
 	}
 
-	test('getRolldownWasmLockfileIssues без wasm-обёрты в lockfile не находит проблем', () => {
+	test('getRolldownWasmLockfileIssues без wasm-обёртки в lockfile не находит проблем', () => {
 		assert.deepEqual(
 			getRolldownWasmLockfileIssues({ packages: { 'node_modules/rolldown': { version: '1.2.3' } } }),
 			[],

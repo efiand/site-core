@@ -62,6 +62,7 @@ const DEFAULT_ALLOWED_NAMES = [
  */
 const DEFAULT_FUNCTION_VERBS = [
 	'add',
+	'advance',
 	'append',
 	'apply',
 	'assert',
@@ -139,6 +140,7 @@ const DEFAULT_FUNCTION_VERBS = [
 	'replace',
 	'report',
 	'require',
+	'reschedule',
 	'reset',
 	'resize',
 	'resolve',

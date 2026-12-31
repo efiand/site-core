@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {ComponentInitiator} */
 function initSubmitter(element) {
 	element.closest('form')?.addEventListener('submit', () => {

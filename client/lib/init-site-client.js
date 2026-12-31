@@ -2,6 +2,7 @@
 
 import { initCookieConsent } from '#core/client/lib/cookie-consent/init.js';
 import { COOKIE_CONSENT_BANNER_CLASS } from '#core/common/constants/cookie-consent.js';
+import { log } from '#core/common/lib/log.js';
 
 const BANNER_SELECTOR = `.${COOKIE_CONSENT_BANNER_CLASS}`;
 
@@ -41,7 +42,7 @@ function registerServiceWorker() {
 
 /** @type {(error: unknown) => void} */
 function reportServiceWorkerError(error) {
-	console.warn('Service Worker не зарегистрирован.', error);
+	log.warn('Service Worker не зарегистрирован.', error);
 }
 
 export { initSiteClient };

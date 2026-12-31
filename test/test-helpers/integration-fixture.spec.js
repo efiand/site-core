@@ -3,7 +3,7 @@ import { afterEach, describe, test } from 'node:test';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { getIntegrationBuildPages } from '#core/test-helpers/integration-fixture.js';
 
-describe('Хелперы/integration-fixture', () => {
+describe('Тест-хелперы/integration-fixture', () => {
 	afterEach(() => {
 		setSiteConfig({ publicPages: [], routes: {} });
 	});

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { COOKIE_CONSENT_BANNER_CLASS, COOKIE_CONSENT_COOKIE_NAME } from '#core/common/constants/cookie-consent.js';
 import { buildAssetQuery } from '#core/common/lib/asset-version.js';
 import { resolveCookieConsentShowDelay } from '#core/common/lib/cookie-consent/show-delay.js';

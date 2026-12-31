@@ -14,7 +14,7 @@ function createMockServer() {
 	});
 }
 
-describe('tools/build-static-pages', () => {
+describe('Инструменты/build-static-pages', () => {
 	/** @type {string} */
 	let tempRoot;
 	/** @type {string} */

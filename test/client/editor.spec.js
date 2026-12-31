@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import { afterEach, describe, test } from 'node:test';
 import { createEditorInit } from '#core/client/components/editor.js';

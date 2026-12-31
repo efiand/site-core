@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';

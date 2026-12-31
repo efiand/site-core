@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';

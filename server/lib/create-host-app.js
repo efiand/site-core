@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { closeDbPool } from '#core/server/lib/db.js';
 import { createDevMiddleware } from '#core/server/lib/dev-middleware.js';
 import { closeApp as closeHttpServer, createHttpServer, getAppHost, waitForApp } from '#core/server/lib/http-server.js';

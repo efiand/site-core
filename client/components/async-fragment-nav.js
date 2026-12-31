@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { trackPageView } from '#core/client/lib/init-yandex-metrika.js';
 
 /** @type {Record<string, string>} */

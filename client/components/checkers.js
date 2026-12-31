@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { openModal } from '#core/client/components/modal.js';
 
 /** @type {ComponentInitiator} */

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { collectCssFiles } from './collect-css-files.js';

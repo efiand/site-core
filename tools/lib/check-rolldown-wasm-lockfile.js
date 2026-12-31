@@ -10,7 +10,7 @@ import path from 'node:path';
 // заявленные в её `dependencies` подпакеты (`@emnapi/*`, `@napi-rs/wasm-runtime`,
 // `@tybys/wasm-util` — набор зависит от версии rolldown) — нет. Тогда `npm ci` падает
 // ещё до postinstall (`EUSAGE … Missing: @emnapi/core@… from lock file`), а отсутствие
-// всей обёрты — нормально (на не-wasm ОС она не ставится). На `rolldown` ≥ 1.5 обёрта
+// всей обёртки — нормально (на не-wasm ОС она не ставится). На `rolldown` ≥ 1.5 обёртка
 // зависит лишь от `@oxc-project/types`, поэтому проверка — страховка против связок
 // npm/rolldown, где поддерево всё ещё вырезается.
 //

@@ -1,3 +1,5 @@
+/// <reference path="../types/index.d.ts" />
+
 import { Window } from 'happy-dom';
 
 /**

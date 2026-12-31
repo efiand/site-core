@@ -157,6 +157,19 @@ type SourceBlock = {
 	text: string;
 };
 
+/** Одна находка языка заголовков: `describe`/`test` с заголовком без кириллицы. */
+type SuiteLanguageViolation = {
+	/** Вызов, чей заголовок нашли: `describe`, `it` или `test`. */
+	call: string;
+	detail: string;
+	file: string;
+	line: number;
+	/** `title-language`. */
+	rule: string;
+	/** Заголовок, как он записан в исходнике. */
+	title: string;
+};
+
 type TypeMemberOrderViolation = {
 	expected: string[];
 	file: string;

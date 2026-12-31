@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 const DASH_SIDE = 10;
 
 /**

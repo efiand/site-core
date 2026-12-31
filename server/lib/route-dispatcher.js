@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { PRIVATE_NO_STORE } from '#core/common/constants/cache-control.js';
 import { log } from '#core/common/lib/log.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { extractVariant, resizeVariant } from '#core/server/lib/process-image-helpers.js';
 
-describe('Сервер/Process-image helpers', () => {
+describe('Сервер/process-image-helpers', () => {
 	test('resizeVariant возвращает variant с resize', () => {
 		const variant = resizeVariant('photo@1x', 384);
 

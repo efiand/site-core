@@ -6,7 +6,7 @@ import { getCss, getJs } from '#core/server/lib/inline-bundle.js';
 
 const fixtureRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '../fixtures/inline-host');
 
-describe('Сервер/Inline-bundle', () => {
+describe('Сервер/inline-bundle', () => {
 	test('getCss обрабатывает CSS entry через postcss.config хоста', async () => {
 		const css = await getCss('main.css', { cwd: fixtureRoot });
 

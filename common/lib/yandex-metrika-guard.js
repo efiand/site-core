@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { isExcludedCookieConsentPath } from '#core/common/lib/cookie-consent/excluded-path.js';
 import { getSiteConfig } from '#core/common/lib/site-config.js';
 

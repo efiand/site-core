@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { renderFormLabel } from '#core/common/templates/form-label.js';
 
 /** @type {(item: DbItem, selectedValues?: (number | string)[]) => string} */

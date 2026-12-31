@@ -1,3 +1,5 @@
+/// <reference path="../../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import { initCookieConsent } from '#core/client/lib/cookie-consent/init.js';
@@ -5,12 +7,16 @@ import { readConsent } from '#core/client/lib/cookie-consent/storage.js';
 import { COOKIE_CONSENT_COOKIE_NAME, COOKIE_CONSENT_VALUE_ACCEPTED } from '#core/common/constants/cookie-consent.js';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
+import { installVirtualClock } from '#core/test-helpers/virtual-clock.js';
 
 /** @type {Map<string, string>} */
 let cookies = new Map();
 
 /** @type {unknown[][]} */
 let ymCalls = [];
+
+/** @type {VirtualClock | undefined} */
+let virtualClock;
 
 /**
  * Клик по элементу страницы: `querySelector` отдаёт `Element`, у которого нет `click`.
@@ -24,7 +30,9 @@ function clickDomElement(selector) {
 
 /** @type {(delayMs?: number) => Promise<void>} */
 async function flushMetrikaInit(delayMs = 0) {
-	await new Promise((resolve) => setTimeout(resolve, delayMs));
+	virtualClock?.advance(delayMs);
+	// Резерв баннера и `Promise` загрузчика живут на настоящем тике очереди — даём им один.
+	await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /** @type {(method: string) => unknown[][]} */
@@ -106,6 +114,9 @@ describe('Клиент/cookie-consent/init', () => {
 		globalThis.getComputedStyle = window.getComputedStyle.bind(window);
 		installCookieMock();
 		installYmRecorder();
+		// Показ баннера и init счётчика идут через виртуальные часы: порядок двух
+		// настоящих таймеров плывёт от паузы между их постановками.
+		virtualClock = installVirtualClock(window);
 		document.body.innerHTML = /* html */ `
 			<div class="cookie-consent">
 				<button type="button" data-cookie-consent-accept>Принять</button>
@@ -144,7 +155,7 @@ describe('Клиент/cookie-consent/init', () => {
 
 		assert.equal(getYmCallsByMethod('init').length, 0);
 
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		assert.equal(globalThis.document.querySelectorAll('script[src*="mc.yandex.ru"]').length, 1);
 		assert.equal(getYmCallsByMethod('init').length, 1);
@@ -153,7 +164,7 @@ describe('Клиент/cookie-consent/init', () => {
 
 	test('accept расширяет Metrika до full', async () => {
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		clickDomElement('[data-cookie-consent-accept]');
 		await flushMetrikaInit(0);
@@ -182,14 +193,16 @@ describe('Клиент/cookie-consent/init', () => {
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 
-		await new Promise((resolve) => setTimeout(resolve, 120));
+		await flushMetrikaInit(99);
+		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), 'до срока баннер скрыт');
 
+		await flushMetrikaInit(1);
 		assert.equal(document.querySelector('.cookie-consent')?.hasAttribute('hidden'), false);
 	});
 
 	test('reject при basic Metrika остаётся в basic без destruct', async () => {
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		clickDomElement('[data-cookie-consent-reject]');
 		await flushMetrikaInit(0);
@@ -202,7 +215,7 @@ describe('Клиент/cookie-consent/init', () => {
 
 	test('reject после accept сужает Metrika обратно до basic', async () => {
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		clickDomElement('[data-cookie-consent-accept]');
 		await flushMetrikaInit(0);
@@ -219,7 +232,7 @@ describe('Клиент/cookie-consent/init', () => {
 
 	test('reopen настроек не меняет Metrika до клика accept/reject', async () => {
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		clickDomElement('[data-cookie-consent-accept]');
 		await flushMetrikaInit(0);
@@ -266,7 +279,7 @@ describe('Клиент/cookie-consent/init', () => {
 		document.cookie = `${COOKIE_CONSENT_COOKIE_NAME}=${COOKIE_CONSENT_VALUE_ACCEPTED}`;
 
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		assert.equal(getYmCallsByMethod('init').length, 1);
 		assert.equal(getYmInitOptions().webvisor, true);
@@ -302,7 +315,7 @@ describe('Клиент/cookie-consent/init', () => {
 		});
 
 		initCookieConsent();
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 
 		assert.ok(document.querySelector('.cookie-consent')?.hasAttribute('hidden'));
 		assert.equal(getYmCallsByMethod('init').length, 1);

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 

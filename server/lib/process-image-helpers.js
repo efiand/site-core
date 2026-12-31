@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {(outputName: string, region: { height: number; left: number; top: number; width: number }) => ImageVariant} */
 function extractVariant(outputName, region) {
 	return {

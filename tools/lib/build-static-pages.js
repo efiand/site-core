@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { renderCookieConsentScriptSource } from '#core/common/lib/cookie-consent/script.js';

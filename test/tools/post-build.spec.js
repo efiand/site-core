@@ -6,7 +6,7 @@ import { after, before, describe, test } from 'node:test';
 
 import { runPostBuild } from '../../tools/lib/post-build.js';
 
-describe('tools/post-build', () => {
+describe('Инструменты/post-build', () => {
 	/** @type {string} */
 	let tempRoot;
 

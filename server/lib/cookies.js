@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {(res: RouteResponse, name: string, path?: string) => void} */
 function deleteCookie(res, name, path = '/') {
 	setCookie(res, { maxAge: 0, name, path, value: '' });

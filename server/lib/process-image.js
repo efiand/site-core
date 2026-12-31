@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -16,7 +18,7 @@ const ENCODINGS = [
 
 const WEBP_OPTIONS = { chromaSubsampling: '4:2:0', effort: 4, quality: 75 };
 
-/** @type {(options: ImageProcessorOptions) => (rawImage: import('sharp').SharpInput, name: string, dir?: string) => Promise<void>} */
+/** @type {(options: ImageProcessorOptions) => ImageProcessor} */
 function createImageProcessor({ projectRoot = process.cwd(), resolveOutputPath, resolveVariants }) {
 	return async function processImage(rawImage, name, dir = '') {
 		const source = sharp(rawImage);

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {(dict: Record<string, ComponentInitiator>) => void} */
 function initComponents(dict) {
 	for (const [name, initComponent] of Object.entries(dict)) {

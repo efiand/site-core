@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import * as mysql from 'mysql2/promise';
 import { log } from '#core/common/lib/log.js';
 

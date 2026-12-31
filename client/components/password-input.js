@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 /** @type {ComponentInitiator} */
 function initPasswordInput(element) {
 	const buttonElement = /** @type {HTMLButtonElement} */ (element.querySelector('button'));

@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 const PREVIEW_IMAGE_VAR = '--preview-image';
 
 /** @type {ComponentInitiator} */

@@ -4,7 +4,7 @@ type SiteCoreGitPin = {
 	tag: string;
 };
 
-/** Запись `packages` lockfileVersion 3 про wasm-обёрту rolldown и её подпакеты. */
+/** Запись `packages` lockfileVersion 3 про wasm-обёртку rolldown и её подпакеты. */
 type WasmLockEntry = {
 	dependencies?: Record<string, string>;
 	version?: string;

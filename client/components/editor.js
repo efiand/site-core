@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import { debounce } from '#core/client/lib/debounce.js';
 import { loadScript } from '#core/client/lib/load-script.js';
 import { sanitizeHTML } from '#core/client/lib/sanitize-html.js';

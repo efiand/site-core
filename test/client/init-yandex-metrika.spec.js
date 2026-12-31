@@ -1,3 +1,5 @@
+/// <reference path="../../types/index.d.ts" />
+
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 import {
@@ -10,15 +12,21 @@ import {
 } from '#core/client/lib/init-yandex-metrika.js';
 import { getSiteConfig, setSiteConfig } from '#core/common/lib/site-config.js';
 import { setupDomFixture, teardownDomFixture } from '#core/test-helpers/dom-fixture.js';
+import { installVirtualClock } from '#core/test-helpers/virtual-clock.js';
 
 const COUNTER_ID = 99938263;
 
 /** @type {unknown[][]} */
 let ymCalls = [];
 
+/** @type {VirtualClock | undefined} */
+let virtualClock;
+
 /** @type {(delayMs?: number) => Promise<void>} */
 async function flushMetrikaInit(delayMs = 0) {
-	await new Promise((resolve) => setTimeout(resolve, delayMs));
+	virtualClock?.advance(delayMs);
+	// `loadScript` отдаёт `Promise` — его микрозадачи доживают настоящим тиком.
+	await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /** @type {(method: string) => unknown[][]} */
@@ -49,7 +57,7 @@ function installYmRecorder() {
 
 describe('Клиент/init-yandex-metrika', () => {
 	beforeEach(() => {
-		setupDomFixture({
+		const window = setupDomFixture({
 			settings: {
 				disableJavaScriptFileLoading: true,
 				handleDisabledFileLoadingAsSuccess: true,
@@ -57,6 +65,9 @@ describe('Клиент/init-yandex-metrika', () => {
 		});
 		setSiteConfig({ yandexMetrikaId: COUNTER_ID });
 		installYmRecorder();
+		// Таймер окна идёт через виртуальные часы: порядок двух настоящих
+		// таймеров плывёт от паузы между их постановками.
+		virtualClock = installVirtualClock(window);
 	});
 
 	afterEach(() => {
@@ -166,21 +177,23 @@ describe('Клиент/init-yandex-metrika', () => {
 	test('delayMs откладывает init до истечения таймера', async () => {
 		initYandexMetrika({ delayMs: 50, mode: YANDEX_METRIKA_MODE_BASIC });
 
+		assert.deepEqual(virtualClock?.readPendingDelays(), [50]);
 		assert.equal(getYmCallsByMethod('init').length, 0);
 
-		await flushMetrikaInit(40);
+		await flushMetrikaInit(49);
 		assert.equal(getYmCallsByMethod('init').length, 0);
 
-		await flushMetrikaInit(15);
+		await flushMetrikaInit(1);
 		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 
 	test('delayMs по умолчанию откладывает init', async () => {
 		initYandexMetrika({ mode: YANDEX_METRIKA_MODE_BASIC });
 
+		assert.deepEqual(virtualClock?.readPendingDelays(), [3000]);
 		assert.equal(getYmCallsByMethod('init').length, 0);
 
-		await flushMetrikaInit(3001);
+		await flushMetrikaInit(3000);
 		assert.equal(getYmCallsByMethod('init').length, 1);
 	});
 

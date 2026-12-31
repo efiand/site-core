@@ -4,7 +4,7 @@ import { renderFormErrors } from '#core/common/templates/form-errors.js';
 import { renderSelect } from '#core/common/templates/select.js';
 import { renderTextarea } from '#core/common/templates/textarea.js';
 
-describe('Общее/Form templates', () => {
+describe('Общее/form-templates', () => {
 	test('renderSelect рендерит required label и options', () => {
 		const markup = renderSelect({
 			isRequired: true,

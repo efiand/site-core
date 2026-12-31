@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, describe, mock, test } from 'node:test';
 import { shuffleArray } from '#core/common/lib/shuffle-array.js';
 
-describe('Общее/Shuffle-array', () => {
+describe('Общее/shuffle-array', () => {
 	after(() => {
 		mock.restoreAll();
 	});

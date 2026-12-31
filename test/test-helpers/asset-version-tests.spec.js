@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, describe, test } from 'node:test';
 import { collectAssetVersionViolations, registerAssetVersionTests } from '#core/test-helpers/asset-version-tests.js';
-import { createHostRegistryRepo } from '../_fixtures/host-registry-repo.js';
+import { createHostRegistryRepo } from '../fixtures/host-registry-repo.js';
 
 const cleanRepo = createHostRegistryRepo({
 	committed: { CSS: 1, JS: 1 },

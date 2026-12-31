@@ -218,7 +218,9 @@ function matchPathSegments(fileSegments, patternSegments) {
 	}
 
 	if (head === '**') {
-		return rest.length === 0 || fileSegments.some((_, index) => matchPathSegments(fileSegments.slice(index), rest));
+		return (
+			rest.length === 0 || fileSegments.some((_segment, index) => matchPathSegments(fileSegments.slice(index), rest))
+		);
 	}
 
 	return (
