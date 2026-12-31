@@ -4,27 +4,27 @@ import { quoteText } from '#core/common/lib/quote-text.js';
 
 describe('Общее/quote-text', () => {
 	test('текст без кавычек обрамляется ёлочками', () => {
-		assert.strictEqual(quoteText('Лжекорифеям'), '«Лжекорифеям»');
-		assert.strictEqual(quoteText('Какая красивая осень!'), '«Какая красивая осень!»');
+		assert.strictEqual(quoteText('Подорожник'), '«Подорожник»');
+		assert.strictEqual(quoteText('Какая длинная зима!'), '«Какая длинная зима!»');
 	});
 
 	test('концевые знаки остаются внутри кавычек', () => {
-		assert.strictEqual(quoteText('Закружились листья над рекою…'), '«Закружились листья над рекою…»');
+		assert.strictEqual(quoteText('Опустился туман над лугом…'), '«Опустился туман над лугом…»');
 	});
 
 	test('уже обрамлённый текст не кавычится повторно', () => {
-		assert.strictEqual(quoteText('«Времена года»'), '«Времена года»');
+		assert.strictEqual(quoteText('«Утро в поле»'), '«Утро в поле»');
 		assert.strictEqual(quoteText('“Latenz”'), '“Latenz”');
-		assert.strictEqual(quoteText('"Сорок сороков"'), '"Сорок сороков"');
+		assert.strictEqual(quoteText('"Двенадцать мостов"'), '"Двенадцать мостов"');
 	});
 
 	test('кавычки внутри строки не считаются обрамлением', () => {
-		assert.strictEqual(quoteText('Песня "Осенняя"'), '«Песня "Осенняя"»');
+		assert.strictEqual(quoteText('Цикл "Утро в поле"'), '«Цикл "Утро в поле"»');
 	});
 
 	test('пробелы по краю снимаются перед обрамлением', () => {
-		assert.strictEqual(quoteText('  Осень  '), '«Осень»');
-		assert.strictEqual(quoteText('  «Осень»  '), '«Осень»');
+		assert.strictEqual(quoteText('  Овраг  '), '«Овраг»');
+		assert.strictEqual(quoteText('  «Овраг»  '), '«Овраг»');
 	});
 
 	test('пустой текст остаётся пустым', () => {

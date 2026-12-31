@@ -53,7 +53,7 @@ describe('Сервер/db', () => {
 			assert.equal(Object.hasOwn(options, 'ssl'), false);
 			assert.equal(Object.hasOwn(options, 'allowPublicKeyRetrieval'), false);
 			assert.equal(Object.hasOwn(options, 'serverPublicKey'), false);
-			// Ядровые ограничения не зависят от окружения: пул остаётся маленьким и ждущим.
+			// Ограничения ядра не зависят от окружения: пул остаётся маленьким и ждущим.
 			assert.equal(options.connectionLimit, 5);
 			assert.equal(options.idleTimeout, 120000);
 			assert.equal(options.maxIdle, 2);

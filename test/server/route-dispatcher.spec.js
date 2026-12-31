@@ -75,9 +75,9 @@ describe('Сервер/Маршрутизация', () => {
 		};
 
 		assert.deepStrictEqual(resolveRoute('/order', routes), { id: Number.NaN, params: {}, routeKey: '/order' });
-		assert.deepStrictEqual(resolveRoute('/poem/prekrasnaya-pora', routes), {
+		assert.deepStrictEqual(resolveRoute('/poem/dlinny-vecher', routes), {
 			id: Number.NaN,
-			params: { slug: 'prekrasnaya-pora' },
+			params: { slug: 'dlinny-vecher' },
 			routeKey: '/poem/:slug',
 		});
 		assert.deepStrictEqual(resolveRoute('/recipes/42', routes), { id: 42, params: {}, routeKey: '/recipes/:id' });
@@ -109,13 +109,13 @@ describe('Сервер/Маршрутизация', () => {
 			renderPage: async (page) => page.pageTemplate ?? '',
 		});
 
-		const { getBody, req, res, waitEnd } = createMockResponse('GET', '/poem/prekrasnaya-pora');
+		const { getBody, req, res, waitEnd } = createMockResponse('GET', '/poem/dlinny-vecher');
 		await dispatch(req, res);
 		await waitEnd();
 
 		assert.equal(res.statusCode, 200);
-		assert.equal(getBody(), 'slug:prekrasnaya-pora');
-		assert.deepStrictEqual(seenSlugs, ['prekrasnaya-pora']);
+		assert.equal(getBody(), 'slug:dlinny-vecher');
+		assert.deepStrictEqual(seenSlugs, ['dlinny-vecher']);
 	});
 
 	test('resolvePathnamePrefix снимает префикс зеркала', () => {

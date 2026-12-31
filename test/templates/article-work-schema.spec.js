@@ -22,7 +22,7 @@ describe('Общее/article-work-schema', () => {
 		});
 
 		const markup = renderArticleHead({
-			articleSeries: [{ id: 'poem', title: 'Стихотворения' }],
+			articleSeries: [{ id: 'poem', title: 'Полдень' }],
 			pathname: '/',
 		});
 		const match = markup.match(/<script type="application\/ld\+json">(.+)<\/script>/s);
@@ -42,12 +42,12 @@ describe('Общее/article-work-schema', () => {
 		const markup = renderArticleHead({
 			articleWork: {
 				bookSlug: 'poem',
-				bookTitle: 'Стихотворения',
+				bookTitle: 'Полдень',
 				createdTime: '2003-04-19',
 			},
 			pathname: '/poem/1',
 			publishedTime: '2026-06-14T12:00:00.000Z',
-			title: 'Прекрасная пора',
+			title: 'Северный ветер',
 		});
 		const match = markup.match(/<script type="application\/ld\+json">(.+)<\/script>/s);
 		const schema = JSON.parse(match?.[1] ?? '{}');
@@ -73,7 +73,7 @@ describe('Общее/article-work-schema', () => {
 		const markup = renderArticleHead({
 			articleWork: {
 				bookSlug: 'poem',
-				bookTitle: 'Стихотворения',
+				bookTitle: 'Полдень',
 				createdTime: '',
 			},
 			pathname: '/poem/1',
@@ -103,14 +103,14 @@ describe('Общее/article-work-schema', () => {
 		for (const [createdPrecision, expected] of cases) {
 			const markup = renderArticleHead({
 				articleWork: {
-					bookSlug: 'lirika',
-					bookTitle: 'Лирика',
+					bookSlug: 'sbornik',
+					bookTitle: 'Полдень',
 					createdPrecision,
 					createdTime: '1959-01-01',
 				},
-				pathname: '/lirika/ya-lyublyu-horoshego',
+				pathname: '/sbornik/pervoe-stikhotvorenie',
 				publishedTime: '2026-06-14T12:00:00.000Z',
-				title: 'Я люблю хорошего',
+				title: 'Первое стихотворение',
 			});
 			const match = markup.match(/<script type="application\/ld\+json">(.+)<\/script>/s);
 			const schema = JSON.parse(match?.[1] ?? '{}');

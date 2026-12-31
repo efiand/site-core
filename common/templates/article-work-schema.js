@@ -94,7 +94,7 @@ function renderArticleHomeHead(series) {
  * ничего не утверждает.
  *
  * Поле называется `bookSlug`, а не `bookId`: в `@id` серии попадает слаг сборника — тот же,
- * что хост кладёт в `ArticleSeriesItem.id` главной (`/lirika` → `/#lirika`).
+ * что хост кладёт в `ArticleSeriesItem.id` главной (`/sbornik` → `/#sbornik`).
  *
  * @type {(work: ArticleWorkMeta, pathname: string, publishedTime: string | undefined, title: string) => string}
  */

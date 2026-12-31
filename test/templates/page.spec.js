@@ -94,13 +94,13 @@ describe('Общее/Страница', () => {
 		});
 
 		const html = await renderPage({
-			heading: 'Стихотворения',
+			heading: 'Полдень',
 			pageTemplate: '',
 			pathname: '/poem/1',
-			title: 'Прекрасная пора',
+			title: 'Северный ветер',
 		});
 
-		assert.match(html, /<title>Прекрасная пора \| Стихотворения \| example<\/title>/);
+		assert.match(html, /<title>Северный ветер \| Полдень \| example<\/title>/);
 	});
 
 	test('createRenderPage использует documentTitle из LayoutData и добавляет суффикс', async () => {
@@ -110,15 +110,15 @@ describe('Общее/Страница', () => {
 		});
 
 		const html = await renderPage({
-			documentTitle: 'Михаилу Лермонтову | Стихотворения | example',
-			heading: 'Михаилу Лермонтову',
+			documentTitle: 'Чердачок | Полдень | example',
+			heading: 'Чердачок',
 			pageTemplate: '',
-			pathname: '/poem/lermontov',
-			title: 'Михаилу Лермонтову',
+			pathname: '/poem/cherdachok',
+			title: 'Чердачок',
 		});
 
-		assert.match(html, /<title>Михаилу Лермонтову \| Стихотворения \| example \(тест\)<\/title>/);
-		assert.match(html, /property="og:title" content="Михаилу Лермонтову \| Стихотворения \| example \(тест\)"/);
+		assert.match(html, /<title>Чердачок \| Полдень \| example \(тест\)<\/title>/);
+		assert.match(html, /property="og:title" content="Чердачок \| Полдень \| example \(тест\)"/);
 	});
 
 	test('createRenderPage не добавляет пустой documentTitleSuffix к заголовку', async () => {
@@ -128,12 +128,12 @@ describe('Общее/Страница', () => {
 		});
 
 		const html = await renderPage({
-			heading: 'Стихотворения',
+			heading: 'Полдень',
 			pageTemplate: '',
 			pathname: '/poem/1',
 		});
 
-		assert.match(html, /<title>Стихотворения \| example<\/title>/);
+		assert.match(html, /<title>Полдень \| example<\/title>/);
 	});
 
 	test('createRenderPage поддерживает getPageAssetsOptions и ogPathname', async () => {
@@ -306,14 +306,14 @@ describe('Общее/Страница', () => {
 		const html = await renderPage({
 			articleWork: {
 				bookSlug: 'poem',
-				bookTitle: 'Стихотворения',
+				bookTitle: 'Полдень',
 				createdTime: '2003-04-19',
 			},
 			ogType: 'article',
 			pageTemplate: '',
 			pathname: '/poem/1',
 			publishedTime: '2026-05-01T12:00:00.000Z',
-			title: 'Прекрасная пора',
+			title: 'Северный ветер',
 		});
 
 		assert.match(html, /property="article:published_time" content="2026-05-01T12:00:00.000Z"/);
