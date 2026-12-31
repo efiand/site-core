@@ -303,6 +303,20 @@ const ORDER_TEMPLATE = /* html */ \`<li>\${item}</li>\`;
 const logoAriaCurrent = route === current ? ' aria-current="page"' : '';
 
 const caption = 'Главная';
+
+const dumpRoute = {
+	/** @type {RouteMethod} */
+	async GET() {
+		return { page: { pageTemplate: /* html */ \`<p>\${note}</p>\` } };
+	},
+};
+
+const shareOpenerElement = renderFromTemplate(/* html */ \`
+	<button>Поделиться</button>
+\`);
+
+const hintBlock =
+	/* html */ \`<p>\${hint}</p>\`;
 `,
 			);
 
@@ -311,6 +325,7 @@ const caption = 'Главная';
 				[
 					{ line: 1, name: 'epigraphElement', rule: 'template-suffix' },
 					{ line: 5, name: 'navShell', rule: 'template-suffix' },
+					{ line: 32, name: 'hintBlock', rule: 'template-suffix' },
 				],
 			);
 		} finally {

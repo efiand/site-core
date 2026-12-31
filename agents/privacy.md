@@ -53,8 +53,10 @@
 ### UI-согласие (email)
 
 - Страницы с кнопкой перехода к mailto — в футере: «Нажимая на кнопку, вы соглашаетесь с Политикой обработки персональных данных».
-- Страницы ошибок с mailto — [`renderMailtoContactWithPrivacy({ subject })`](../common/templates/mailto-privacy.js) (`getEmailLink` и дефолтный label внутри) или `PRIVACY_MAILTO_CONSENT` в кастомной разметке.
+- Страницы ошибок с mailto — [`renderMailtoContactWithPrivacy({ subject })`](../common/templates/mailto-privacy.js) (`getEmailLink` и дефолтный label внутри) или [`renderPrivacyMailtoConsent()`](../common/templates/mailto-privacy.js) в кастомной разметке.
 - Новая точка входа через mailto → та же схема: политика + UI-согласие.
+- `linkClassName` даёт класс **обеим** ссылкам фрагмента — контакту и «Политике…»: издание стилизует
+  их своим элементом, а не селектором по тегу внутри блока. Без параметра класс не ставится.
 
 ## Дополнение: сайт с формами на сайте (комментарии и т.п.)
 

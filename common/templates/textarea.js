@@ -1,3 +1,5 @@
+import { renderFormLabel } from '#core/common/templates/form-label.js';
+
 /** @type {(params: TextareaParams) => string} */
 function renderTextarea({
 	className = '',
@@ -10,18 +12,9 @@ function renderTextarea({
 	rows = 5,
 	value = '',
 }) {
-	const requiredClass = isRequired ? 'class="_required"' : '';
-	const labelTemplate = label
-		? /* html */ `
-				<label ${requiredClass} for="${name}">
-					${label}
-				</label>
-			`
-		: '';
-
 	return /* html */ `
 		<div class="form-group ${className}">
-			${labelTemplate}
+			${renderFormLabel({ isRequired, label, name })}
 			${value ? /* html */ `<!-- html-validate-disable-next no-raw-characters: HTML in textarea -->` : ''}
 			<textarea
 				${label ? `id="${name}"` : ''}

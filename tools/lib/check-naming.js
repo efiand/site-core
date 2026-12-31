@@ -185,6 +185,12 @@ const DEFAULT_FUNCTION_VERBS = [
  */
 const DEFAULT_PREFIX_REGEXP = /^default(?=[A-Z_$])/u;
 
+/** Суффикс `Element` называет тип значения — узел DOM. Такое значение приходит из функции, а
+ * не литералом, и `Template` от него не ждут; сниманием всей проверки под таким именем тут же
+ * скрывалась бы разметка, объявленная литералом, — поэтому претензия остаётся только к нему.
+ */
+const ELEMENT_NAME_REGEXP = /Element$/u;
+
 /**
  * Функция ищется во всех своих формах, иначе проверка остаётся правилом про часть кода:
  * `=>` после параметров обязательно — иначе `const range = (from && to ? … : …)` и
@@ -211,10 +217,16 @@ const LEADING_SPACE_REGEXP = /^\s*/u;
 const LINE_COMMENT_REGEXP = /^\s*\/\/.*$/gmu;
 
 /**
- * Фрагмент разметки, ожидающий подстановки: маркер `/* html *\/` перед шаблоном, который
- * открывается тегом.
+ * Маркер `/* html *\/`, открывающий строку: форматтер унёс значение объявления на строку
+ * после `=`.
  */
-const MARKUP_FRAGMENT_REGEXP = /\*\s+html\s+\*\/\s*`\s*</u;
+const MARKUP_HEAD_REGEXP = /^\s*\/\*\s+html\s+\*\/\s*`/u;
+
+/**
+ * Фрагмент разметки, ожидающий подстановки: маркер `/* html *\/` стоит сразу после `=`, то есть
+ * открывает значение объявления, а не аргумент вызова и не значение поля модели.
+ */
+const MARKUP_VALUE_REGEXP = /=\s*\/\*\s+html\s+\*\/\s*`/u;
 
 /**
  * Предлог глаголом не становится: на первом месте его не пускает список глаголов
@@ -262,6 +274,9 @@ const TEMPLATE_SUFFIX_REGEXP = /(?:Template|_TEMPLATE)$/u;
 
 /** Имя модульной константы (§Константы модуля): регулярное выражение на этом уровне — UPPER_SNAKE. */
 const UPPER_SNAKE_NAME_REGEXP = /^[A-Z][A-Z0-9_]*$/u;
+
+/** Значение объявления перенесено за `=`: строка кончается знаком присваивания. */
+const VALUE_WRAP_REGEXP = /=\s*$/u;
 
 /**
  * Имена функций вне конвенции «первое слово — глагол» (`agents/code-style.md`, §Именование).
@@ -375,9 +390,9 @@ function checkRegexpNaming(root = process.cwd(), options = {}) {
  * Объявления, чьим значением служит разметка: фрагмент держится в имени с суффиксом
  * `Template`/`_TEMPLATE` (`agents/code-style.md`, §Именование). Имя без суффикса называет значение
  * его ролью (`epigraphElement`) или видом блока (`reviewBlock`), а вид блоку даёт CSS, не переменная.
- * Маркер отличает фрагмент от готовой страницы только по способу получения значения, поэтому на
- * имени поля возвращаемой модели (`template` в `{ statusCode, template }`) проверка даёт ложную
- * находку: такой странице суффикс не добавляют.
+ * Маркер читается там, где он открывает значение: после ключа поля (`pageTemplate: /* html *\/ …`)
+ * он судит роль значения, а не имя переменной, и на объявлении объекта роута (`dumpRoute = { … }`)
+ * дал бы ложную находку — так же, как вызов `render*` ищется только в первой строке объявления.
  *
  * @param {string} [root=process.cwd()] @param {{ skippedDirs?: readonly string[] }} [options]
  * @returns {FunctionNamingViolation[]}
@@ -398,7 +413,11 @@ function checkTemplateSuffix(root = process.cwd(), options = {}) {
 				continue;
 			}
 
-			if (RENDER_VALUE_REGEXP.test(line) || MARKUP_FRAGMENT_REGEXP.test(readDeclaration(lines, index))) {
+			// Значение `render*` под именем на `Element` — узел DOM: суффикс называет тип, и
+			// разметкой такое объявление не притворяется.
+			const isElementName = ELEMENT_NAME_REGEXP.test(name);
+
+			if (isMarkupDeclaration(lines, index) || (!isElementName && RENDER_VALUE_REGEXP.test(line))) {
 				violations.push({
 					detail: 'фрагмент разметки без суффикса `Template`',
 					file: filePath,
@@ -553,6 +572,25 @@ function getIndent(line) {
  * @param {RegExpMatchArray} match @param {string} name @returns {number} */
 function getMatchNameStart(match, name) {
 	return match.indices?.[1]?.[0] ?? (match.index ?? 0) + match[0].indexOf(name);
+}
+
+/**
+ * Разметка служит значением объявления: маркер стоит сразу после `=` или начинает следующую
+ * строку, когда форматтер унёс значение туда. Маркер в аргументе вызова уходит в функцию, а
+ * после ключа поля называет роль значения модели — ни то, ни другое именем переменной не зовётся.
+ * @param {string[]} lines @param {number} start @returns {boolean} */
+function isMarkupDeclaration(lines, start) {
+	if (MARKUP_VALUE_REGEXP.test(lines[start])) {
+		return true;
+	}
+
+	if (!VALUE_WRAP_REGEXP.test(lines[start])) {
+		return false;
+	}
+
+	const continuation = lines.slice(start + 1).find((line) => line.trim() !== '');
+
+	return continuation !== undefined && MARKUP_HEAD_REGEXP.test(continuation);
 }
 
 /** Комментарии исходника вытесняются пробелами, переводы строк в них остаются: номера

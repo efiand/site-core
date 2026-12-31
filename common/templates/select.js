@@ -1,3 +1,5 @@
+import { renderFormLabel } from '#core/common/templates/form-label.js';
+
 /** @type {(item: DbItem, selectedValues?: (number | string)[]) => string} */
 function renderOptionFromDbItem({ id, title }, selectedValues) {
 	return /* html */ `
@@ -12,18 +14,9 @@ function renderOptionFromDbItem({ id, title }, selectedValues) {
 
 /** @type {(params: SelectParams) => string} */
 function renderSelect({ endpoint, isAddingSupport, isEmptySupport, isRequired, label, name, options, selectedValues }) {
-	const requiredClass = isRequired ? 'class="_required"' : '';
-	const labelTemplate = label
-		? /* html */ `
-				<label ${requiredClass} for="${name}">
-					${label}
-				</label>
-			`
-		: '';
-
 	return /* html */ `
 		<div class="form-group form-group--select">
-			${labelTemplate}
+			${renderFormLabel({ isRequired, label, name })}
 			<div class="select">
 				<select
 					${label ? `id="${name}"` : ''}

@@ -182,6 +182,39 @@ describe('Инструменты/check-css-structure', () => {
 		}
 	});
 
+	test('преамбула @media через запятую не читается селектором', () => {
+		const root = createFixture('media-comma');
+
+		try {
+			writeCss(
+				root,
+				'card.css',
+				/* css */ `@media (max-width: 767px), (max-height: 600px) {
+	.card__info {
+		opacity: 0;
+	}
+
+	.card__corner img {
+		display: none;
+	}
+}
+`,
+			);
+
+			// Запятая делит список условий, а не список селекторов: вторая часть запроса без
+			// ведущего `@` притворилась бы селектором с вложенным тегом, а настоящий селектор
+			// внутри той же ветки обязан остаться найденным.
+			const violations = checkCssStructure(root, { rules: ['own-block', 'own-element'] });
+
+			assert.deepEqual(
+				violations.map(({ detail, rule }) => ({ detail, rule })),
+				[{ detail: '.card__corner img', rule: 'own-element' }],
+			);
+		} finally {
+			fs.rmSync(root, { force: true, recursive: true });
+		}
+	});
+
 	test('файлы ядра проверяет ядро, а не хост', () => {
 		const root = createFixture('core-files');
 

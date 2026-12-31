@@ -304,4 +304,43 @@ export const TEXT = 'Купить стол и стул';
 			fs.rmSync(hostRoot, { force: true, recursive: true });
 		}
 	});
+
+	test('checkTypography не ищет типографику на границе интерполяции', () => {
+		// Вырезанная `${…}` склеивала текст по обе стороны: отчёт читал пробел перед
+		// знаком препинания там, где между ними стоит значение.
+		const hostRoot = createJsHostRoot(
+			/* js */ `export const TEMPLATE = /* html */ \`<b>Ошибка обновления раздела \${id}:</b> \${e}\`;
+export const TITLE = \`Раздел \${id}.\`;
+`,
+		);
+
+		try {
+			assert.deepEqual(checkTypography(hostRoot), []);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
+
+	test('checkTypography клеит короткий союз через интерполяцию в настоящем пробеле', () => {
+		// Заполнитель держит границу слова, поэтому правка приходит на пробел перед `${`, а не
+		// на несуществующий пробел между `${…}` и следующим словом (там edits были пусты).
+		const source = /* js */ `export const TEXT = \`Купить стол \${x} и \${y} стул\`;
+`;
+		const hostRoot = createJsHostRoot(source);
+
+		try {
+			const filePath = path.join(hostRoot, REL_PATH);
+			const violations = checkTypography(hostRoot);
+
+			assert.equal(violations.length, 1);
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: фикстура, интерполяция внутри проверяемого кода
+			assert.deepEqual(violations[0]?.edits, [{ from: ' ', sourceIndex: source.indexOf(' ${y}'), to: NBSP }]);
+			assert.equal(applyTypographyFixes(hostRoot, violations).appliedEdits, 1);
+			// biome-ignore lint/suspicious/noTemplateCurlyInString: фикстура, интерполяция внутри проверяемого кода
+			assert.equal(fs.readFileSync(filePath, 'utf8'), source.replace(' и ${y}', ` и${NBSP}\${y}`));
+			assert.deepEqual(checkTypography(hostRoot), []);
+		} finally {
+			fs.rmSync(hostRoot, { force: true, recursive: true });
+		}
+	});
 });

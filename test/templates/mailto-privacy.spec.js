@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 import { setSiteConfig } from '#core/common/lib/site-config.js';
 import {
 	DEFAULT_MAILTO_CONTACT_LABEL,
-	PRIVACY_MAILTO_CONSENT,
 	renderMailtoContactWithPrivacy,
+	renderPrivacyMailtoConsent,
 } from '#core/common/templates/mailto-privacy.js';
 
 describe('Общее/mailto-privacy', () => {
@@ -16,10 +16,14 @@ describe('Общее/mailto-privacy', () => {
 		setSiteConfig({ email: '', routes: {} });
 	});
 
-	test('PRIVACY_MAILTO_CONSENT ссылается на /privacy', () => {
-		assert.match(PRIVACY_MAILTO_CONSENT, /href="\/privacy"/);
-		assert.match(PRIVACY_MAILTO_CONSENT, /соглашаетесь с <a/);
-		assert.match(PRIVACY_MAILTO_CONSENT, /Отправляя письмо, вы соглашаетесь/);
+	test('renderPrivacyMailtoConsent ссылается на /privacy без своего класса', () => {
+		const markup = renderPrivacyMailtoConsent();
+
+		assert.match(markup, /^Отправляя письмо,/u);
+		assert.match(markup, /<a href="\/privacy">Политикой обработки персональных данных<\/a>\.$/u);
+		// Без запроса класс не ставится: лишнего класса в выдаче нет, а хостовый селектор
+		// по тегу внутри блока живёт и на такой ссылке.
+		assert.doesNotMatch(markup, /class="/u);
 	});
 
 	test('renderMailtoContactWithPrivacy собирает mailto из subject с дефолтной подписью', () => {
@@ -37,5 +41,32 @@ describe('Общее/mailto-privacy', () => {
 		});
 
 		assert.match(markup, />Написать</);
+	});
+
+	test('класс ссылки получают оба якоря фрагмента', () => {
+		// Издание стилизует ссылки своего блока элементом, а не тегом: селектор вида
+		// `блок a` ломает инкапсуляцию БЭМ (правило «вложенных тегов» фабрики
+		// `registerCssStructureTests`). Класс нужен обоим якорям — и контакту, и «Политике…»:
+		// один без класса оставил бы блок раздетым ровно наполовину.
+		const markup = renderMailtoContactWithPrivacy({
+			linkClassName: 'promo__addition-link',
+			subject: 'Hello',
+		});
+
+		assert.equal(markup.split('class="promo__addition-link"').length - 1, 2);
+		assert.match(markup, /<a class="promo__addition-link" href="mailto:/u);
+		assert.match(markup, /<a class="promo__addition-link" href="\/privacy"/u);
+		// Голых якорей в запрошенном классе не остаётся.
+		assert.doesNotMatch(markup, /<a href="/u);
+	});
+
+	test('согласие с классом совпадает с ядровым, кроме класса ссылки', () => {
+		// Разница — ровно атрибут класса: проверка держит, что класс не уносит в согласие
+		// что-нибудь ещё (порядок слов, подпись, точку) и что оба рендера говорят одной фразой.
+		const plain = renderPrivacyMailtoConsent();
+		const classed = renderPrivacyMailtoConsent({ linkClassName: 'promo__addition-link' });
+
+		assert.equal(classed.replaceAll(' class="promo__addition-link"', ''), plain);
+		assert.notEqual(classed, plain);
 	});
 });

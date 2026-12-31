@@ -5,9 +5,12 @@ namespace NodeJS {
 		AUTH_LOGIN?: string;
 		AUTH_PASSWORD?: string;
 		AUTH_SECRET?: string;
+		DB_ALLOW_PUBLIC_KEY_RETRIEVAL?: string;
 		DB_HOST?: string;
 		DB_NAME?: string;
 		DB_PASSWORD?: string;
+		DB_SERVER_PUBLIC_KEY?: string;
+		DB_SSL?: string;
 		DB_USER?: string;
 		DEV?: string;
 		DEV_PORT?: string;
