@@ -31,7 +31,7 @@ Serena — MCP-сервер семантической навигации по �
 
 CodeGraph — MCP-сервер структурной навигации по коду (граф зависимостей и символов проекта) через `codegraph_explore`. Конфигурация — user-level MCP IDE (вне репозитория); в `site-core` и хостах codegraph не настраивается кодом.
 
-- Индекс — каталог `.codegraph/` в корне репозитория (БД и лог демона); локальный для машины, не коммитится: собственный `.codegraph/.gitignore` (`*` + `!.gitignore`) — отдельная строка в `.gitignore` хоста не нужна.
+- Индекс — каталог `.codegraph/` в корне репозитория (БД, лог демона, сокеты); он локальный для машины и не коммитится, а собственный `.codegraph/.gitignore` (`*` + `!.gitignore`) **коммитится** — это дефолт инструмента и тот же приём, что `.serena/.gitignore`: правило игнора едет в репозитории вместе с инструментом. Поэтому отдельной строки в `.gitignore` хоста не заводят: `git status` после `codegraph init` даёт `?? .codegraph/.gitignore`, и этот файл идёт в индекс (обычным `git add .`), а не прячется.
 - Навигация — `codegraph_explore` для структуры проекта и связей между модулями; точечные LSP-символы и правки по символам — serena (раздел выше); инструменты взаимозаменяемы, выбор по задаче.
 - Перед вызовами — прочитать схему инструмента в MCP-каталоге IDE.
 
@@ -43,6 +43,7 @@ CodeGraph — MCP-сервер структурной навигации по к
 - **Import нет** — Git не подключает внешний `.gitignore`. Общий блок — эталон [`config/gitignore.host.example`](../config/gitignore.host.example); хост держит свой `.gitignore` (синхронизация вручную) + **host-only** строки в конце, тоже по алфавиту.
 - **Junction/postinstall** ([`linkDevConfig`](../tools/lib/link-dev-config.js)): `.editorconfig`, `.vscode/extensions.json` — symlink на `node_modules/site-core/`; `.vscode/settings.json` — **генерируется** из [`.vscode/settings.json`](../.vscode/settings.json) с путями `biome.lsp.bin`, `markdownlint.configFile` и `yaml.schemas` под nested `node_modules/site-core`. **Не коммитить** (`.editorconfig`, `.vscode/*` в gitignore).
 - `agents/site-core` — junction на shared-конвенции (из `node_modules/site-core/agents/`), в gitignore хоста; `AGENTS.md` хоста — коммитится: роутер на `agents/site-core/` + host-only правила в `agents/` хоста (и `.qoder/rules/`: `project.md`, `privacy.md`, `testing.md` и т.п.).
+- **Игноры инструментов** — `.serena/.gitignore` и `.codegraph/.gitignore` **коммитятся**: файл пишет сам инструмент, и его содержимое — часть контракта каталога (у CodeGraph это `*` + `!.gitignore`). Хостовой строкой `.serena` / `.codegraph` его не перекрывают: Git не позволяет включить содержимое исключённого каталога, и описание назначения каталога из репозитория просто исчезает. Исключение — каталог, который хост не хочет видеть вовсе: тогда строка хоста первична, а вложенный файл не попадает в индекс.
 
 ## Gitattributes
 
