@@ -6,6 +6,7 @@ import { runConstOrderCheck } from './check-const-order.js';
 import { runCssHexCheck } from './check-css-hex.js';
 import { runCssStructureCheck } from './check-css-structure.js';
 import { runCssTextDecorationCheck } from './check-css-text-decoration.js';
+import { runExamplePinCheck } from './check-example-pin.js';
 import { runFunctionOrderCheck } from './check-function-order.js';
 import { runLangMarkerCheck } from './check-lang-markers.js';
 import { runRegexpNamingCheck } from './check-naming.js';
@@ -24,6 +25,11 @@ function runLintStaticCheck(cwd, { ensureGeneratedFonts = false } = {}) {
 
 	runChangelogReleaseCheck(cwd);
 	runTypeCheck(cwd);
+
+	if (runExamplePinCheck(cwd) !== 0) {
+		process.exit(1);
+	}
+
 	runFunctionOrderCheck(cwd);
 	runConstOrderCheck(cwd);
 	runTypeOrderCheck(cwd);

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { PACKAGE_FILE, readPackageJson } from './read-package-json.js';
 import { runGit } from './run-git.js';
 
 const CHANGELOG_FILE = 'CHANGELOG.md';
-const PACKAGE_FILE = 'package.json';
 const RELEASE_HEADING_REGEXP = /^## \[(\d+\.\d+\.\d+)\]/u;
 const UNIFIED_HUNK_REGEXP = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/u;
 
@@ -195,13 +195,13 @@ function parseDiffHunks(diff) {
 
 /** @param {string} [root=process.cwd()] @returns {string | null} */
 function readPackageVersion(root = process.cwd()) {
-	const packagePath = path.join(path.resolve(root), PACKAGE_FILE);
+	const resolvedRoot = path.resolve(root);
 
-	if (!fs.existsSync(packagePath)) {
+	if (!fs.existsSync(path.join(resolvedRoot, PACKAGE_FILE))) {
 		return null;
 	}
 
-	const { version } = /** @type {{ version?: string }} */ (JSON.parse(fs.readFileSync(packagePath, 'utf8')));
+	const { version } = readPackageJson(resolvedRoot);
 
 	return version ?? null;
 }

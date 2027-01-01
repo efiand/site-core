@@ -2,6 +2,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { PACKAGE_FILE } from './read-package-json.js';
 import { runGit } from './run-git.js';
 import { maskLiterals } from './source-literals.js';
 
@@ -22,7 +23,7 @@ const DEFAULT_REGISTRY_FILE = 'app/common/configure-site.js';
  * Файлы пина `site-core`: он попадает в URL ассета как `&core=`, поэтому на правке пина кеш
  * промахивается и без движения `version.*` — инкремент здесь не ошибка, а дубль.
  */
-const PIN_FILES = ['package-lock.json', 'package.json'];
+const PIN_FILES = ['package-lock.json', PACKAGE_FILE];
 
 /** Начало тела реестра: `version: {` — ключ и открытие блока. */
 const VERSION_BLOCK_REGEXP = /\bversion\s*:\s*\{/u;

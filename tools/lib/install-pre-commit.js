@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { readPackageJson } from './read-package-json.js';
 import { resolvePackageDir } from './resolve-bin.js';
 
 /** @type {(startDir: string) => string | null} */
@@ -37,7 +38,7 @@ function findGitDir(startDir) {
 /** @type {(hostRoot: string) => boolean} */
 function hasPreCommitConfig(hostRoot) {
 	try {
-		const pkg = JSON.parse(readFileSync(path.join(hostRoot, 'package.json'), 'utf8'));
+		const pkg = readPackageJson(hostRoot);
 		const pre = pkg['pre-commit'] ?? pkg.precommit;
 
 		if (Array.isArray(pre)) {

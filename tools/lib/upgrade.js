@@ -1,10 +1,10 @@
 /// <reference path="../../types/index.d.ts" />
 
 import { execSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
-import path from 'node:path';
+import { readdirSync } from 'node:fs';
 import { runRolldownWasmLockfileCheck } from './check-rolldown-wasm-lockfile.js';
 import { runHostPostinstall } from './postinstall.js';
+import { readPackageJson } from './read-package-json.js';
 import { syncBiomeCoreSchema } from './upgrade-biome-schema.js';
 import { upgradeGitHubActions } from './upgrade-github-actions.js';
 import { upgradeSiteCorePin } from './upgrade-site-core-pin.js';
@@ -65,12 +65,14 @@ async function runUpgrade(cwd = process.cwd()) {
 
 /** @type {(cwd: string) => void} */
 function upgradeRegistryDependencies(cwd) {
-	const { dependencies = {}, devDependencies = {} } = JSON.parse(readFileSync(path.join(cwd, 'package.json'), 'utf8'));
-
-	for (const [packages, devFlag] of [
+	const { dependencies = {}, devDependencies = {} } = readPackageJson(cwd);
+	/** @type {[Record<string, string>, string][]} */
+	const dependencyGroups = [
 		[dependencies, ''],
 		[devDependencies, 'D'],
-	]) {
+	];
+
+	for (const [packages, devFlag] of dependencyGroups) {
 		const names = getRegistryPackageNames(packages);
 
 		if (!names.length) {

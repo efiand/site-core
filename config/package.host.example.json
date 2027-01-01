@@ -1,6 +1,6 @@
 {
 	"dependencies": {
-		"site-core": "github:efiand/site-core#1.19.1"
+		"site-core": "github:efiand/site-core#1.19.2"
 	},
 	"pre-commit": ["lint:fix", "test"],
 	"scripts": {

@@ -3,6 +3,12 @@
 const SITE_CORE_GITHUB_SHORTHAND_REGEXP = /^github:([^/#]+)\/([^/#]+)#([^/\s#]+)$/u;
 const SITE_CORE_GIT_PIN_REGEXP =
 	/^git\+(?:https|ssh):\/\/(?:git@)?github\.com\/([^/#]+)\/([^/#]+?)(?:\.git)?#([^/\s#]+)$/u;
+const SITE_CORE_PACKAGE_NAME = 'site-core';
+
+/** @type {(packageJson: { dependencies?: Record<string, string> }) => string | undefined} */
+function getSiteCoreDependency(packageJson) {
+	return packageJson.dependencies?.[SITE_CORE_PACKAGE_NAME];
+}
 
 /** @type {(specifier: string) => SiteCoreGitPin | null} */
 function parseSiteCoreGitPin(specifier) {
@@ -22,4 +28,4 @@ function parseSiteCoreGitPin(specifier) {
 	return { owner, repo, tag };
 }
 
-export { parseSiteCoreGitPin };
+export { SITE_CORE_PACKAGE_NAME, getSiteCoreDependency, parseSiteCoreGitPin };

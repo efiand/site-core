@@ -2,7 +2,12 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js';
+import {
+	SITE_CORE_PACKAGE_NAME,
+	getSiteCoreDependency,
+	parseSiteCoreGitPin,
+} from '../../common/lib/parse-site-core-git-pin.js';
+import { PACKAGE_FILE, readPackageJson } from './read-package-json.js';
 
 // Пин эталона хоста равен версии ядра.
 //
@@ -15,12 +20,12 @@ import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js
 // До шага CI, создающего тег, пин указывает на ещё отсутствующий тег — окно равно длительности CI;
 // у отстающего пина окна нет, но есть молчаливая установка на прошлую ревизию.
 //
-// Дерева без примера гейт не судит: файл есть только в ядре, а `site-core-lint` прогоняет этот список
-// в каталоге издания — там отсутствие поля и есть норма.
+// Гейт судит только дерево пакета `site-core`: `site-core-lint` прогоняет этот же список в каталоге
+// издания, и там равенство бессмысленно — пин эталона описывает ядро, а не версию издания. Скопировать
+// `config/package.host.example.json` в дерево издания можно (миграция на него ссылается как на шаблон),
+// поэтому пропуск привязан к имени пакета, а не к отсутствию файла.
 
 const EXAMPLE_PACKAGE_FILE = 'config/package.host.example.json';
-const PACKAGE_FILE = 'package.json';
-const SITE_CORE_FIELD = 'site-core';
 
 /** @type {(specifier: string | undefined, version: string) => ExamplePinViolation | null} */
 function getExamplePinViolation(specifier, version) {
@@ -68,14 +73,15 @@ function readExamplePinViolations(root = process.cwd()) {
 		return [];
 	}
 
-	const { version } = JSON.parse(readFileSync(packagePath, 'utf8'));
+	const { name, version } = readPackageJson(root);
 
-	if (typeof version !== 'string') {
+	// Чужое дерево — не нарушение: равенство касается только эталона ядра.
+	if (name !== SITE_CORE_PACKAGE_NAME || typeof version !== 'string') {
 		return [];
 	}
 
-	const { dependencies } = JSON.parse(readFileSync(examplePath, 'utf8'));
-	const violation = getExamplePinViolation(dependencies?.[SITE_CORE_FIELD], version);
+	const exampleJson = JSON.parse(readFileSync(examplePath, 'utf8'));
+	const violation = getExamplePinViolation(getSiteCoreDependency(exampleJson), version);
 
 	return violation ? [violation] : [];
 }

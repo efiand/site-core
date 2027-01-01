@@ -1,7 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { parseSiteCoreGitPin } from '../../common/lib/parse-site-core-git-pin.js';
+import {
+	SITE_CORE_PACKAGE_NAME,
+	getSiteCoreDependency,
+	parseSiteCoreGitPin,
+} from '../../common/lib/parse-site-core-git-pin.js';
+import { PACKAGE_FILE, readPackageJson } from './read-package-json.js';
 import { resolveBinSpawn } from './resolve-bin.js';
 import { fetchLatestReleaseTag } from './upgrade-github-actions.js';
 
@@ -46,9 +51,9 @@ function replaceSiteCoreWorkflowPins(content, tag) {
 
 /** @type {(cwd?: string) => Promise<void>} */
 async function upgradeSiteCorePin(cwd = process.cwd()) {
-	const packageJsonPath = path.join(cwd, 'package.json');
-	const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'));
-	const specifier = packageJson.dependencies?.['site-core'];
+	const packageJsonPath = path.join(cwd, PACKAGE_FILE);
+	const packageJson = readPackageJson(cwd);
+	const specifier = getSiteCoreDependency(packageJson);
 
 	if (!specifier) {
 		return;
@@ -68,7 +73,10 @@ async function upgradeSiteCorePin(cwd = process.cwd()) {
 		console.info(`site-core-upgrade: site-core уже на ${latestTag}, переустановка зависимостей`);
 	} else {
 		nextSpecifier = replaceSiteCoreTag(specifier, latestTag);
-		packageJson.dependencies['site-core'] = nextSpecifier;
+
+		if (packageJson.dependencies) {
+			packageJson.dependencies[SITE_CORE_PACKAGE_NAME] = nextSpecifier;
+		}
 		writeFileSync(packageJsonPath, `${JSON.stringify(packageJson, null, '\t')}\n`);
 
 		const workflowsDir = path.join(cwd, '.github', 'workflows');

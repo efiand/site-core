@@ -20,12 +20,12 @@ function createTempRoot() {
 
 /**
  * @param {string} root
- * @param {{ pin?: string | null, version?: string }} [options]
+ * @param {{ name?: string, pin?: string | null, version?: string }} [options]
  * @returns {void}
  */
-function writeTree(root, { pin = 'github:efiand/site-core#1.2.3', version = '1.2.3' } = {}) {
+function writeTree(root, { name = 'site-core', pin = 'github:efiand/site-core#1.2.3', version = '1.2.3' } = {}) {
 	fs.mkdirSync(path.join(root, 'config'), { recursive: true });
-	fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'site-core', version }, null, '\t')}\n`);
+	fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name, version }, null, '\t')}\n`);
 	fs.writeFileSync(
 		path.join(root, EXAMPLE_REL_PATH),
 		`${JSON.stringify({ dependencies: pin === null ? {} : { 'site-core': pin } }, null, '\t')}\n`,
@@ -144,6 +144,15 @@ describe('Инструменты/check-example-pin', () => {
 		fs.writeFileSync(path.join(root, 'package.json'), `${JSON.stringify({ name: 'site-core' }, null, '\t')}\n`);
 
 		assert.deepEqual(readExamplePinViolations(root), []);
+	});
+
+	test('дерева издания с копией примера гейт не судит', () => {
+		const root = createRoot();
+
+		writeTree(root, { name: 'acme-host', pin: 'github:efiand/site-core#1.0.0', version: '2.0.0' });
+
+		assert.deepEqual(readExamplePinViolations(root), []);
+		assert.equal(runExamplePinCheck(root), 0);
 	});
 
 	test('getExamplePinViolation на нестроковый specifier даёт pin-unparsed', () => {

@@ -1,3 +1,12 @@
+/** Корневой `package.json` издания: известные тулзам поля плюс произвольные ключи конфигуратора. */
+type PackageJson = {
+	dependencies?: Record<string, string>;
+	devDependencies?: Record<string, string>;
+	[key: string]: unknown;
+	name?: string;
+	version?: string;
+};
+
 type SiteCoreGitPin = {
 	owner: string;
 	repo: string;
